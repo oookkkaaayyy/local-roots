@@ -1088,7 +1088,7 @@
     '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:7.8in;height:10.3in;page-break-after:always}' +
     '.card{border:1px dashed #888;padding:.14in .2in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:5pt}' +
     '.card table{width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1.1}.card th{font-size:8pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 2pt}' +
-    '.card td{padding:2.3pt 2pt;border-top:1px solid #bbb}.card td.n{font-weight:800;font-size:11pt;width:.3in}.card td.p{text-align:right;font-weight:800;width:.35in}' +
+    '.card td{padding:2.3pt 2pt;border-top:1px solid #bbb}.card td.n{font-weight:800;font-size:11pt;width:.3in}.card td.p{text-align:right;font-weight:800;width:.4in}.card td.ln{text-align:right;color:#333;width:.45in;font-size:9.5pt}.card th.r{text-align:right}.pc{display:inline-block;min-width:.22in;text-align:center;border:1.6px solid #000;border-radius:50%;padding:0 1pt;font-weight:800}.md{font-size:7.5pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:1px solid #000;border-radius:3pt;padding:0 3pt;margin-left:2pt;white-space:nowrap}' +
     '.guide{width:7.8in}.cols{display:grid;grid-template-columns:1fr 1fr;gap:.2in}table.g{width:100%;border-collapse:collapse;font-size:10.5pt}table.g td{padding:3pt 4pt;border-bottom:1px solid #999;vertical-align:middle}' +
     'tr.pad td{background:#e4e4e4;border-top:1.5px solid #000}tr.bsk td{background:#fff}' +
     '.n{font-weight:700;width:.32in;color:#444}.bx{width:.25in;font-size:13pt}.tg{display:inline-block;font-size:8pt;font-weight:800;letter-spacing:.05em;padding:1pt 5pt;border-radius:3pt}' +
@@ -1104,17 +1104,30 @@
     fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close(); setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); }, 400);
   }
   function ptitle() { var e = $('ptt'); if (e && e.value) { st.pt = e.value; } return st.pt || ('HB Glow ' + nextTue()); }
+  /* Course marks (mando, OB) within 10 m of the hole line, shown as small tags beside the basket. */
+  function holeMods(h) {
+    var g = h.geo, o = [], i, m, a, b, c = { mando: 0, ob: 0 };
+    if (!g) { return o; }
+    a = ll(g.p); b = ll(g.b);
+    for (i = 0; i < marks.length; i++) { m = marks[i]; if (c[m.kind] !== undefined && pd(mxy([m.lat, m.lon]), a, b) < 10) { c[m.kind]++; } }
+    if (c.mando) { o.push(c.mando > 1 ? 'Mando x' + c.mando : 'Mando'); }
+    if (c.ob) { o.push('OB'); }
+    return o;
+  }
   function playerSheet() {
-    var t = ptitle(), g = g18(st.slots), rows = '', i, h, c = '';
-    for (i = 0; i < 18; i++) { h = H[st.slots[i].id]; rows += '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tname(canon(h.pad))) + '</td><td>' + esc(bname(canon(h.bsk))) + '</td><td class="p">' + st.slots[i].par + '</td></tr>'; }
-    c = '<div class="card"><h1><span>' + esc(t) + '</span><span>Par ' + g + '</span></h1><table><tr><th></th><th>Tee pad</th><th>Basket</th><th>Par</th></tr>' + rows + '</table></div>';
+    var t = ptitle(), g = g18(st.slots), rows = '', i, h, c = '', pr, ln, md;
+    for (i = 0; i < 18; i++) {
+      h = H[st.slots[i].id]; pr = st.slots[i].par; ln = h.geo ? ftOf(h).replace('approx ', '~') : ''; md = holeMods(h);
+      rows += '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tname(canon(h.pad))) + '</td><td>' + esc(bname(canon(h.bsk))) + md.map(function (x) { return ' <span class="md">' + esc(x) + '</span>'; }).join('') + '</td><td class="ln">' + ln + '</td><td class="p">' + (pr === 3 ? '3' : '<span class="pc">' + pr + '</span>') + '</td></tr>';
+    }
+    c = '<div class="card"><h1><span>' + esc(t) + '</span><span>Par ' + g + '</span></h1><table><tr><th></th><th>Tee pad</th><th>Basket</th><th class="r">Ft</th><th class="r">Par</th></tr>' + rows + '</table></div>';
     printDoc(t + ' layout', '<div class="sheet">' + c + c + c + c + '</div>');
   }
   function guideRows(legs, startNo) {
     var h = '<tr class="start"><td class="n"></td><td class="bx"></td><td colspan="3">Start at the parking lot</td></tr>', i, e, hs;
     for (i = 0; i < legs.length; i++) {
       e = legs[i].pt;
-      hs = e.kind === 'pad' ? e.holes.map(function (n) { return '<span class="hn">' + n + '</span>'; }).join('') : '<span class="hb">Hole' + (e.holes.length > 1 ? 's ' : ' ') + e.holes.join(', ') + '</span>';
+      hs = e.kind === 'pad' ? e.holes.map(function (n) { return '<span class="hn">' + n + '</span>'; }).join('') : '';
       h += '<tr class="' + e.kind + '"><td class="n">' + (i + 1) + '</td><td class="bx">&#9744;</td><td><span class="tg ' + e.kind + '">' + (e.kind === 'pad' ? 'PAD' : 'BASKET') + '</span> ' + esc(e.name) + (e.pos ? '' : ' (no location)') + '</td><td class="ft">' + (legs[i].ft === null ? '' : '+' + legs[i].ft + ' ft') + '</td><td class="hs">' + hs + '</td></tr>';
     }
     return h;
