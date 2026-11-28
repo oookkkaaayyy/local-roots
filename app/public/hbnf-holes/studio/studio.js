@@ -60,7 +60,7 @@
       if (newer || mgc) { renderBase(); renderAll(); } else if (!writing) { renderSheet(); }
     });
   }
-  function save2Local() { try { localStorage.setItem(KEY, JSON.stringify({ base: st.base, slots: st.slots, lock: st.lock, draft: st.draft, ts: st.ts })); } catch (e) { /* storage unavailable */ } }
+  function save2Local() { try { localStorage.setItem(KEY, JSON.stringify({ base: st.base, slots: st.slots, lock: st.lock, draft: st.draft, ts: st.ts, name: st.pt || '' })); } catch (e) { /* storage unavailable */ } }
   function save() { st.ts = Date.now(); save2Local(); if (st.pulled) { cloudSoon(); } }
   function load() {
     try {
@@ -1103,7 +1103,8 @@
     var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
     fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close(); setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); }, 400);
   }
-  function ptitle() { var e = $('ptt'); if (e && e.value) { st.pt = e.value; } return st.pt || ('HB Glow ' + nextTue()); }
+  function ptitle() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
+  function needName() { if (ptitle()) { return false; } var e = $('ptt'); if (e) { e.setAttribute('aria-invalid', 'true'); e.focus(); } return true; }
   /* Course marks (mando, OB) within 10 m of the hole line, shown as small tags beside the basket. */
   function holeMods(h) {
     var g = h.geo, o = [], i, m, a, b, c = { mando: 0, ob: 0 };
@@ -1146,7 +1147,7 @@
     printDoc(t + ' light guide', body);
   }
   function printBar() {
-    return '<div class="tools-bar prt"><input id="ptt" type="text" maxlength="40" placeholder="HB Glow ' + nextTue() + '" value="' + esc(st.pt || '') + '" aria-label="Title"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>';
+    return '<div class="tools-bar prt"><input id="ptt" type="text" maxlength="40" placeholder="Layout name (required)" required value="' + esc(st.pt || '') + '" aria-label="Layout name"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>';
   }
   function routeHtml() {
     var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), pu = pullInfo(st.slots), h = '', i, s;
@@ -1296,7 +1297,7 @@
     $('sheet').addEventListener('input', function (e) { if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
       if (e.target.id === 'nn') { st.nn = e.target.value; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
-      if (e.target.id === 'ptt') { st.pt = e.target.value; return; }
+      if (e.target.id === 'ptt') { st.pt = e.target.value; e.target.removeAttribute('aria-invalid'); save2Local(); return; }
       if (e.target.id === 'lq') { st.lq = e.target.value; st.focusL = true; renderSheet(); return; }
       if (e.target.id === 'q') { st.q = e.target.value; st.focusQ = true; renderSheet(); } });
     $('sheet').addEventListener('change', function (e) {
@@ -1338,7 +1339,7 @@
       if (aa === 'iapply') { applyPair(); return; }
       if (aa === 'icancel') { st.ep = null; st.hover = null; renderAll(); return; }
       if (aa === 'xp') { st.xp = !st.xp; renderAll(); return; }
-      if (aa === 'newl') { startBuild(); return; }
+      if (aa === 'newl') { if (needName()) { return; } startBuild(); return; }
       if (aa === 'drm') { st.draft = D(); st.draft[st.bi] = null; st.bp = { pad: '', bsk: '', par: 3 }; save(); renderAll(); return; }
       if (aa === 'dclr') { st.draft = []; selSlot(0); save(); renderAll(); return; }
       if (aa === 'dadd') { var sh0 = selHole(); if (sh0) { addDraft(sh0.id, st.bp.par); } return; }
@@ -1375,7 +1376,7 @@
       else if (a === 'back') { back(); } else if (a === 'up') { move(-1); } else if (a === 'down') { move(1); }
       else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'more') { st.more = !st.more; renderSheet(); }
       else if (a === 'order') { applyOrder(); }
-      else if (a === 'plp') { playerSheet(); } else if (a === 'plg1') { lightGuide(1); } else if (a === 'plg2') { lightGuide(2); }
+      else if (a === 'plp' || a === 'plg1' || a === 'plg2') { if (needName()) { return; } if (a === 'plp') { playerSheet(); } else { lightGuide(a === 'plg1' ? 1 : 2); } }
       else if (a === 'loadh') { if (st.hd) { loadBase(st.hd); st.view = 'route'; st.hd = null; st.prev = null; renderBase(); st.fit = true; renderAll(); } }
       else if (a === 'place') { var c0 = map.getCenter(); placeAt(c0.lat, c0.lng); }
       else if (a === 'here') { if (me) { placeAt(me.lat, me.lon); } }
@@ -1398,7 +1399,7 @@
     loadMG(); loadCustoms();
     histRel = dates.map(function (x) { return grade(seq[x]).rel; });
     var saved = load();
-    if (saved) { st.base = saved.base; st.slots = saved.slots; st.lock = saved.lock || {}; st.draft = (saved.draft || []).map(function (x) { return x && H[x.id] ? x : null; }); st.ts = saved.ts || 0; baseGrade = st.base && seq[st.base] ? grade(seq[st.base]) : grade(st.slots); }
+    if (saved) { st.base = saved.base; st.slots = saved.slots; st.lock = saved.lock || {}; st.draft = (saved.draft || []).map(function (x) { return x && H[x.id] ? x : null; }); st.pt = saved.name || ''; st.ts = saved.ts || 0; baseGrade = st.base && seq[st.base] ? grade(seq[st.base]) : grade(st.slots); }
     else { loadBase(dates[0]); st.ts = 0; }
     buildUse(); loadPinsLocal(); applyPins(); renderBase(); initMap(); renderAll(); cloudPull(); document.addEventListener('visibilitychange', function () { if (!document.hidden) { cloudPull(); } }); pullPins(function () { applyPins(); histRel = dates.map(function (x) { return grade(seq[x]).rel; }); renderAll(); });
   }
