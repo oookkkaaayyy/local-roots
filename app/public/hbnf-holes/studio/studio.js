@@ -993,14 +993,156 @@
     }
     return h + '<button type="button" class="more" data-a="more" aria-expanded="' + st.more + '">' + (st.more ? 'Fewer stats' : 'More stats') + '</button>';
   }
+  /* ---- Print: players' layout, light placement guides, pull flags ---- */
+  function bname(id) { var n = tname(id); return /^\d+$/.test(n) ? 'Basket ' + n : n; }
+  function nextTue() { var d = new Date(), k = (2 - d.getDay() + 7) % 7; d.setDate(d.getDate() + k); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + String(d.getFullYear()).slice(2); }
+  /* Per hole: does a later hole reuse this pad or basket? keep = that later hole number, 0 = pull after this hole. */
+  function pullInfo(slots) {
+    var out = [], i, j, h, g, pk, bk;
+    for (i = 0; i < slots.length; i++) {
+      h = H[slots[i].id]; pk = 0; bk = 0;
+      for (j = i + 1; j < slots.length; j++) {
+        g = H[slots[j].id];
+        if (!pk && canon(g.pad) === canon(h.pad)) { pk = j + 1; }
+        if (!bk && canon(g.bsk) === canon(h.bsk)) { bk = j + 1; }
+      }
+      out.push({ pad: pk, bsk: bk });
+    }
+    return out;
+  }
+  function pullTxt(pi) {
+    if (!pi.pad && !pi.bsk) { return '<span class="pl p">Pull pad + basket</span>'; }
+    function one(label, k) { return k ? '<span class="pl k">Keep ' + label + ' · again H' + k + '</span>' : '<span class="pl p">Pull ' + label + '</span>'; }
+    return one('pad', pi.pad) + one('basket', pi.bsk);
+  }
+  /* One physical light per distinct pad / basket in the layout. */
+  function lightPoints(slots) {
+    var m = {}, a = [], i, h, k, id, key, e;
+    for (i = 0; i < slots.length; i++) {
+      h = H[slots[i].id];
+      for (k = 0; k < 2; k++) {
+        id = canon(k ? h.bsk : h.pad); key = (k ? 'b|' : 'p|') + id;
+        if (!m[key]) { m[key] = { kind: k ? 'bsk' : 'pad', id: id, name: k ? bname(id) : tname(id), holes: [], hid: [], pos: null }; a.push(m[key]); }
+        e = m[key]; if (e.holes.indexOf(i + 1) < 0) { e.holes.push(i + 1); } e.hid.push(h.id);
+      }
+    }
+    a.forEach(function (e) { e.pos = tpos({ id: e.id, holes: e.hid }); });
+    return a;
+  }
+  var WALK = 1.25 / 1.3, PLACE = 20; /* m/s over straight-line meters with a path factor; seconds per light */
+  function mkDist(P) { var n = P.length, D = [], i, j; for (i = 0; i < n; i++) { D.push([]); for (j = 0; j < n; j++) { D[i].push(i === j ? 0 : mdist(P[i], P[j])); } } return D; }
+  function pathLen(o, D) { var t = 0, i, p = 0; for (i = 0; i < o.length; i++) { t += D[p][o[i]]; p = o[i]; } return t; }
+  /* Open path from node 0 through every index in set: nearest neighbour, then 2-opt and or-opt until no gain. */
+  function solveSet(set, D) {
+    if (set.length < 2) { return set.slice(); }
+    var best = null, bl = 1e18, s, rest, o, cur, p, bi, bd, i, j, k;
+    for (s = 0; s < Math.min(set.length, 8); s++) {
+      rest = set.slice(); o = []; p = 0;
+      if (s) { k = (s * 7) % rest.length; o.push(rest[k]); p = rest[k]; rest.splice(k, 1); }
+      while (rest.length) { bi = 0; bd = 1e18; for (i = 0; i < rest.length; i++) { if (D[p][rest[i]] < bd) { bd = D[p][rest[i]]; bi = i; } } p = rest[bi]; o.push(p); rest.splice(bi, 1); }
+      cur = pathLen(o, D); var imp = true, n = o.length, c, t2;
+      while (imp) {
+        imp = false;
+        for (i = 0; i < n - 1; i++) { for (j = i + 1; j < n; j++) { t2 = o.slice(0, i).concat(o.slice(i, j + 1).reverse(), o.slice(j + 1)); c = pathLen(t2, D); if (c < cur - 0.01) { o = t2; cur = c; imp = true; } } }
+        for (i = 0; i < n; i++) { for (j = 0; j < n; j++) { if (i === j) { continue; } t2 = o.slice(); var mv = t2.splice(i, 1)[0]; t2.splice(j, 0, mv); c = pathLen(t2, D); if (c < cur - 0.01) { o = t2; cur = c; imp = true; } } }
+      }
+      if (cur < bl) { bl = cur; best = o; }
+    }
+    return best;
+  }
+  function secs(o, D) { return pathLen(o, D) / WALK + o.length * PLACE; }
+  /* Two people from the same start: split the one-person route, then move/swap lights while the slower person's time drops. */
+  function solveTwo(n, D) {
+    var all = []; for (var q = 1; q <= n; q++) { all.push(q); }
+    var r = solveSet(all, D), bestA = null, bestB = null, bc = 1e18, k, A, B, c;
+    for (k = 1; k < n; k++) { A = solveSet(r.slice(0, k), D); B = solveSet(r.slice(k), D); c = Math.max(secs(A, D), secs(B, D)); if (c < bc) { bc = c; bestA = A; bestB = B; } }
+    var imp = true, guard = 0, x, y, tA, tB;
+    while (imp && guard++ < 6) {
+      imp = false;
+      for (x = 0; x < bestA.length + bestB.length; x++) {
+        var fromA = x < bestA.length, node = fromA ? bestA[x] : bestB[x - bestA.length];
+        A = bestA.filter(function (v) { return v !== node; }); B = bestB.filter(function (v) { return v !== node; });
+        if (fromA) { B = B.concat([node]); } else { A = A.concat([node]); }
+        if (!A.length || !B.length) { continue; }
+        tA = solveSet(A, D); tB = solveSet(B, D); c = Math.max(secs(tA, D), secs(tB, D));
+        if (c < bc - 1) { bc = c; bestA = tA; bestB = tB; imp = true; }
+      }
+      for (x = 0; x < bestA.length; x++) { for (y = 0; y < bestB.length; y++) {
+        A = bestA.slice(); B = bestB.slice(); var t = A[x]; A[x] = B[y]; B[y] = t;
+        tA = solveSet(A, D); tB = solveSet(B, D); c = Math.max(secs(tA, D), secs(tB, D));
+        if (c < bc - 1) { bc = c; bestA = tA; bestB = tB; imp = true; }
+      } }
+    }
+    return secs(bestA, D) <= secs(bestB, D) ? [bestB, bestA] : [bestA, bestB];
+  }
+  function lightPlan() {
+    var pts = lightPoints(st.slots), park = GEO && GEO.park && GEO.nodes[GEO.park] ? ll2(GEO.park) : null, known = [], unk = [];
+    pts.forEach(function (p) { (p.pos && park ? known : unk).push(p); });
+    var P = [park || [33.698, -118.0075]].concat(known.map(function (p) { return p.pos; })), D = mkDist(P), idx = known.map(function (_, i) { return i + 1; });
+    var one = solveSet(idx, D), two = known.length > 1 ? solveTwo(known.length, D) : [one, []];
+    function mk(o) { var p = 0, legs = o.map(function (i) { var d = D[p][i] * 3.28084; p = i; return { pt: known[i - 1], ft: Math.round(d / 10) * 10 }; }); return { legs: legs.concat(unk.map(function (u) { return { pt: u, ft: null }; })), sec: secs(o, D), ft: Math.round(pathLen(o, D) * 3.28084 / 10) * 10 }; }
+    return { one: mk(one), two: [mk(two[0]), mk(two[1])], unk: unk.length };
+  }
+  var PCSS = '@page{size:letter;margin:.35in}*{box-sizing:border-box}body{margin:0;font:11pt/1.25 -apple-system,Helvetica,Arial,sans-serif;color:#000;background:#fff}' +
+    'h1{font-size:15pt;margin:0 0 2pt}h2{font-size:12pt;margin:0 0 4pt}.sub{color:#444;font-size:9.5pt;margin:0 0 6pt}' +
+    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:7.8in;height:10.3in;page-break-after:always}' +
+    '.card{border:1px dashed #888;padding:.14in .2in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:5pt}' +
+    '.card table{width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1.1}.card th{font-size:8pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 2pt}' +
+    '.card td{padding:2.3pt 2pt;border-top:1px solid #bbb}.card td.n{font-weight:800;font-size:11pt;width:.3in}.card td.p{text-align:right;font-weight:800;width:.35in}' +
+    '.guide{width:7.8in}.cols{display:grid;grid-template-columns:1fr 1fr;gap:.2in}table.g{width:100%;border-collapse:collapse;font-size:10.5pt}table.g td{padding:3pt 4pt;border-bottom:1px solid #999;vertical-align:middle}' +
+    'tr.pad td{background:#e4e4e4;border-top:1.5px solid #000}tr.bsk td{background:#fff}' +
+    '.n{font-weight:700;width:.32in;color:#444}.bx{width:.25in;font-size:13pt}.tg{display:inline-block;font-size:8pt;font-weight:800;letter-spacing:.05em;padding:1pt 5pt;border-radius:3pt}' +
+    '.tg.pad{background:#000;color:#fff}.tg.bsk{border:1.5px solid #000;color:#000;background:#fff}' +
+    '.hs{text-align:right;white-space:nowrap}.hn{display:inline-block;min-width:.27in;text-align:center;font-weight:800;font-size:11pt;border:2px solid #000;border-radius:50%;padding:0 2pt;margin-left:3pt;background:#fff}' +
+    '.hb{font-size:9.5pt;color:#333;margin-left:5pt}.ft{color:#555;font-size:8.5pt;text-align:right;width:.7in;white-space:nowrap}.tot{font-weight:800;margin-top:5pt;font-size:10pt}.hd2{background:#000;color:#fff;padding:3pt 6pt;font-weight:800;font-size:10pt;margin:6pt 0 0}' +
+    '.start td{font-style:italic;color:#333;background:#fff}';
+  function printDoc(title, body) {
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PCSS + '</style></head><body>' + body + '</body></html>';
+    var w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e2) { /* user can print from the tab */ } }, 400); return; }
+    var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+    fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close(); setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); }, 400);
+  }
+  function ptitle() { var e = $('ptt'); if (e && e.value) { st.pt = e.value; } return st.pt || ('HB Glow ' + nextTue()); }
+  function playerSheet() {
+    var t = ptitle(), g = g18(st.slots), rows = '', i, h, c = '';
+    for (i = 0; i < 18; i++) { h = H[st.slots[i].id]; rows += '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tname(canon(h.pad))) + '</td><td>' + esc(bname(canon(h.bsk))) + '</td><td class="p">' + st.slots[i].par + '</td></tr>'; }
+    c = '<div class="card"><h1><span>' + esc(t) + '</span><span>Par ' + g + '</span></h1><table><tr><th></th><th>Tee pad</th><th>Basket</th><th>Par</th></tr>' + rows + '</table></div>';
+    printDoc(t + ' layout', '<div class="sheet">' + c + c + c + c + '</div>');
+  }
+  function guideRows(legs, startNo) {
+    var h = '<tr class="start"><td class="n"></td><td class="bx"></td><td colspan="3">Start at the parking lot</td></tr>', i, e, hs;
+    for (i = 0; i < legs.length; i++) {
+      e = legs[i].pt;
+      hs = e.kind === 'pad' ? e.holes.map(function (n) { return '<span class="hn">' + n + '</span>'; }).join('') : '<span class="hb">Hole' + (e.holes.length > 1 ? 's ' : ' ') + e.holes.join(', ') + '</span>';
+      h += '<tr class="' + e.kind + '"><td class="n">' + (i + 1) + '</td><td class="bx">&#9744;</td><td><span class="tg ' + e.kind + '">' + (e.kind === 'pad' ? 'PAD' : 'BASKET') + '</span> ' + esc(e.name) + (e.pos ? '' : ' (no location)') + '</td><td class="ft">' + (legs[i].ft === null ? '' : '+' + legs[i].ft + ' ft') + '</td><td class="hs">' + hs + '</td></tr>';
+    }
+    return h;
+  }
+  function counts(legs) { var b = 0, p = 0; legs.forEach(function (l) { if (l.pt.kind === 'pad') { p++; } else { b++; } }); return b + ' baskets · ' + p + ' pads'; }
+  function mins(s) { return Math.round(s / 60) + ' min'; }
+  function lightGuide(n) {
+    var t = ptitle(), pl = lightPlan(), body = '';
+    if (n === 1) {
+      body = '<div class="guide"><h1>' + esc(t) + ' · Light placement · 1 person</h1><p class="sub">Follow in order. Pad rows are shaded: place the tee light, then a cone for each circled hole number. ' + counts(pl.one.legs) + ' · about ' + mins(pl.one.sec) + ' · ' + pl.one.ft + ' ft of walking</p><table class="g">' + guideRows(pl.one.legs) + '</table></div>';
+    } else {
+      body = '<div class="guide"><h1>' + esc(t) + ' · Light placement · 2 people</h1><p class="sub">Both start at the parking lot. Lights are split so both finish together. Pad rows are shaded with a cone number for each circled hole.</p><div class="cols">';
+      pl.two.forEach(function (x, i) { body += '<div><div class="hd2">Person ' + (i + 1) + ' · ' + counts(x.legs) + ' · about ' + mins(x.sec) + '</div><table class="g">' + guideRows(x.legs) + '</table></div>'; });
+      body += '</div></div>';
+    }
+    printDoc(t + ' light guide', body);
+  }
+  function printBar() {
+    return '<div class="tools-bar prt"><input id="ptt" type="text" maxlength="40" placeholder="HB Glow ' + nextTue() + '" value="' + esc(st.pt || '') + '" aria-label="Title"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>';
+  }
   function routeHtml() {
-    var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), h = '', i, s;
+    var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), pu = pullInfo(st.slots), h = '', i, s;
     if (st.note) { h += '<div class="note"><span>' + esc(st.note.t) + '</span><strong class="' + cl(st.note.d) + '">' + sg(st.note.d, 1) + ' to par</strong><button type="button" data-a="undo">Undo</button></div>'; }
-    h += '<div class="tools-bar"><button type="button" class="pri" data-a="newl">' + (cnt() ? 'Continue new layout ' + cnt() + '/18' : 'New layout') + '</button></div>';
+    h += '<div class="tools-bar"><button type="button" class="pri" data-a="newl">' + (cnt() ? 'Continue new layout ' + cnt() + '/18' : 'New layout') + '</button></div>' + printBar();
     h += '<div class="ttl"><b>Your layout</b><span>18 holes · Par ' + g.par + '</span></div>' + scoreHtml(g, b) + '<div class="list" role="list">' + metHead();
     for (i = 0; i < 18; i++) {
       s = st.slots[i];
-      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', role: true, warn: !!cg.hit[i], extra: (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps hole ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' · ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' · <span class="pos">Retired location</span>' : '') });
+      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', role: true, warn: !!cg.hit[i], extra: pullTxt(pu[i]) + (cg.hit[i] ? ' ' : '') + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps hole ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' · ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' · <span class="pos">Retired location</span>' : '') });
       if (st.sel === i) { h += '<div class="inl" role="group" aria-label="Hole ' + (i + 1) + '">' + inlineHtml() + '</div>'; }
     }
     return h + '</div>';
@@ -1141,6 +1283,7 @@
     $('sheet').addEventListener('input', function (e) { if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
       if (e.target.id === 'nn') { st.nn = e.target.value; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
+      if (e.target.id === 'ptt') { st.pt = e.target.value; return; }
       if (e.target.id === 'lq') { st.lq = e.target.value; st.focusL = true; renderSheet(); return; }
       if (e.target.id === 'q') { st.q = e.target.value; st.focusQ = true; renderSheet(); } });
     $('sheet').addEventListener('change', function (e) {
@@ -1219,6 +1362,7 @@
       else if (a === 'back') { back(); } else if (a === 'up') { move(-1); } else if (a === 'down') { move(1); }
       else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'more') { st.more = !st.more; renderSheet(); }
       else if (a === 'order') { applyOrder(); }
+      else if (a === 'plp') { playerSheet(); } else if (a === 'plg1') { lightGuide(1); } else if (a === 'plg2') { lightGuide(2); }
       else if (a === 'loadh') { if (st.hd) { loadBase(st.hd); st.view = 'route'; st.hd = null; st.prev = null; renderBase(); st.fit = true; renderAll(); } }
       else if (a === 'place') { var c0 = map.getCenter(); placeAt(c0.lat, c0.lng); }
       else if (a === 'here') { if (me) { placeAt(me.lat, me.lon); } }
