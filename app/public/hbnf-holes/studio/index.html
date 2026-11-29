@@ -57,7 +57,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .tabs button[aria-pressed="true"]{background:#4b5038;border-color:var(--accent)}
 .hbnf-studio .tabs #grip{display:none;flex:0 0 var(--tap)}
 .hbnf-studio .legend{position:absolute;left:10px;bottom:28px;z-index:900;display:flex;gap:10px;flex-wrap:wrap;background:#292119e6;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.78rem;max-width:calc(100% - 20px)}
-.hbnf-studio .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.hbnf-studio .legend{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.hbnf-studio .legend span{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .hbnf-studio .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #1d1812}
 .hbnf-studio .legend i.x{border-radius:3px;background:#f4e9d6;color:#1d1812;font:700 11px/14px Cabin,Arial,sans-serif;text-align:center;font-style:normal;width:16px;height:16px;line-height:14px}
 .hbnf-studio .ttl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 8px}
@@ -73,6 +73,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .mid{display:flex;flex-direction:column;min-width:0;gap:1px}
 .hbnf-studio .mid b{font-size:.95rem;overflow-wrap:anywhere}
 .hbnf-studio .met,.hbnf-studio .mh{display:grid;grid-template-columns:26px 76px 50px minmax(52px,1fr);gap:3px;align-items:baseline}
+.hbnf-studio .met,.hbnf-studio .mh{grid-template-columns:26px 76px 50px minmax(62px,1fr)}
 .hbnf-studio .met{font-size:.9rem;font-weight:700;color:var(--ink);margin:2px 0}
 .hbnf-studio .met .est{font-style:normal;font-weight:400;color:var(--muted);font-size:.76rem}
 .hbnf-studio .mh{font-size:.72rem;color:var(--muted);letter-spacing:0;padding:0 10px 2px 54px;white-space:nowrap}
@@ -119,6 +120,25 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .tg.top{background:#c9b4f0;color:#1d1812}
 .hbnf-studio .sub{color:var(--muted);font-size:.8rem;margin:8px 0 6px}
 .hbnf-studio .facts{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+/* v39 spacing: every card and row has air around its small text; controls never touch */
+.hbnf-studio #sheet{padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px))}
+.hbnf-studio .hr{padding:12px 12px;gap:12px;min-height:60px}
+.hbnf-studio .hr .mid{display:block;min-width:0;line-height:1.35}
+.hbnf-studio .hr .mid small{display:block;margin-top:4px;line-height:1.35}
+.hbnf-studio .pl{padding:3px 9px;margin:6px 6px 0 0;line-height:1.3}
+.hbnf-studio .tg{padding:3px 8px;margin:4px 6px 4px 0;line-height:1.3}
+.hbnf-studio .row{padding:10px 12px;min-height:44px}
+.hbnf-studio .card{padding:12px 14px;margin:0 0 12px}
+.hbnf-studio .tools-bar,.hbnf-studio .chips{gap:8px;margin-bottom:12px}
+.hbnf-studio .tools-bar button,.hbnf-studio .chips button{min-height:44px;padding-top:8px;padding-bottom:8px}
+.hbnf-studio .sub{margin:14px 0 6px}
+.hbnf-studio .facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px;line-height:1.4}
+.hbnf-studio .cell{padding:8px 6px}.hbnf-studio .cell strong{margin:2px 0}
+@media(max-width:400px){.hbnf-studio .met,.hbnf-studio .mh{grid-template-columns:22px 60px 52px minmax(56px,1fr)}.hbnf-studio .hr{gap:8px}}
+@media(max-width:420px) and (max-height:700px){.hbnf-studio .legend{display:none}}
+.hbnf-studio .dupq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hbnf-studio .dupq>div{background:#2a2218;border:1px solid #4a3f2e;border-radius:10px;padding:10px;min-width:0}.hbnf-studio .dupq b{display:block;font-size:16px;overflow-wrap:break-word}.hbnf-studio .dupq span{display:block;color:#b8a888;font-size:13px;margin-top:4px}
+.hbnf-studio .dupu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:#b8a888;font-size:14px}.hbnf-studio .dupu button{min-height:44px;padding:0 14px}
+.hbnf-studio .dupb{display:grid;gap:8px;margin-top:10px}.hbnf-studio .dupb button{min-height:56px;font-size:17px;overflow-wrap:break-word;padding:8px 12px}
 .hbnf-studio .tools-bar,.hbnf-studio .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .hbnf-studio .tools-bar button,.hbnf-studio .chips button{padding-left:9px;padding-right:9px;min-width:44px}
 .hbnf-studio .tools-bar input{flex:1 1 120px}
@@ -184,7 +204,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .nogap .hbnf-studio .tools-bar>*{margin:0 6px 6px 0}
 .nogap .hbnf-studio .chips>*{margin:0 6px 6px 0}
 @media(max-width:760px) and (max-height:700px){.hbnf-studio .main{grid-template-rows:minmax(120px,32fr) minmax(0,68fr)}.hbnf-studio[data-sheet="min"] .main{grid-template-rows:minmax(120px,1fr) auto}.hbnf-studio[data-place="1"] .main{grid-template-rows:minmax(120px,60fr) minmax(0,40fr)}}
-@media(max-width:380px){.hbnf-studio .met,.hbnf-studio .mh{grid-template-columns:24px 64px 42px minmax(44px,1fr)}}
+
 </style>
 <script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));d.firstChild.style.height=d.lastChild.style.height='1px';document.documentElement.appendChild(d);var ok=d.scrollHeight===3;document.documentElement.removeChild(d);if(!ok){document.documentElement.className+=' nogap';}}catch(e){}})();</script>
 </head>
@@ -204,6 +224,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
  <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="pinsBtn" aria-pressed="false">Locations</button><button type="button" id="histBtn" aria-pressed="false">History</button><button type="button" id="grip" aria-label="Show or hide panel">&#9662;</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
-<script src="/hbnf-holes/studio/studio.js?v=38"></script>
+<script src="/hbnf-holes/studio/studio.js?v=39"></script>
 </body>
 </html>
