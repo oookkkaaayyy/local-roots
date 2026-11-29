@@ -1105,8 +1105,17 @@
     var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
     fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close(); setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); }, 400);
   }
-  function ptitle() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
-  function needName() { if (ptitle()) { return false; } var e = $('ptt'); if (e) { e.setAttribute('aria-invalid', 'true'); e.focus(); } return true; }
+  function typedName() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
+  /* An unedited historical round needs no name: documents are titled by its date. */
+  function histTitle() {
+    var b = st.base, q, i;
+    if (!b || !seq[b] || !st.slots || st.slots.length !== seq[b].length) { return ''; }
+    q = seq[b];
+    for (i = 0; i < q.length; i++) { if (!st.slots[i] || st.slots[i].id !== q[i].id || st.slots[i].par !== q[i].par) { return ''; } }
+    return 'Round ' + b;
+  }
+  function ptitle() { return typedName() || histTitle(); }
+  function needName(strict) { if (strict ? typedName() : ptitle()) { return false; } var e = $('ptt'); if (e) { e.setAttribute('aria-invalid', 'true'); e.focus(); } return true; }
   /* Course marks (mando, OB) within 10 m of the hole line, shown as small tags beside the basket. */
   function holeMods(h) {
     var g = h.geo, o = [], i, m, a, b, c = { mando: 0, ob: 0 };
@@ -1344,7 +1353,7 @@
       if (aa === 'iapply') { applyPair(); return; }
       if (aa === 'icancel') { st.ep = null; st.hover = null; renderAll(); return; }
       if (aa === 'xp') { st.xp = !st.xp; renderAll(); return; }
-      if (aa === 'newl') { if (needName()) { return; } startBuild(); return; }
+      if (aa === 'newl') { if (needName(true)) { return; } startBuild(); return; }
       if (aa === 'drm') { st.draft = D(); st.draft[st.bi] = null; st.bp = { pad: '', bsk: '', par: 3 }; save(); renderAll(); return; }
       if (aa === 'dclr') { st.draft = []; selSlot(0); save(); renderAll(); return; }
       if (aa === 'dadd') { var sh0 = selHole(); if (sh0) { addDraft(sh0.id, st.bp.par); } return; }
