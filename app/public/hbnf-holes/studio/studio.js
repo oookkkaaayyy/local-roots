@@ -1034,8 +1034,17 @@
     return a;
   }
   var WALK = 1.25 / 1.3, PLACE = 20; /* m/s over straight-line meters with a path factor; seconds per light */
-  function mkDist(P) { var n = P.length, D = [], i, j; for (i = 0; i < n; i++) { D.push([]); for (j = 0; j < n; j++) { D[i].push(i === j ? 0 : mdist(P[i], P[j])); } } return D; }
-  function pathLen(o, D) { var t = 0, i, p = 0; for (i = 0; i < o.length; i++) { t += D[p][o[i]]; p = o[i]; } return t; }
+  function mkDist(P, N) {
+    var n = P.length, D = [], i, j, m, v;
+    for (i = 0; i < n; i++) { D.push([]); for (j = 0; j < n; j++) {
+      if (i === j) { D[i].push(0); continue; }
+      v = mdist(P[i], P[j]) * 1.2 / 65 * 60; m = N && GEO && N[i] && N[j] && TI[N[i]] !== undefined && TI[N[j]] !== undefined ? GEO.t[TI[N[i]]][TI[N[j]]] : null;
+      if (m !== null && m !== undefined && m * 60 < v) { v = m * 60; }
+      D[i].push(v * WALK);
+    } }
+    return D;
+  }
+  function pathLen(o, D) { var t = 0, i, p = 0; for (i = 0; i < o.length; i++) { t += D[p][o[i]]; p = o[i]; } return o.length ? t + D[p][0] : t; }
   /* Open path from node 0 through every index in set: nearest neighbour, then 2-opt and or-opt until no gain. */
   function solveSet(set, D) {
     if (set.length < 2) { return set.slice(); }
@@ -1082,8 +1091,17 @@
   function lightPlan() {
     var pts = lightPoints(st.slots), park = GEO && GEO.park && GEO.nodes[GEO.park] ? ll2(GEO.park) : null, known = [], unk = [];
     pts.forEach(function (p) { (p.pos && park ? known : unk).push(p); });
-    var P = [park || [33.698, -118.0075]].concat(known.map(function (p) { return p.pos; })), D = mkDist(P), idx = known.map(function (_, i) { return i + 1; });
-    var one = solveSet(idx, D), two = known.length > 1 ? solveTwo(known.length, D) : [one, []];
+    var P = [park || [33.698, -118.0075]].concat(known.map(function (p) { return p.pos; })), N = [GEO && GEO.park ? GEO.park : null].concat(known.map(function (p) { return PN[p.id] || null; })), D = mkDist(P, N), idx = known.map(function (_, i) { return i + 1; });
+    /* Play order: pads and baskets in the order the round first uses them. The optimised tour must beat it by 15% to replace it. */
+    var play = idx.slice().sort(function (a, b) { var x = known[a - 1], y = known[b - 1]; return (x.holes[0] - y.holes[0]) || ((x.kind === 'pad' ? 0 : 1) - (y.kind === 'pad' ? 0 : 1)); });
+    function better(a, b) { return secs(b, D) < secs(a, D) * 0.85 ? b : a; }
+    var one = better(play, solveSet(idx, D)), two = [one, []], bk, bc = 1e18, kk, c2;
+    if (known.length > 1) {
+      for (kk = 1; kk < play.length; kk++) { c2 = Math.max(secs(play.slice(0, kk), D), secs(play.slice(kk), D)); if (c2 < bc) { bc = c2; bk = kk; } }
+      two = [play.slice(0, bk), play.slice(bk)];
+      var opt = solveTwo(known.length, D);
+      if (Math.max(secs(opt[0], D), secs(opt[1], D)) < bc * 0.85) { two = opt; } else if (secs(two[0], D) < secs(two[1], D)) { two = [two[1], two[0]]; }
+    }
     function mk(o) { var p = 0, legs = o.map(function (i) { var d = D[p][i] * 3.28084; p = i; return { pt: known[i - 1], ft: Math.round(d / 10) * 10 }; }); return { legs: legs.concat(unk.map(function (u) { return { pt: u, ft: null }; })), sec: secs(o, D), ft: Math.round(pathLen(o, D) * 3.28084 / 10) * 10 }; }
     return { one: mk(one), two: [mk(two[0]), mk(two[1])], unk: unk.length };
   }
@@ -1100,8 +1118,9 @@
     '.hs{text-align:right;white-space:nowrap}.hn{display:inline-block;min-width:.27in;text-align:center;font-weight:800;font-size:11pt;border:2px solid #000;border-radius:50%;padding:0 2pt;margin-left:3pt;background:#fff}' +
     '.hb{font-size:9.5pt;color:#333;margin-left:5pt}.ft{color:#555;font-size:8.5pt;text-align:right;width:.7in;white-space:nowrap}.tot{font-weight:800;margin-top:5pt;font-size:10pt}.hd2{background:#000;color:#fff;padding:3pt 6pt;font-weight:800;font-size:10pt;margin:6pt 0 0}' +
     '.start td{font-style:italic;color:#333;background:#fff}';
+  var NBCSS = '.nb{display:block;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:11px 16px;background:#292119;color:#f4ecdf;font:700 16px/22px -apple-system,Helvetica,Arial,sans-serif;text-decoration:none}@media print{.nb{display:none}}';
   function printDoc(title, body) {
-    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PCSS + '</style></head><body>' + body + '</body></html>';
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PCSS + NBCSS + '</style></head><body><a class="nb" href="/hbnf-holes/studio/">Back</a>' + body + '</body></html>';
     var w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
     if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e2) { /* user can print from the tab */ } }, 400); return; }
     var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
