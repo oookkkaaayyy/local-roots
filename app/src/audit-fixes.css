@@ -6,6 +6,9 @@ html .lr .dug-controls button{width:44px;height:44px;min-width:44px;min-height:4
 html .lr .lr-head-in{height:auto;min-height:60px}
 html .lr .event-view-switch .button{flex:1 1 auto;white-space:nowrap;word-break:normal;overflow-wrap:normal;padding:0 10px}
 html .lr .results-submit-disclosure summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html .lr .weather-page h1,html .lr .weather-page .weather-heading h1,html .lr .weather-page label>span,html .lr .filters-trigger span{line-height:1.3}
+html .lr .weather-legend,html .lr .weather-page .weather-legend{line-height:1.5}
+html .lr .weather-expand-indicator{font-size:.9rem;line-height:22px}
 @media(max-width:700px){
   html .lr .lr-head-in{min-height:52px}
 }
@@ -16,4 +19,8 @@ html .lr .results-submit-disclosure summary{white-space:nowrap;overflow:hidden;t
   html .lr.lr-tool .ds.stp .stbig{min-height:120px;padding:14px 20px}
   html .lr.lr-tool .ds.stp .stbig svg{width:36px;height:36px;margin-bottom:6px}
   html .lr.lr-tool .ds.stp .stframe[data-state=empty]{padding:12px 20px;overflow-y:auto}
+}
+/* No aspect-ratio support (iOS 12): square thumbnail box by padding */
+@supports not (aspect-ratio:1){
+  .dd-img{height:0;padding-top:100%}
 }
