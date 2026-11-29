@@ -552,8 +552,8 @@
   setTimeout(function () { sgLoad(); }, 1500);
   function pinsHtml() {
     var h = sheetHead('Locations', st.tgt ? true : false, 'List'), i, a, t, pos, d, label;
-    if (!st.tgt) { h += '<div class="chips"><button type="button" data-pf="need" aria-pressed="' + (st.pf === 'need') + '">Needs location</button><button type="button" data-pf="all" aria-pressed="' + (st.pf === 'all') + '">All</button><button type="button" data-pf="marks" aria-pressed="' + (st.pf === 'marks') + '">Trees and OB</button><button type="button" data-pf="dup" aria-pressed="' + (st.pf === 'dup') + '">Review ' + (reviewPairs('pad:').length + reviewPairs('bsk:').length) + '</button><button type="button" data-pf="ret" aria-pressed="' + (st.pf === 'ret') + '">Retired ' + targets().filter(function (x) { return x.ret; }).length + '</button><button type="button" data-pf="new" aria-pressed="' + (st.pf === 'new') + '">Add new</button><button type="button" data-pf="sugg" aria-pressed="' + (st.pf === 'sugg') + '">Suggestions ' + SG.filter(function (g) { return g.status === 'new'; }).length + '</button></div>'; }
-    if (st.pf === 'dup' && !st.tgt) { return dupHtml(h); }
+    if (st.pf === 'dup' && !st.tgt) { return dupHtml(); }
+    if (!st.tgt) { h += '<div class="chips"><button type="button" data-pf="need" aria-pressed="' + (st.pf === 'need') + '">Needs location</button><button type="button" data-pf="all" aria-pressed="' + (st.pf === 'all') + '">All</button><button type="button" data-pf="marks" aria-pressed="' + (st.pf === 'marks') + '">Trees and OB</button><button type="button" data-pf="dup" aria-pressed="' + (st.pf === 'dup') + '">Merge ' + (reviewPairs('pad:').length + reviewPairs('bsk:').length) + '</button><button type="button" data-pf="ret" aria-pressed="' + (st.pf === 'ret') + '">Retired ' + targets().filter(function (x) { return x.ret; }).length + '</button><button type="button" data-pf="new" aria-pressed="' + (st.pf === 'new') + '">Add new</button><button type="button" data-pf="sugg" aria-pressed="' + (st.pf === 'sugg') + '">Suggestions ' + SG.filter(function (g) { return g.status === 'new'; }).length + '</button></div>'; }
     if (st.pf === 'sugg' && !st.tgt) { return suggHtml(h); }
     if (st.tgt) {
       t = tgtObj(st.tgt); pos = t ? tpos(t) : null;
@@ -732,15 +732,17 @@
     out.sort(function (x, y) { return (x.d === null ? 1e9 : x.d) - (y.d === null ? 1e9 : y.d) || (x.k < y.k ? -1 : 1); });
     return out;
   }
-  function dupHtml(h) {
-    var kd = st.tk === 'bsk' ? 'bsk:' : 'pad:', ps = reviewPairs(kd, st.dshow), i, p;
-    h += '<div class="chips"><button type="button" data-tk="pad" aria-pressed="' + (kd === 'pad:') + '">Pads ' + reviewPairs('pad:', st.dshow).length + '</button><button type="button" data-tk="bsk" aria-pressed="' + (kd === 'bsk:') + '">Baskets ' + reviewPairs('bsk:', st.dshow).length + '</button><button type="button" data-a="dshow" aria-pressed="' + !!st.dshow + '">Dismissed</button></div>';
-    for (i = 0; i < ps.length && i < 60; i++) {
-      p = ps[i];
-      h += '<div class="card"><div class="ttl"><b>' + esc(tname(p.a.id)) + ' / ' + esc(tname(p.b.id)) + '</b></div><div class="facts"><span>' + p.band + (p.d === null ? '' : ' · ' + Math.round(p.d * 3.28084) + ' ft') + '</span><span>' + prov(p.a) + ' / ' + prov(p.b) + '</span></div>';
-      h += '<div class="tools-bar"><button type="button" data-pm="' + esc(p.k) + '" aria-pressed="' + (st.pair === p.k) + '">Map</button>' + (st.dshow ? '<button type="button" data-pu="' + esc(p.k) + '">Review again</button>' : '<button type="button" class="pri" data-pg="' + esc(p.k) + '">Merge</button><button type="button" data-pn="' + esc(p.k) + '">Not the same</button>') + '</div></div>';
-    }
-    if (!ps.length) { h += '<div class="empty">-</div>'; }
+  function dupUse(id) { var r = refs(id), n = r.past, o = r.cur.length ? 'In current layout' : (n ? 'Used in ' + n + ' past round' + (n === 1 ? '' : 's') : 'Not used'); return esc(o); }
+  function dupQueue() { return reviewPairs('pad:', false).concat(reviewPairs('bsk:', false)); }
+  function dupHtml() {
+    var q = dupQueue(), p = q[0], h = '<div class="ph"><button type="button" class="bk" data-a="dupx" aria-label="Done">&lsaquo; Locations</button><h2>Merge duplicates</h2></div>', na, nb;
+    if (!p) { st.pair = null; return h + '<div class="empty">All reviewed</div>'; }
+    if (st.pair !== p.k) { st.pair = p.k; st.pairFit = true; }
+    na = tname(p.a.id); nb = tname(p.b.id);
+    h += '<div class="facts"><strong>' + q.length + ' left</strong><span>' + (p.a.id.indexOf('bsk:') === 0 ? 'Baskets' : 'Pads') + (p.d === null ? '' : ' · ' + Math.round(p.d * 3.28084) + ' ft apart') + '</span></div>';
+    h += '<div class="dupq"><div><b>' + esc(na) + '</b><span>' + dupUse(p.a.id) + '</span></div><div><b>' + esc(nb) + '</b><span>' + dupUse(p.b.id) + '</span></div></div>';
+    if (st.lm && MG.m[st.lm.from]) { h += '<div class="dupu"><span>Merged ' + esc(st.lm.a) + ' into ' + esc(st.lm.b) + '</span><button type="button" data-um="' + esc(st.lm.from) + '">Undo</button></div>'; }
+    h += '<div class="dupb"><button type="button" class="pri" data-dk="a">Keep ' + esc(na) + '</button><button type="button" class="pri" data-dk="b">Keep ' + esc(nb) + '</button><button type="button" data-pn="' + esc(p.k) + '">Not the same</button></div>';
     return h;
   }
   function posKey(id) { return ppos(id) ? 'pin:' + id : (PN[id] || null); }
@@ -1328,6 +1330,9 @@
       if (um) { unmerge(um); renderAll(); return; }
       if (pm) { st.pair = pm; st.pairFit = true; renderAll(); return; }
       if (pn || pu) { var pr = (pn || pu).split('|'); st.pair = null; setDismiss(pr[0], pr[1], !!pn); renderAll(); return; }
+      var dk = t.getAttribute('data-dk');
+      if (dk) { var dq = dupQueue()[0]; if (dq) { var kp = dk === 'a' ? dq.a : dq.b, op = dk === 'a' ? dq.b : dq.a; var nm1 = tname(op.id), nm2 = tname(kp.id); if (mergeInto(op.id, kp.id, tpos(kp) ? kp.id : op.id)) { st.lm = { from: op.id, a: nm1, b: nm2 }; } else { setDismiss(dq.a.id, dq.b.id, true); } st.pair = null; } renderAll(); return; }
+      if (aa === 'dupx') { st.pf = 'all'; st.pair = null; renderAll(); return; }
       if (pg) { var pr2 = pg.split('|'); st.tgt = pr2[0]; st.mw = pr2[1]; st.kn = st.ks = null; st.rn = undefined; renderAll(); return; }
       if (aa === 'dshow') { st.dshow = !st.dshow; st.pair = null; renderAll(); return; }
       if (aa === 'lsort') { st.lsort = st.lsort === 'name' ? 'near' : 'name'; renderSheet(); return; }
