@@ -3,3 +3,8 @@
 *{box-sizing:border-box}
 html{background:var(--canvas);height:100%}
 body{margin:0;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--canvas);color:var(--ink)}
+.hbnf-studio #sheet{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
+.hbnf-studio #sheet>.tools-bar{display:contents}
+.hbnf-studio #sheet>.tools-bar button{flex:1 1 auto;margin:0}
+.hbnf-studio #sheet>.tools-bar input{flex:2 1 140px;min-width:0;margin:0}
+.hbnf-studio #sheet>:not(.tools-bar){flex:0 0 100%;min-width:0}
