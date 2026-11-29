@@ -1,5 +1,8 @@
 name: lane-c-patch
-on: workflow_dispatch
+on:
+  push:
+    branches: [lane-c-audit-7]
+    paths: ['.github/workflows/lane-c-patch.yml']
 permissions:
   contents: write
 jobs:
