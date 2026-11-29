@@ -336,7 +336,7 @@
     map.fitBounds(L.latLngBounds(kp), { padding: [20, 20], animate: false });
     var p = GEO.park && GEO.nodes[GEO.park] ? ll2(GEO.park) : null;
     if (p) { L.marker(p, { icon: L.divIcon({ className: 'pin park', html: '<span>P</span>', iconSize: [28, 28], iconAnchor: [14, 14] }), interactive: false, keyboard: false }).addTo(map); }
-    map.on('click', function (e) { if (st.view !== 'pins' || st.tgt) { return; } if (st.pf === 'marks') { placeAt(e.latlng.lat, e.latlng.lng); } else if (st.pf === 'new') { if (!st.nn) { st.nn = (st.nk === 'bsk' ? 'Basket ' : 'Pad ') + (Object.keys(pins).filter(function (k) { return k.indexOf(':new-') > 0; }).length + 1); } placeAt(e.latlng.lat, e.latlng.lng); } });
+    map.on('click', function (e) { if (st.view !== 'pins' || st.tgt) { return; } if (st.pf === 'marks') { placeAt(e.latlng.lat, e.latlng.lng); } else if (st.pf === 'new') { if (!st.nn) { return; } placeAt(e.latlng.lat, e.latlng.lng); } });
     MAPOK = true; st.fit = true;
   }
   function dist2(u, v) { return Math.sqrt(Math.pow(u[0] - v[0], 2) + Math.pow(u[1] - v[1], 2)); }
@@ -564,6 +564,7 @@
       return h;
     }
     if (st.pf === 'new') {
+      if (st.nn == null || st.nnA) { st.nn = autoName(st.nk === 'bsk' ? 'bsk' : 'pad'); st.nnA = true; }
       var nid, nl = [];
       h += '<div class="chips"><button type="button" data-nk="pad" aria-pressed="' + (st.nk !== 'bsk') + '">Pad</button><button type="button" data-nk="bsk" aria-pressed="' + (st.nk === 'bsk') + '">Basket</button></div>';
       h += '<div class="tools-bar"><input id="nn" type="text" placeholder="Name" aria-label="Point name" value="' + esc(st.nn || '') + '" autocomplete="off"></div>';
@@ -747,6 +748,7 @@
   }
   function posKey(id) { return ppos(id) ? 'pin:' + id : (PN[id] || null); }
   function slug(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function autoName(k, hole) { var pre = (k === 'bsk' ? 'Basket ' : 'Pad '), used = function (nm) { return !!pins[(k === 'bsk' ? 'bsk:' : 'pad:') + 'new-' + slug(nm)]; }, i, nm; if (hole) { for (i = 0; i < 26; i++) { nm = pre + hole + ' ' + String.fromCharCode(66 + i); if (!used(nm)) { return nm; } } } for (i = 1; i < 999; i++) { nm = pre + i + ' new'; if (!used(nm)) { return nm; } } return pre + Date.now(); }
   function customs() { try { return JSON.parse(localStorage.getItem(CKEY) || '[]'); } catch (e) { return []; } }
   function mkHole(pad, bsk, par) {
     var id = 'H:' + pad + '>' + bsk, bn = tname(bsk);
@@ -1306,7 +1308,7 @@
     $('unused').addEventListener('click', function () { st.unused = !st.unused; this.setAttribute('aria-pressed', st.unused ? 'true' : 'false'); drawPins(); }); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
     $('grip').addEventListener('click', function () { setCollapsed(document.body.getAttribute('data-sheet') !== 'min'); });
     $('sheet').addEventListener('input', function (e) { if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
-      if (e.target.id === 'nn') { st.nn = e.target.value; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
+      if (e.target.id === 'nn') { st.nn = e.target.value; st.nnA = false; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
       if (e.target.id === 'ptt') { st.pt = e.target.value; e.target.removeAttribute('aria-invalid'); save2Local(); return; }
       if (e.target.id === 'lq') { st.lq = e.target.value; st.focusL = true; renderSheet(); return; }
@@ -1357,7 +1359,7 @@
       if (aa === 'drm') { st.draft = D(); st.draft[st.bi] = null; st.bp = { pad: '', bsk: '', par: 3 }; save(); renderAll(); return; }
       if (aa === 'dclr') { st.draft = []; selSlot(0); save(); renderAll(); return; }
       if (aa === 'dadd') { var sh0 = selHole(); if (sh0) { addDraft(sh0.id, st.bp.par); } return; }
-      if (aa === 'newpad' || aa === 'newbsk') { st.cr = { k: aa === 'newpad' ? 'pad' : 'bsk', name: '' }; renderAll(); return; }
+      if (aa === 'newpad' || aa === 'newbsk') { st.cr = { k: aa === 'newpad' ? 'pad' : 'bsk', name: autoName(aa === 'newpad' ? 'pad' : 'bsk', st.bi + 1) }; renderAll(); return; }
       if (aa === 'crx') { st.cr = null; renderAll(); return; }
       if (aa === 'crok' || aa === 'crme') {
         var cc = aa === 'crme' ? (me ? { lat: me.lat, lng: me.lon } : null) : map.getCenter();
