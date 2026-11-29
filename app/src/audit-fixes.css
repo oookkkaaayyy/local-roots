@@ -3,6 +3,15 @@ html .lr .lr-brand span{line-height:1.25}
 html .lr .lr-top-meta{line-height:1.3}
 html .lr .nav-long,html .lr .nav-short{line-height:1.3}
 html .lr .dug-controls button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+html .lr .lr-head-in{height:auto;min-height:60px}
+html .lr .event-view-switch .button{flex:1 1 auto;white-space:nowrap;word-break:normal;overflow-wrap:normal;padding:0 10px}
+html .lr .results-submit-disclosure summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){
+  html .lr .lr-head-in{min-height:52px}
+}
+@media(max-width:480px){
+  html .lr .results-submit-disclosure summary{font-size:.86rem;padding-left:14px;padding-right:14px}
+}
 @media(max-height:640px){
   html .lr.lr-tool .ds.stp .stbig{min-height:120px;padding:14px 20px}
   html .lr.lr-tool .ds.stp .stbig svg{width:36px;height:36px;margin-bottom:6px}
