@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './ErrorBoundary';
+import './ios12-fallbacks.css';
 import './styles.css';
 import './du-admin.css';
 import './dye-designs.css';
