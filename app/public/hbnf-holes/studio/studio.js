@@ -1165,7 +1165,7 @@
     printDoc(t + ' layout', '<div class="sheet">' + c + c + c + c + '</div>');
   }
   function guideRows(legs, startNo) {
-    var h = '<tr class="start"><td class="n"></td><td class="bx"></td><td colspan="3">Start at the parking lot</td></tr>', i, e, hs;
+    var h = '', i, e, hs;
     for (i = 0; i < legs.length; i++) {
       e = legs[i].pt;
       hs = e.kind === 'pad' ? e.holes.map(function (n) { return '<span class="hn">' + n + '</span>'; }).join('') : '';
