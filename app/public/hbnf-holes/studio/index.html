@@ -132,7 +132,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .sub{margin:14px 0 6px}
 .hbnf-studio .facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px;line-height:1.4}
 .hbnf-studio .cell{padding:8px 6px}.hbnf-studio .cell strong{margin:2px 0}
-@media(max-width:400px){.hbnf-studio .met,.hbnf-studio .mh{grid-template-columns:22px 60px 52px minmax(56px,1fr)}.hbnf-studio .hr{gap:8px}}
+@media(max-width:400px){.hbnf-studio .met,.hbnf-studio .mh{grid-template-columns:30px 56px 52px minmax(56px,1fr)}.hbnf-studio .hr{gap:8px}}
 .hbnf-studio .dupq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hbnf-studio .dupq>div{background:#2a2218;border:1px solid #4a3f2e;border-radius:10px;padding:10px;min-width:0}.hbnf-studio .dupq b{display:block;font-size:16px;overflow-wrap:break-word}.hbnf-studio .dupq span{display:block;color:#b8a888;font-size:13px;margin-top:4px}
 .hbnf-studio .dupu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:#b8a888;font-size:14px}.hbnf-studio .dupu button{min-height:44px;padding:0 14px}
 .hbnf-studio .dupb{display:grid;gap:8px;margin-top:10px}.hbnf-studio .dupb button{min-height:56px;font-size:17px;overflow-wrap:break-word;padding:8px 12px}
@@ -309,7 +309,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .swc{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}
 .hbnf-studio .sc{flex:none;width:150px;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px;min-height:78px;border-radius:10px;border:1px solid var(--line);border-left-width:5px;background:#292119;color:var(--ink);font:400 .8rem/1.25 Cabin,Arial,sans-serif}
 .hbnf-studio .sc{align-items:stretch;justify-content:flex-start;text-align:left;overflow:visible}
-.hbnf-studio .sc>*{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.hbnf-studio .sc>*{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.hbnf-studio .sc>*{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .hbnf-studio .sc b{font-size:.88rem}
 .hbnf-studio .sc span{color:var(--muted)}
 .hbnf-studio .sc em{font-style:normal;font-weight:700}
@@ -327,7 +327,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
  <h1>Layout Builder</h1>
  <select id="base" aria-label="Base layout"></select>
  <span class="sp"></span>
- <button type="button" id="undo" class="ib" aria-label="Undo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button type="button" id="undo" class="ib" aria-label="Undo"><svg viewBox="0 0 24 24" width="22" height="22" style="transform:translate(2px,-1.4px)" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button type="button" id="more" class="ib" aria-label="More" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
  <div id="menu" class="pop" hidden><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy</button></div>
 </div>
@@ -343,6 +343,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="/hbnf-holes/studio/vendor/mapx.js?v=3" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=58"></script>
+<script src="/hbnf-holes/studio/studio.js?v=59"></script>
 </body>
 </html>
