@@ -247,7 +247,7 @@
     for (i = 0; i < out.length && res.length < 10; i++) { if (!seen[out[i].i] && !seenTo[out[i].to]) { seen[out[i].i] = 1; seenTo[out[i].to] = 1; res.push(out[i]); } }
     return res;
   }
-  var RP = null, POS = null, RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
+  var RP = null, PST = {}, POS = null, RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
   var map = null, L = window.L, layers = { all: null, route: null, ghost: null, hov: null, pins: null, marks: null, me: null, tgt: null, xs: null }, MAPOK = false;
   function short(id) { return composed(H[id]) ? pairName(H[id]) : H[id].label.replace(/\s*\(.*\)\s*$/, ''); }
   function ftOf(p) { return p.geo ? (p.geo.pf === 'a' || p.geo.bf === 'a' ? 'approx ' : '') + Math.round(p.geo.d * 3.28084 / 5) * 5 : '-'; }
@@ -1284,6 +1284,8 @@
     h += '<div class="cards c3">' + statCell('Length', ftOf(ch) + ' ft', ch.geo ? '' : 'not mapped', '') + statCell('Walk in', f(cgs.legs[st.sel], 1) + ' min', 'from previous hole', '') + statCell('Avg vs par', tested(ch) ? sg(ch.rel, 2) : '-', 'below 0 = easier', tested(ch) ? cl(ch.rel) : '') +
       statCell('Used', usedTxt(cur.id), 'rounds', '') + statCell('Last used', USE[cur.id] ? fmtD(USE[cur.id].dates[0]) : 'New hole', USE[cur.id] ? (USE[cur.id].last === 0 ? 'last round' : USE[cur.id].last + ' rounds ago') : 'never played', USE[cur.id] ? '' : 'pos') +
       statCell('Overlaps', x ? x.join(', ') : 'None', 'crossing holes', x ? 'pos' : '') + '</div>';
+    var pst = PST[cur.id], pk, pr = [];
+    if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); h += '<div class="facts">' + pr.map(function (k) { return '<span class="pos">Target ' + esc(k) + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2) + '</span>'; }).join('') + '</div>'; }
     if (m.tree || m.ob || m.overlap) { h += '<div class="facts">' + (m.tree ? '<span class="pos">Trees on line ' + m.tree + '</span>' : '') + (m.ob ? '<span class="pos">OB on line ' + m.ob + '</span>' : '') + (m.overlap ? '<span class="pos">Marked overlaps ' + m.overlap + '</span>' : '') + '</div>'; }
     return h;
   }
@@ -1612,7 +1614,7 @@
       get('/hbnf-holes/studio/geo.json', function (gj) {
         if (gj) { GEO = gj; var q; for (q = 0; q < gj.tkeys.length; q++) { TI[gj.tkeys[q]] = q; } for (q in gj.holes) { if (gj.holes.hasOwnProperty(q) && H[q]) { H[q].geo = gj.holes[q]; } } }
         get('/hbnf-holes/studio/positions.json', function (pj) { POS = pj;
-          get('/hbnf-holes/studio/round_positions.json', function (rj2) { RP = rj2; liveAct(start); });
+          get('/hbnf-holes/studio/round_positions.json', function (rj2) { RP = rj2; get('/hbnf-holes/studio/position_stats.json', function (ps) { PST = ps || {}; liveAct(start); }); });
         });
       });
     });
