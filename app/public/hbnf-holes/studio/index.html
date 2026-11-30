@@ -243,7 +243,8 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .mctl.tr{right:8px;top:8px}.hbnf-studio .mctl.br{right:8px;bottom:26px}
 .hbnf-studio .legend{font-size:.72rem;gap:6px 8px;padding:4px 7px;max-width:calc(100% - 64px)}
 .hbnf-studio[data-mapc="1"] .legend,.hbnf-studio[data-mapc="1"] #helpb,.hbnf-studio[data-mapc="1"] #fit{display:none}
-.hbnf-studio[data-full="1"] .legend{display:flex}
+.hbnf-studio[data-full="1"] .legend,.hbnf-studio[data-full="1"] #helpb,.hbnf-studio[data-full="1"] #fit{display:flex}
+.hbnf-studio[data-mapc="1"]:not([data-full="1"]) .leaflet-control-zoom{display:none}
 .hbnf-studio .tabs{flex-wrap:nowrap;gap:4px;padding:6px}
 .hbnf-studio .tabs button{flex:1 1 0;min-width:0;padding:0 2px;font-size:.8rem}
 .hbnf-studio .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -278,7 +279,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
  <div id="menu" class="pop" hidden><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy</button></div>
 </div>
 <div class="main">
- <div class="mapwrap"><div id="map" data-lg-ignore="third-party tile map; Leaflet controls sized in CSS" aria-label="Course map"></div><div id="ret" hidden aria-hidden="true"></div><div class="legend" aria-label="Map key"><span><i style="background:#8fcf8f"></i>Easier</span><span><i style="background:#e9d39b"></i>Even</span><span><i style="background:#e2a066"></i>Harder</span><span><i class="kpad"></i>Pad</span><span><i class="kcup"></i>Basket</span><span><i class="x">X</i>Overlap</span><button type="button" id="unused" class="lgt" aria-pressed="false"><i class="kun"></i>Unused</button><span id="lgsw" hidden><i style="background:#c9b4f0"></i>Swap option</span><span id="lgpast" hidden><i style="background:#c9b4f0"></i>Past layout</span></div>
+ <div class="mapwrap"><div id="map" data-lg-ignore="third-party tile map; Leaflet controls sized in CSS" aria-label="Course map"></div><div id="ret" hidden aria-hidden="true"></div><div class="legend" aria-label="Map key"><button type="button" id="unused" class="lgt" aria-pressed="false"><i class="kun"></i>Unused</button><span><i style="background:#8fcf8f"></i>Easier</span><span><i style="background:#e9d39b"></i>Even</span><span><i style="background:#e2a066"></i>Harder</span><span><i class="kpad"></i>Pad</span><span><i class="kcup"></i>Basket</span><span><i class="x">X</i>Overlap</span><span id="lgsw" hidden><i style="background:#c9b4f0"></i>Swap option</span><span id="lgpast" hidden><i style="background:#c9b4f0"></i>Past layout</span></div>
 <div class="mctl tr"><button type="button" id="full" class="mc" aria-label="Full screen" aria-pressed="false"><svg class="i-out" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-in" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="helpb" class="mc hl" aria-label="Map help" aria-expanded="false"><b>?</b></button></div>
 <div class="mctl br"><button type="button" id="fit" class="mc" aria-label="Fit course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="loc" class="mc" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="help" class="mhelp" hidden role="dialog" aria-label="Map help"><div><b>Hold map</b><span>Suggest a pad, basket or fix</span></div><div><b>Hold pin</b><span>Report wrong spot or throw</span></div></div>
@@ -287,6 +288,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="https://round.hbnightflyers.com/mapx.js?v=3" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=42"></script>
+<script src="/hbnf-holes/studio/studio.js?v=44"></script>
 </body>
 </html>
