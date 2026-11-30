@@ -999,7 +999,7 @@
       h += '<div class="sub">' + esc((lay[st.hd] || {}).name || '') + '</div>';
       h += '<div class="cards">' + (rr ? statCell('Team avg', sg(rr.avg_rel, 1), 'to par, actual', '') + statCell('Best team', sg(rr.best_rel, 0), 'to par', '') + statCell('Teams', rr.teams, 'played', '') : statCell('Results', 'None yet', 'not scored', 'pos')) + statCell('Expected', sg(g.rel, 1), 'to par, model', '') + '</div>';
       h += '<div class="list">';
-      h += metHead(); for (i = 0; i < 18; i++) { var rc = rpRec(st.hd, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) + (rc.st === 'inferred' ? ' (inferred)' : '') : rc && rc.st === 'ambiguous' ? 'Target position unresolved' : '' }); }
+      h += metHead(); for (i = 0; i < 18; i++) { var rc = rpRec(st.hd, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) + (rc.st === 'inferred' || rc.st === 'nearest' ? ' (' + rc.st + ')' : '') : rc && rc.st === 'ambiguous' ? 'Target position unresolved' : '' }); }
       return h + '</div>';
     }
     h = sheetHead('Past layouts', false) + '<div class="list">';
