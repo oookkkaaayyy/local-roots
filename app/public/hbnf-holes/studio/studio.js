@@ -90,6 +90,8 @@
         if (ok) { dates.push(d); }
       }
     }
+    var mi = enc.merged_ids || {}, mk;
+    for (mk in mi) { if (mi.hasOwnProperty(mk) && H[mi[mk]] && !H[mk]) { H[mk] = H[mi[mk]]; } }
     dates.sort().reverse();
     var sr = { 3: [0, 0], 4: [0, 0] }, sb = [0, 0];
     for (i = 0; i < enc.holes.length; i++) {

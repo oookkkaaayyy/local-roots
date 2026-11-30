@@ -7,6 +7,25 @@
   "scores.json"
  ],
  "scope": "Safari (custom Glow) holes. Skins rounds and standard Main-layout rounds excluded.",
+ "merged_ids": {
+  "H:parking-near-pad-10>7": "H:parking-lot>7",
+  "H:main-mod-8>1": "H:main-8>1",
+  "H:near-pad-9>17": "H:main-9>17",
+  "H:short-mod-15>6": "H:short-15>6",
+  "H:main-mod-18>8": "H:main-18>8",
+  "H:main-mod-8>16": "H:main-8>16",
+  "H:short-mod-17>12": "H:short-17>12",
+  "H:short-mod-16>10": "H:short-16>10",
+  "H:near-pad-11>unresolved-practice": "H:main-11>unresolved-practice",
+  "H:near-pad-10>practice-2": "H:main-10>practice-2",
+  "H:near-pad-8>1": "H:main-8>1",
+  "H:near-pad-18>8": "H:main-18>8",
+  "H:near-pad-8>16": "H:main-8>16",
+  "H:near-pad-11>unresolved-corner-practice": "H:main-11>unresolved-corner-practice",
+  "H:short-9>tree-above-9-pad": "H:short-9>hanging-near-pad-9",
+  "H:sidewalk-by-memorial-basket>7": "H:parking-lot>7",
+  "H:sidewalk-by-16-basket>practice-1": "H:path-by-16>practice-1"
+ },
  "layouts": {
   "2025-11-11": {
    "name": "11:11 HB Glow Layout",
@@ -650,6 +669,7 @@
     "location_unverified"
    ],
    "layouts": [
+    "2026-07-18",
     "2026-10-24"
    ],
    "udisc_ref": null
@@ -737,21 +757,6 @@
     "2026-02-10",
     "2026-04-18",
     "2026-11-24"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "bsk:tree-above-9-pad",
-   "side": "basket",
-   "kind": "special",
-   "label": "Tree above 9 tee pad",
-   "number": null,
-   "variant": null,
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2026-07-18"
    ],
    "udisc_ref": null
   },
@@ -869,7 +874,8 @@
    "layouts": [
     "2025-11-11",
     "2025-12-02",
-    "2025-12-09"
+    "2025-12-09",
+    "2025-12-22"
    ],
    "udisc_ref": null
   },
@@ -883,6 +889,9 @@
    "flags": [],
    "layouts": [
     "2025-11-11",
+    "2025-12-16",
+    "2025-12-22",
+    "2026-01-13",
     "2026-10-24"
    ],
    "udisc_ref": null
@@ -998,6 +1007,9 @@
    "layouts": [
     "2025-12-02",
     "2025-12-09",
+    "2025-12-16",
+    "2025-12-22",
+    "2026-01-13",
     "2026-01-20",
     "2026-02-10",
     "2026-02-24",
@@ -1096,6 +1108,9 @@
     "2025-11-11",
     "2025-12-02",
     "2025-12-09",
+    "2025-12-16",
+    "2025-12-22",
+    "2026-01-13",
     "2026-01-20",
     "2026-02-10",
     "2026-02-24",
@@ -1126,34 +1141,6 @@
    "udisc_ref": null
   },
   {
-   "position_id": "pad:main-mod-18",
-   "side": "pad",
-   "kind": "tee",
-   "label": "Main (Modified) 18",
-   "number": 18,
-   "variant": "main-mod",
-   "flags": [],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:main-mod-8",
-   "side": "pad",
-   "kind": "tee",
-   "label": "Main (Modified) 8",
-   "number": 8,
-   "variant": "main-mod",
-   "flags": [],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22"
-   ],
-   "udisc_ref": null
-  },
-  {
    "position_id": "pad:near-basket-6",
    "side": "pad",
    "kind": "special",
@@ -1172,85 +1159,6 @@
    "udisc_ref": null
   },
   {
-   "position_id": "pad:near-pad-10",
-   "side": "pad",
-   "kind": "special",
-   "label": "Near pad 10",
-   "number": null,
-   "variant": "near",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2025-12-22"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:near-pad-11",
-   "side": "pad",
-   "kind": "special",
-   "label": "Near pad 11",
-   "number": null,
-   "variant": "near",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22",
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:near-pad-18",
-   "side": "pad",
-   "kind": "special",
-   "label": "Near pad 18",
-   "number": null,
-   "variant": "near",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:near-pad-8",
-   "side": "pad",
-   "kind": "special",
-   "label": "Near pad 8",
-   "number": null,
-   "variant": "near",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:near-pad-9",
-   "side": "pad",
-   "kind": "special",
-   "label": "Near pad 9",
-   "number": null,
-   "variant": "near",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22",
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
    "position_id": "pad:parking-lot",
    "side": "pad",
    "kind": "special",
@@ -1259,28 +1167,15 @@
    "variant": "parking",
    "flags": [],
    "layouts": [
+    "2025-12-16",
+    "2025-12-22",
+    "2026-01-13",
     "2026-01-20",
     "2026-03-03",
     "2026-05-23",
+    "2026-07-18",
     "2026-11-17",
     "2026-11-24"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:parking-near-pad-10",
-   "side": "pad",
-   "kind": "special",
-   "label": "Parking near pad 10",
-   "number": null,
-   "variant": "parking",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22",
-    "2026-01-13"
    ],
    "udisc_ref": null
   },
@@ -1331,6 +1226,7 @@
     "2026-04-18",
     "2026-05-23",
     "2026-06-20",
+    "2026-07-18",
     "2026-10-24",
     "2026-11-17",
     "2026-11-24"
@@ -1500,6 +1396,9 @@
    "layouts": [
     "2025-12-02",
     "2025-12-09",
+    "2025-12-16",
+    "2025-12-22",
+    "2026-01-13",
     "2026-01-20",
     "2026-02-10",
     "2026-02-24",
@@ -1521,6 +1420,9 @@
    "flags": [],
    "layouts": [
     "2025-12-02",
+    "2025-12-16",
+    "2025-12-22",
+    "2026-01-13",
     "2026-01-20",
     "2026-02-10",
     "2026-02-24",
@@ -1651,81 +1553,6 @@
    "udisc_ref": null
   },
   {
-   "position_id": "pad:short-mod-15",
-   "side": "pad",
-   "kind": "tee",
-   "label": "Short (Modified) 15",
-   "number": 15,
-   "variant": "short-mod",
-   "flags": [],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22",
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:short-mod-16",
-   "side": "pad",
-   "kind": "tee",
-   "label": "Short (Modified) 16",
-   "number": 16,
-   "variant": "short-mod",
-   "flags": [],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22",
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:short-mod-17",
-   "side": "pad",
-   "kind": "tee",
-   "label": "Short (Modified) 17",
-   "number": 17,
-   "variant": "short-mod",
-   "flags": [],
-   "layouts": [
-    "2025-12-16",
-    "2025-12-22",
-    "2026-01-13"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:sidewalk-by-16-basket",
-   "side": "pad",
-   "kind": "special",
-   "label": "Sidewalk by 16 basket",
-   "number": null,
-   "variant": "sidewalk",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2026-07-18"
-   ],
-   "udisc_ref": null
-  },
-  {
-   "position_id": "pad:sidewalk-by-memorial-basket",
-   "side": "pad",
-   "kind": "special",
-   "label": "Sidewalk by memorial basket",
-   "number": null,
-   "variant": "sidewalk",
-   "flags": [
-    "location_unverified"
-   ],
-   "layouts": [
-    "2026-07-18"
-   ],
-   "udisc_ref": null
-  },
-  {
    "position_id": "pad:unresolved-temp",
    "side": "pad",
    "kind": "special",
@@ -1744,6 +1571,995 @@
   }
  ],
  "holes": [
+  {
+   "hole_id": "H:short-15>6",
+   "pad_id": "pad:short-15",
+   "basket_id": "bsk:6",
+   "label": "Short 15 to Basket 6",
+   "variant": "short",
+   "pars_seen": {
+    "3": 18
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2025-11-11",
+     "layout_hole": 11,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": false
+    },
+    {
+     "event_date": "2025-12-02",
+     "layout_hole": 11,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": false
+    },
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.167,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 9,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      3,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-16",
+     "layout_hole": 9,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short (modified) to 6",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 9,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short (modified) to 6",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      3,
+      2,
+      2
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 9,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short (modified) to 6",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "avg": 2.0,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-20",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      3,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Andrew",
+       "Matt"
+      ],
+      [
+       "Fox",
+       "Derrell"
+      ],
+      [
+       "Quiotee",
+       "Carlos"
+      ],
+      [
+       "Robert",
+       "Ben"
+      ],
+      [
+       "Dylan",
+       "Karl"
+      ],
+      [
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-02-10",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.25,
+     "players": [
+      [
+       "Jason",
+       "Brandon"
+      ],
+      [
+       "Andrew",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Carlos"
+      ],
+      [
+       "Dylan",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-02-24",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "avg": 2.0,
+     "players": [
+      [
+       "Andrew",
+       "Rusty"
+      ],
+      [
+       "Quiotee",
+       "Nicholas"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Fox",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-03-03",
+     "layout_hole": 6,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 5,
+     "scores": [
+      3,
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.4,
+     "players": [
+      [
+       "Ben",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Carlos"
+      ],
+      [
+       "Fox",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Rusty"
+      ],
+      [
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-04-18",
+     "layout_hole": 9,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 7,
+     "scores": [
+      3,
+      2,
+      3,
+      2,
+      3,
+      3,
+      4
+     ],
+     "avg": 2.857,
+     "players": [
+      [
+       "Harley",
+       "Zak"
+      ],
+      [
+       "Sebastian",
+       "Quiotee"
+      ],
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "James",
+       "Fox"
+      ],
+      [
+       "Jayden",
+       "Chris"
+      ],
+      [
+       "Jim",
+       "Bill"
+      ],
+      [
+       "Karl",
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-05-23",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      3,
+      3,
+      3,
+      4,
+      3
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "Dylan",
+       "Harley"
+      ],
+      [
+       "Jayden",
+       "Matt"
+      ],
+      [
+       "Jason",
+       "Sebastian"
+      ],
+      [
+       "Fox"
+      ],
+      [
+       "Erik",
+       "Jerrymurphy"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-06-20",
+     "layout_hole": 12,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 7,
+     "scores": [
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+     ],
+     "avg": 2.571,
+     "players": [
+      [
+       "Zak"
+      ],
+      [
+       "Kyle",
+       "Jayden"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Jim",
+       "Fox"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Keoki",
+       "Bill"
+      ],
+      [
+       "Erik",
+       "Jason"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-07-18",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
+       "Andrew",
+       "James"
+      ],
+      [
+       "Jose Salcedo",
+       "jaikub salcedo"
+      ],
+      [
+       "Harley",
+       "Salvador Drasdo"
+      ],
+      [
+       "Fox",
+       "Karl"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-10-24",
+     "layout_hole": 4,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short to 6",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      3,
+      2,
+      2,
+      3,
+      2
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Andrew",
+       "Matt"
+      ],
+      [
+       "Brian",
+       "Mason"
+      ],
+      [
+       "Jason",
+       "Carlos"
+      ],
+      [
+       "Dylan",
+       "Tony"
+      ],
+      [
+       "Royce",
+       "Rusty"
+      ],
+      [
+       "Zay"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-11-17",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "15 short → 6",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Ben",
+       "Karl"
+      ],
+      [
+       "Quiotee",
+       "Carlos"
+      ],
+      [
+       "Jeremy",
+       "Mason"
+      ],
+      [
+       "Andrew",
+       "Harley"
+      ],
+      [
+       "Fox",
+       "Dylan"
+      ],
+      [
+       "Jason",
+       "Tony"
+      ],
+      [
+       "Michael",
+       "Alejandro villa"
+      ],
+      [
+       "Kyle",
+       "Richard"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-11-24",
+     "layout_hole": 14,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Short 15 to 6",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      2,
+      2,
+      2
+     ],
+     "avg": 2.25,
+     "players": [
+      [
+       "Dylan",
+       "Harley"
+      ],
+      [
+       "JB",
+       "Cam"
+      ],
+      [
+       "Karl",
+       "Jacob C"
+      ],
+      [
+       "Jacob O",
+       "Andrew"
+      ],
+      [
+       "Fox",
+       "Rusty"
+      ],
+      [
+       "Mason",
+       "Ryan"
+      ],
+      [
+       "Tony",
+       "Quiotee"
+      ],
+      [
+       "Daniel"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "target_variant_unidentified"
+   ],
+   "par": 3,
+   "times_in_layouts": 18,
+   "stats": {
+    "rounds_scored": 16,
+    "team_holes": 94,
+    "avg_strokes": 2.436,
+    "avg_rel_par": -0.564,
+    "sd": 0.54,
+    "birdie_pct": 58.5,
+    "par_pct": 39.4,
+    "bogey_pct": 2.1,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": -0.287,
+    "discrimination_item_rest_r": 0.126,
+    "by_player_avg_rel_par_team_based": {
+     "Alejandro villa": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Alex Jewell": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Andrew": {
+      "n": 16,
+      "avg": -0.81
+     },
+     "Ben": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Bill": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Brandon": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Brian": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Cam": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Carlos": {
+      "n": 7,
+      "avg": -0.71
+     },
+     "Chris": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Clark": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Cuzzo": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Daniel": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Derrell": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Doug": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Dylan": {
+      "n": 12,
+      "avg": -0.58
+     },
+     "Erik": {
+      "n": 5,
+      "avg": -0.4
+     },
+     "Fox": {
+      "n": 11,
+      "avg": -0.36
+     },
+     "Frank": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Harley": {
+      "n": 9,
+      "avg": -0.33
+     },
+     "JB": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jacob C": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jacob O": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jake": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "James": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Jason": {
+      "n": 5,
+      "avg": -0.6
+     },
+     "Jayden": {
+      "n": 4,
+      "avg": -0.5
+     },
+     "Jeremy": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jerrymurphy": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Jim": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Jose Salcedo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Karl": {
+      "n": 10,
+      "avg": -0.2
+     },
+     "Keoki": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Kyle": {
+      "n": 9,
+      "avg": -0.67
+     },
+     "Marc": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Mark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Mason": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Matt": {
+      "n": 10,
+      "avg": -0.8
+     },
+     "Michael": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Nicholas": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Nolan": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Quiotee": {
+      "n": 9,
+      "avg": -0.89
+     },
+     "Richard": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Robert": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Royce": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Rusty": {
+      "n": 4,
+      "avg": -0.5
+     },
+     "Ryan": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Scotty": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Sebastian": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Shitty": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Slater92647": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Tony": {
+      "n": 3,
+      "avg": -1.0
+     },
+     "Zak": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Zay": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": 0.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 76,
+    "difficulty_of": 98
+   }
+  },
   {
    "hole_id": "H:main-1>practice-3",
    "pad_id": "pad:main-1",
@@ -2684,854 +3500,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 94,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-15>6",
-   "pad_id": "pad:short-15",
-   "basket_id": "bsk:6",
-   "label": "Short 15 to Basket 6",
-   "variant": "short",
-   "pars_seen": {
-    "3": 15
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-11-11",
-     "layout_hole": 11,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": false
-    },
-    {
-     "event_date": "2025-12-02",
-     "layout_hole": 11,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": false
-    },
-    {
-     "event_date": "2025-12-09",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.167,
-     "players": [
-      [
-       "Scotty",
-       "Doug"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
-       "Harley"
-      ],
-      [
-       "Brian",
-       "Slater92647"
-      ],
-      [
-       "Karl",
-       "Shitty"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-09",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      2,
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Scotty",
-       "Doug"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
-       "Harley"
-      ],
-      [
-       "Brian",
-       "Slater92647"
-      ],
-      [
-       "Karl",
-       "Shitty"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-01-20",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      3,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Andrew",
-       "Matt"
-      ],
-      [
-       "Fox",
-       "Derrell"
-      ],
-      [
-       "Quiotee",
-       "Carlos"
-      ],
-      [
-       "Robert",
-       "Ben"
-      ],
-      [
-       "Dylan",
-       "Karl"
-      ],
-      [
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-02-10",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.25,
-     "players": [
-      [
-       "Jason",
-       "Brandon"
-      ],
-      [
-       "Andrew",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Carlos"
-      ],
-      [
-       "Dylan",
-       "Fox"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-02-24",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      2,
-      2,
-      2
-     ],
-     "avg": 2.0,
-     "players": [
-      [
-       "Andrew",
-       "Rusty"
-      ],
-      [
-       "Quiotee",
-       "Nicholas"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Fox",
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-03-03",
-     "layout_hole": 6,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 5,
-     "scores": [
-      3,
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.4,
-     "players": [
-      [
-       "Ben",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Carlos"
-      ],
-      [
-       "Fox",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Rusty"
-      ],
-      [
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-04-18",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 7,
-     "scores": [
-      3,
-      2,
-      3,
-      2,
-      3,
-      3,
-      4
-     ],
-     "avg": 2.857,
-     "players": [
-      [
-       "Harley",
-       "Zak"
-      ],
-      [
-       "Sebastian",
-       "Quiotee"
-      ],
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "James",
-       "Fox"
-      ],
-      [
-       "Jayden",
-       "Chris"
-      ],
-      [
-       "Jim",
-       "Bill"
-      ],
-      [
-       "Karl",
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-05-23",
-     "layout_hole": 13,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      3,
-      3,
-      3,
-      4,
-      3
-     ],
-     "avg": 3.0,
-     "players": [
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "Jayden",
-       "Matt"
-      ],
-      [
-       "Jason",
-       "Sebastian"
-      ],
-      [
-       "Fox"
-      ],
-      [
-       "Erik",
-       "Jerrymurphy"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-06-20",
-     "layout_hole": 12,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 7,
-     "scores": [
-      3,
-      2,
-      2,
-      3,
-      3,
-      2,
-      3
-     ],
-     "avg": 2.571,
-     "players": [
-      [
-       "Zak"
-      ],
-      [
-       "Kyle",
-       "Jayden"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Jim",
-       "Fox"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Keoki",
-       "Bill"
-      ],
-      [
-       "Erik",
-       "Jason"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-10-24",
-     "layout_hole": 4,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short to 6",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      3,
-      2,
-      2,
-      3,
-      2
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Andrew",
-       "Matt"
-      ],
-      [
-       "Brian",
-       "Mason"
-      ],
-      [
-       "Jason",
-       "Carlos"
-      ],
-      [
-       "Dylan",
-       "Tony"
-      ],
-      [
-       "Royce",
-       "Rusty"
-      ],
-      [
-       "Zay"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-11-17",
-     "layout_hole": 13,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short → 6",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      3,
-      2,
-      2,
-      3,
-      3,
-      2,
-      3,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Ben",
-       "Karl"
-      ],
-      [
-       "Quiotee",
-       "Carlos"
-      ],
-      [
-       "Jeremy",
-       "Mason"
-      ],
-      [
-       "Andrew",
-       "Harley"
-      ],
-      [
-       "Fox",
-       "Dylan"
-      ],
-      [
-       "Jason",
-       "Tony"
-      ],
-      [
-       "Michael",
-       "Alejandro villa"
-      ],
-      [
-       "Kyle",
-       "Richard"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-11-24",
-     "layout_hole": 14,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Short 15 to 6",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      2,
-      2,
-      3,
-      3,
-      2,
-      2,
-      2
-     ],
-     "avg": 2.25,
-     "players": [
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "JB",
-       "Cam"
-      ],
-      [
-       "Karl",
-       "Jacob C"
-      ],
-      [
-       "Jacob O",
-       "Andrew"
-      ],
-      [
-       "Fox",
-       "Rusty"
-      ],
-      [
-       "Mason",
-       "Ryan"
-      ],
-      [
-       "Tony",
-       "Quiotee"
-      ],
-      [
-       "Daniel"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 15,
-   "stats": {
-    "rounds_scored": 13,
-    "team_holes": 79,
-    "avg_strokes": 2.456,
-    "avg_rel_par": -0.544,
-    "sd": 0.55,
-    "birdie_pct": 57.0,
-    "par_pct": 40.5,
-    "bogey_pct": 2.5,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.306,
-    "discrimination_item_rest_r": 0.172,
-    "by_player_avg_rel_par_team_based": {
-     "Alejandro villa": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Andrew": {
-      "n": 13,
-      "avg": -0.77
-     },
-     "Ben": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Bill": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Brandon": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Brian": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Cam": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Carlos": {
-      "n": 5,
-      "avg": -0.8
-     },
-     "Chris": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Cuzzo": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Daniel": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Doug": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Dylan": {
-      "n": 10,
-      "avg": -0.5
-     },
-     "Erik": {
-      "n": 4,
-      "avg": -0.25
-     },
-     "Fox": {
-      "n": 10,
-      "avg": -0.3
-     },
-     "Harley": {
-      "n": 7,
-      "avg": -0.43
-     },
-     "JB": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jacob C": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jacob O": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "James": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Jason": {
-      "n": 5,
-      "avg": -0.6
-     },
-     "Jayden": {
-      "n": 4,
-      "avg": -0.5
-     },
-     "Jeremy": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jerrymurphy": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Jim": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jose Salcedo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 9,
-      "avg": -0.11
-     },
-     "Keoki": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Kyle": {
-      "n": 6,
-      "avg": -0.5
-     },
-     "Marc": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Mason": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Matt": {
-      "n": 8,
-      "avg": -0.75
-     },
-     "Michael": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Nicholas": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 8,
-      "avg": -0.88
-     },
-     "Richard": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Royce": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Rusty": {
-      "n": 4,
-      "avg": -0.5
-     },
-     "Ryan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Sebastian": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Shitty": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Slater92647": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Tony": {
-      "n": 3,
-      "avg": -1.0
-     },
-     "Zak": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Zay": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "jaikub salcedo": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 88,
-    "difficulty_of": 112
+    "difficulty_rank": 82,
+    "difficulty_of": 98
    }
   },
   {
@@ -4250,7 +4220,7 @@
     },
     "par_uncertain_team_holes": 5,
     "difficulty_rank": 2,
-    "difficulty_of": 112
+    "difficulty_of": 98
    }
   },
   {
@@ -4260,7 +4230,7 @@
    "label": "Path by 16 to Practice 1 (shop)",
    "variant": "path",
    "pars_seen": {
-    "3": 10
+    "3": 11
    },
    "distance_ft": null,
    "elevation_change_m": null,
@@ -4568,6 +4538,51 @@
      ]
     },
     {
+     "event_date": "2026-07-18",
+     "layout_hole": 18,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Sidewalk by 16 basket to Practice 1",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      2
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
+       "Andrew",
+       "James"
+      ],
+      [
+       "Jose Salcedo",
+       "jaikub salcedo"
+      ],
+      [
+       "Harley",
+       "Salvador Drasdo"
+      ],
+      [
+       "Fox",
+       "Karl"
+      ]
+     ]
+    },
+    {
      "event_date": "2026-10-24",
      "layout_hole": 18,
      "par": 3,
@@ -4723,36 +4738,36 @@
    ],
    "identity_flags": [],
    "par": 3,
-   "times_in_layouts": 10,
+   "times_in_layouts": 11,
    "stats": {
-    "rounds_scored": 10,
-    "team_holes": 61,
-    "avg_strokes": 2.541,
-    "avg_rel_par": -0.459,
-    "sd": 0.565,
-    "birdie_pct": 49.2,
-    "par_pct": 47.5,
-    "bogey_pct": 3.3,
+    "rounds_scored": 11,
+    "team_holes": 67,
+    "avg_strokes": 2.522,
+    "avg_rel_par": -0.478,
+    "sd": 0.56,
+    "birdie_pct": 50.7,
+    "par_pct": 46.3,
+    "bogey_pct": 3.0,
     "double_plus_pct": 0.0,
     "aces": 0,
-    "vs_team_avg": -0.269,
-    "discrimination_item_rest_r": 0.413,
+    "vs_team_avg": -0.284,
+    "discrimination_item_rest_r": 0.382,
     "by_player_avg_rel_par_team_based": {
      "Alejandro villa": {
       "n": 1,
       "avg": -1.0
      },
      "Andrew": {
-      "n": 10,
-      "avg": -0.5
+      "n": 11,
+      "avg": -0.55
      },
      "Ben": {
       "n": 3,
       "avg": -0.67
      },
      "Bill": {
-      "n": 2,
-      "avg": 0.0
+      "n": 3,
+      "avg": -0.33
      },
      "Brandon": {
       "n": 1,
@@ -4791,12 +4806,12 @@
       "avg": 0.0
      },
      "Fox": {
-      "n": 9,
-      "avg": -0.56
+      "n": 10,
+      "avg": -0.6
      },
      "Harley": {
-      "n": 4,
-      "avg": -1.0
+      "n": 5,
+      "avg": -0.8
      },
      "JB": {
       "n": 1,
@@ -4811,7 +4826,7 @@
       "avg": 0.0
      },
      "James": {
-      "n": 1,
+      "n": 2,
       "avg": -1.0
      },
      "Jason": {
@@ -4819,7 +4834,7 @@
       "avg": -0.2
      },
      "Jayden": {
-      "n": 3,
+      "n": 4,
       "avg": -1.0
      },
      "Jeremy": {
@@ -4834,9 +4849,13 @@
       "n": 2,
       "avg": -0.5
      },
+     "Jose Salcedo": {
+      "n": 1,
+      "avg": 0.0
+     },
      "Karl": {
-      "n": 6,
-      "avg": -0.33
+      "n": 7,
+      "avg": -0.43
      },
      "Keoki": {
       "n": 1,
@@ -4855,8 +4874,8 @@
       "avg": -0.67
      },
      "Matt": {
-      "n": 7,
-      "avg": -0.57
+      "n": 8,
+      "avg": -0.62
      },
      "Michael": {
       "n": 1,
@@ -4867,8 +4886,8 @@
       "avg": -1.0
      },
      "Quiotee": {
-      "n": 7,
-      "avg": -0.43
+      "n": 8,
+      "avg": -0.5
      },
      "Richard": {
       "n": 1,
@@ -4890,6 +4909,10 @@
       "n": 1,
       "avg": 0.0
      },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": 0.0
+     },
      "Sebastian": {
       "n": 2,
       "avg": -0.5
@@ -4905,11 +4928,1939 @@
      "Zay": {
       "n": 1,
       "avg": 0.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": 0.0
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 85,
-    "difficulty_of": 112
+    "difficulty_rank": 75,
+    "difficulty_of": 98
+   }
+  },
+  {
+   "hole_id": "H:short-16>10",
+   "pad_id": "pad:short-16",
+   "basket_id": "bsk:10",
+   "label": "Short 16 to Basket 10",
+   "variant": "short",
+   "pars_seen": {
+    "3": 11
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 16,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      3,
+      2,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.667,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-16",
+     "layout_hole": 16,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short (modified) to 10",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      3,
+      2,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.75,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 16,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short (modified) to 10",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      3,
+      3,
+      3
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 16,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short (modified) to 10",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-20",
+     "layout_hole": 15,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      3,
+      3,
+      2,
+      3,
+      3,
+      4
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Andrew",
+       "Matt"
+      ],
+      [
+       "Fox",
+       "Derrell"
+      ],
+      [
+       "Quiotee",
+       "Carlos"
+      ],
+      [
+       "Robert",
+       "Ben"
+      ],
+      [
+       "Dylan",
+       "Karl"
+      ],
+      [
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-02-10",
+     "layout_hole": 15,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      3,
+      2,
+      3,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Jason",
+       "Brandon"
+      ],
+      [
+       "Andrew",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Carlos"
+      ],
+      [
+       "Dylan",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-02-24",
+     "layout_hole": 15,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      3,
+      3,
+      2,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Andrew",
+       "Rusty"
+      ],
+      [
+       "Quiotee",
+       "Nicholas"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Fox",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-03-03",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 5,
+     "scores": [
+      2,
+      2,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.4,
+     "players": [
+      [
+       "Ben",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Carlos"
+      ],
+      [
+       "Fox",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Rusty"
+      ],
+      [
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-04-18",
+     "layout_hole": 6,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 7,
+     "scores": [
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.857,
+     "players": [
+      [
+       "Harley",
+       "Zak"
+      ],
+      [
+       "Sebastian",
+       "Quiotee"
+      ],
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "James",
+       "Fox"
+      ],
+      [
+       "Jayden",
+       "Chris"
+      ],
+      [
+       "Jim",
+       "Bill"
+      ],
+      [
+       "Karl",
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-06-20",
+     "layout_hole": 9,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 7,
+     "scores": [
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      2
+     ],
+     "avg": 2.429,
+     "players": [
+      [
+       "Zak"
+      ],
+      [
+       "Kyle",
+       "Jayden"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Jim",
+       "Fox"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Keoki",
+       "Bill"
+      ],
+      [
+       "Erik",
+       "Jason"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-10-24",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "16 short to 10",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      3,
+      2,
+      3,
+      2,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Andrew",
+       "Matt"
+      ],
+      [
+       "Brian",
+       "Mason"
+      ],
+      [
+       "Jason",
+       "Carlos"
+      ],
+      [
+       "Dylan",
+       "Tony"
+      ],
+      [
+       "Royce",
+       "Rusty"
+      ],
+      [
+       "Zay"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "target_variant_unidentified"
+   ],
+   "par": 3,
+   "times_in_layouts": 11,
+   "stats": {
+    "rounds_scored": 11,
+    "team_holes": 60,
+    "avg_strokes": 2.65,
+    "avg_rel_par": -0.35,
+    "sd": 0.515,
+    "birdie_pct": 36.7,
+    "par_pct": 61.7,
+    "bogey_pct": 1.7,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": -0.078,
+    "discrimination_item_rest_r": 0.175,
+    "by_player_avg_rel_par_team_based": {
+     "Alex Jewell": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Andrew": {
+      "n": 11,
+      "avg": -0.36
+     },
+     "Ben": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Bill": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Brandon": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Brian": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Carlos": {
+      "n": 6,
+      "avg": -0.67
+     },
+     "Chris": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Clark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Cuzzo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Derrell": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Doug": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Dylan": {
+      "n": 8,
+      "avg": -0.5
+     },
+     "Erik": {
+      "n": 4,
+      "avg": -0.25
+     },
+     "Fox": {
+      "n": 7,
+      "avg": -0.57
+     },
+     "Frank": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Harley": {
+      "n": 4,
+      "avg": -0.25
+     },
+     "Jake": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "James": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jason": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Jayden": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Jerrymurphy": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jim": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Karl": {
+      "n": 6,
+      "avg": -0.17
+     },
+     "Keoki": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Kyle": {
+      "n": 7,
+      "avg": -0.43
+     },
+     "Marc": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Mark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Mason": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Matt": {
+      "n": 8,
+      "avg": -0.38
+     },
+     "Nicholas": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Nolan": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Quiotee": {
+      "n": 6,
+      "avg": -0.33
+     },
+     "Robert": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Royce": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Rusty": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Scotty": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Sebastian": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Shitty": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Slater92647": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Tony": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Zak": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Zay": {
+      "n": 1,
+      "avg": 0.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 54,
+    "difficulty_of": 98
+   }
+  },
+  {
+   "hole_id": "H:main-8>16",
+   "pad_id": "pad:main-8",
+   "basket_id": "bsk:16",
+   "label": "Main 8 to Basket 16",
+   "variant": "main",
+   "pars_seen": {
+    "3": 11
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2025-11-11",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 reg to 16",
+     "scored": false
+    },
+    {
+     "event_date": "2025-12-02",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main to 16",
+     "scored": false
+    },
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main to 16",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      3,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-16",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main (modified) to 16",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      2,
+      2,
+      3,
+      2,
+      3,
+      3,
+      4
+     ],
+     "avg": 2.625,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main (modified) to 16",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      3,
+      3,
+      3
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 8 to 16",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      3,
+      3,
+      2,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-03-03",
+     "layout_hole": 3,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main to 16",
+     "scored": true,
+     "n": 5,
+     "scores": [
+      3,
+      2,
+      3,
+      2,
+      3
+     ],
+     "avg": 2.6,
+     "players": [
+      [
+       "Ben",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Carlos"
+      ],
+      [
+       "Fox",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Rusty"
+      ],
+      [
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-05-23",
+     "layout_hole": 8,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main to 16",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      3,
+      3,
+      2,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.833,
+     "players": [
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "Dylan",
+       "Harley"
+      ],
+      [
+       "Jayden",
+       "Matt"
+      ],
+      [
+       "Jason",
+       "Sebastian"
+      ],
+      [
+       "Fox"
+      ],
+      [
+       "Erik",
+       "Jerrymurphy"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-07-18",
+     "layout_hole": 13,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 to 16",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      3,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.667,
+     "players": [
+      [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
+       "Andrew",
+       "James"
+      ],
+      [
+       "Jose Salcedo",
+       "jaikub salcedo"
+      ],
+      [
+       "Harley",
+       "Salvador Drasdo"
+      ],
+      [
+       "Fox",
+       "Karl"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-11-17",
+     "layout_hole": 10,
+     "par": 3,
+     "par_state": "guide",
+     "star": true,
+     "source_text": "8 main ★ → 16",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      2,
+      3,
+      2,
+      2,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Ben",
+       "Karl"
+      ],
+      [
+       "Quiotee",
+       "Carlos"
+      ],
+      [
+       "Jeremy",
+       "Mason"
+      ],
+      [
+       "Andrew",
+       "Harley"
+      ],
+      [
+       "Fox",
+       "Dylan"
+      ],
+      [
+       "Jason",
+       "Tony"
+      ],
+      [
+       "Michael",
+       "Alejandro villa"
+      ],
+      [
+       "Kyle",
+       "Richard"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-11-24",
+     "layout_hole": 3,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Main 8 to 16",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+     ],
+     "avg": 2.375,
+     "players": [
+      [
+       "Dylan",
+       "Harley"
+      ],
+      [
+       "JB",
+       "Cam"
+      ],
+      [
+       "Karl",
+       "Jacob C"
+      ],
+      [
+       "Jacob O",
+       "Andrew"
+      ],
+      [
+       "Fox",
+       "Rusty"
+      ],
+      [
+       "Mason",
+       "Ryan"
+      ],
+      [
+       "Tony",
+       "Quiotee"
+      ],
+      [
+       "Daniel"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "target_variant_unidentified",
+    "variant_inferred_main"
+   ],
+   "par": 3,
+   "times_in_layouts": 11,
+   "stats": {
+    "rounds_scored": 9,
+    "team_holes": 54,
+    "avg_strokes": 2.593,
+    "avg_rel_par": -0.407,
+    "sd": 0.533,
+    "birdie_pct": 42.6,
+    "par_pct": 55.6,
+    "bogey_pct": 1.9,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": -0.076,
+    "discrimination_item_rest_r": 0.379,
+    "by_player_avg_rel_par_team_based": {
+     "Alejandro villa": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Alex Jewell": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Andrew": {
+      "n": 9,
+      "avg": -0.56
+     },
+     "Ben": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Bill": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Brian": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Cam": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Carlos": {
+      "n": 4,
+      "avg": -0.5
+     },
+     "Clark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Cuzzo": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Daniel": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Derrell": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Doug": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Dylan": {
+      "n": 7,
+      "avg": -0.43
+     },
+     "Erik": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Fox": {
+      "n": 6,
+      "avg": -0.33
+     },
+     "Frank": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Harley": {
+      "n": 7,
+      "avg": -0.57
+     },
+     "JB": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jacob C": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jacob O": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jake": {
+      "n": 1,
+      "avg": 1.0
+     },
+     "James": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jason": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Jayden": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Jeremy": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jerrymurphy": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Jose Salcedo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Karl": {
+      "n": 5,
+      "avg": -0.6
+     },
+     "Kyle": {
+      "n": 6,
+      "avg": -0.17
+     },
+     "Marc": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Mark": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Mason": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Matt": {
+      "n": 5,
+      "avg": -0.6
+     },
+     "Michael": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Nolan": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Quiotee": {
+      "n": 5,
+      "avg": -1.0
+     },
+     "Richard": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Robert": {
+      "n": 1,
+      "avg": 1.0
+     },
+     "Rusty": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Ryan": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Scotty": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Sebastian": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Shitty": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Slater92647": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Tony": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Zak": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": 0.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 53,
+    "difficulty_of": 98
+   }
+  },
+  {
+   "hole_id": "H:main-18>8",
+   "pad_id": "pad:main-18",
+   "basket_id": "bsk:8",
+   "label": "Main 18 to Basket 8",
+   "variant": "main",
+   "pars_seen": {
+    "3": 9
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 8,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main to 8",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      3,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 10,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main to 8",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      4,
+      3,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-16",
+     "layout_hole": 10,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main (modified) to 8",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.25,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 10,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main (modified) to 8",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      2,
+      3,
+      3
+     ],
+     "avg": 2.667,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 10,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 18 to 8",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.25,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-03-03",
+     "layout_hole": 7,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main to 8",
+     "scored": true,
+     "n": 5,
+     "scores": [
+      2,
+      2,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.4,
+     "players": [
+      [
+       "Ben",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Carlos"
+      ],
+      [
+       "Fox",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Rusty"
+      ],
+      [
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-04-18",
+     "layout_hole": 10,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main to 8",
+     "scored": true,
+     "n": 7,
+     "scores": [
+      2,
+      2,
+      3,
+      2,
+      3,
+      3,
+      2
+     ],
+     "avg": 2.429,
+     "players": [
+      [
+       "Harley",
+       "Zak"
+      ],
+      [
+       "Sebastian",
+       "Quiotee"
+      ],
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "James",
+       "Fox"
+      ],
+      [
+       "Jayden",
+       "Chris"
+      ],
+      [
+       "Jim",
+       "Bill"
+      ],
+      [
+       "Karl",
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-05-23",
+     "layout_hole": 4,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 main to 8",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.167,
+     "players": [
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "Dylan",
+       "Harley"
+      ],
+      [
+       "Jayden",
+       "Matt"
+      ],
+      [
+       "Jason",
+       "Sebastian"
+      ],
+      [
+       "Fox"
+      ],
+      [
+       "Erik",
+       "Jerrymurphy"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-07-18",
+     "layout_hole": 8,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "18 to 8",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      3,
+      3,
+      2,
+      2
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
+       "Andrew",
+       "James"
+      ],
+      [
+       "Jose Salcedo",
+       "jaikub salcedo"
+      ],
+      [
+       "Harley",
+       "Salvador Drasdo"
+      ],
+      [
+       "Fox",
+       "Karl"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "target_variant_unidentified",
+    "variant_inferred_main"
+   ],
+   "par": 3,
+   "times_in_layouts": 9,
+   "stats": {
+    "rounds_scored": 9,
+    "team_holes": 51,
+    "avg_strokes": 2.373,
+    "avg_rel_par": -0.627,
+    "sd": 0.528,
+    "birdie_pct": 64.7,
+    "par_pct": 33.3,
+    "bogey_pct": 2.0,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": -0.273,
+    "discrimination_item_rest_r": 0.354,
+    "by_player_avg_rel_par_team_based": {
+     "Alex Jewell": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Andrew": {
+      "n": 9,
+      "avg": -0.67
+     },
+     "Ben": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Bill": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Brian": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Carlos": {
+      "n": 3,
+      "avg": -1.0
+     },
+     "Chris": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Clark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Cuzzo": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Derrell": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Doug": {
+      "n": 3,
+      "avg": -1.0
+     },
+     "Dylan": {
+      "n": 6,
+      "avg": -1.0
+     },
+     "Erik": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Fox": {
+      "n": 5,
+      "avg": -0.8
+     },
+     "Frank": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Harley": {
+      "n": 7,
+      "avg": -0.57
+     },
+     "Jake": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "James": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Jason": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jayden": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Jerrymurphy": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Jim": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jose Salcedo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Karl": {
+      "n": 5,
+      "avg": -0.8
+     },
+     "Kyle": {
+      "n": 7,
+      "avg": -0.57
+     },
+     "Marc": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Mark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Matt": {
+      "n": 5,
+      "avg": -1.0
+     },
+     "Nolan": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Quiotee": {
+      "n": 4,
+      "avg": -0.5
+     },
+     "Robert": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Rusty": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Scotty": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Sebastian": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Shitty": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Slater92647": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Zak": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": 0.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 73,
+    "difficulty_of": 98
    }
   },
   {
@@ -5470,8 +7421,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 56,
-    "difficulty_of": 112
+    "difficulty_rank": 49,
+    "difficulty_of": 98
    }
   },
   {
@@ -6042,16 +7993,16 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 91,
-    "difficulty_of": 112
+    "difficulty_rank": 79,
+    "difficulty_of": 98
    }
   },
   {
-   "hole_id": "H:short-16>10",
-   "pad_id": "pad:short-16",
-   "basket_id": "bsk:10",
-   "label": "Short 16 to Basket 10",
-   "variant": "short",
+   "hole_id": "H:parking-lot>7",
+   "pad_id": "pad:parking-lot",
+   "basket_id": "bsk:7",
+   "label": "Parking lot to Basket 7",
+   "variant": "parking",
    "pars_seen": {
     "3": 8
    },
@@ -6065,15 +8016,17 @@
    "notes": [],
    "occurrences": [
     {
-     "event_date": "2025-12-09",
-     "layout_hole": 16,
+     "event_date": "2025-12-16",
+     "layout_hole": 1,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "16 short to 10",
+     "source_text": "Parking near pad 10 to 7",
      "scored": true,
-     "n": 6,
+     "n": 8,
      "scores": [
+      2,
+      3,
       2,
       3,
       2,
@@ -6081,52 +8034,124 @@
       3,
       3
      ],
-     "avg": 2.667,
+     "avg": 2.625,
      "players": [
       [
-       "Scotty",
-       "Doug"
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
       ],
       [
        "Dylan",
-       "Andrew"
+       "Mark"
       ],
       [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
+       "Scotty",
        "Harley"
       ],
       [
-       "Brian",
-       "Slater92647"
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 1,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Parking near pad 10 to 7",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      2,
+      3,
+      3
+     ],
+     "avg": 2.667,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 1,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Parking near pad 10 to 7",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
       ],
       [
        "Karl",
-       "Shitty"
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
       ]
      ]
     },
     {
      "event_date": "2026-01-20",
-     "layout_hole": 15,
+     "layout_hole": 9,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "16 short to 10",
+     "source_text": "Parking lot to 7",
      "scored": true,
      "n": 6,
      "scores": [
       3,
       3,
+      3,
+      3,
       2,
-      3,
-      3,
-      4
+      3
      ],
-     "avg": 3.0,
+     "avg": 2.833,
      "players": [
       [
        "Andrew",
@@ -6154,92 +8179,22 @@
      ]
     },
     {
-     "event_date": "2026-02-10",
-     "layout_hole": 15,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "16 short to 10",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      3,
-      2,
-      3,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Jason",
-       "Brandon"
-      ],
-      [
-       "Andrew",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Carlos"
-      ],
-      [
-       "Dylan",
-       "Fox"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-02-24",
-     "layout_hole": 15,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "16 short to 10",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      3,
-      3,
-      2,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Andrew",
-       "Rusty"
-      ],
-      [
-       "Quiotee",
-       "Nicholas"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Fox",
-       "Erik"
-      ]
-     ]
-    },
-    {
      "event_date": "2026-03-03",
-     "layout_hole": 13,
+     "layout_hole": 2,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "16 short to 10",
+     "source_text": "Parking lot to 7",
      "scored": true,
      "n": 5,
      "scores": [
       2,
       2,
       2,
-      3,
+      2,
       3
      ],
-     "avg": 2.4,
+     "avg": 2.2,
      "players": [
       [
        "Ben",
@@ -6263,145 +8218,145 @@
      ]
     },
     {
-     "event_date": "2026-04-18",
-     "layout_hole": 6,
+     "event_date": "2026-05-23",
+     "layout_hole": 7,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "16 short to 10",
+     "source_text": "Parking lot to 7",
      "scored": true,
-     "n": 7,
+     "n": 6,
      "scores": [
+      3,
+      3,
       2,
       3,
-      3,
-      3,
-      3,
-      3,
+      2,
       3
      ],
-     "avg": 2.857,
+     "avg": 2.667,
      "players": [
-      [
-       "Harley",
-       "Zak"
-      ],
-      [
-       "Sebastian",
-       "Quiotee"
-      ],
       [
        "Andrew",
        "Marc"
       ],
       [
-       "James",
-       "Fox"
+       "Dylan",
+       "Harley"
       ],
       [
        "Jayden",
-       "Chris"
-      ],
-      [
-       "Jim",
-       "Bill"
-      ],
-      [
-       "Karl",
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-06-20",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "16 short to 10",
-     "scored": true,
-     "n": 7,
-     "scores": [
-      3,
-      2,
-      3,
-      2,
-      3,
-      2,
-      2
-     ],
-     "avg": 2.429,
-     "players": [
-      [
-       "Zak"
-      ],
-      [
-       "Kyle",
-       "Jayden"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Jim",
-       "Fox"
-      ],
-      [
-       "Karl",
        "Matt"
       ],
       [
-       "Keoki",
-       "Bill"
+       "Jason",
+       "Sebastian"
+      ],
+      [
+       "Fox"
       ],
       [
        "Erik",
-       "Jason"
+       "Jerrymurphy"
       ]
      ]
     },
     {
-     "event_date": "2026-10-24",
-     "layout_hole": 7,
+     "event_date": "2026-07-18",
+     "layout_hole": 12,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "16 short to 10",
+     "source_text": "Sidewalk by memorial basket to 7",
      "scored": true,
      "n": 6,
+     "scores": [
+      3,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
+       "Andrew",
+       "James"
+      ],
+      [
+       "Jose Salcedo",
+       "jaikub salcedo"
+      ],
+      [
+       "Harley",
+       "Salvador Drasdo"
+      ],
+      [
+       "Fox",
+       "Karl"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-11-24",
+     "layout_hole": 2,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Parking lot to 7",
+     "scored": true,
+     "n": 8,
      "scores": [
       2,
       3,
       2,
+      2,
       3,
       2,
+      3,
       3
      ],
      "avg": 2.5,
      "players": [
       [
-       "Andrew",
-       "Matt"
-      ],
-      [
-       "Brian",
-       "Mason"
-      ],
-      [
-       "Jason",
-       "Carlos"
-      ],
-      [
        "Dylan",
-       "Tony"
+       "Harley"
       ],
       [
-       "Royce",
+       "JB",
+       "Cam"
+      ],
+      [
+       "Karl",
+       "Jacob C"
+      ],
+      [
+       "Jacob O",
+       "Andrew"
+      ],
+      [
+       "Fox",
        "Rusty"
       ],
       [
-       "Zay"
+       "Mason",
+       "Ryan"
+      ],
+      [
+       "Tony",
+       "Quiotee"
+      ],
+      [
+       "Daniel"
       ]
      ]
     }
@@ -6413,81 +8368,101 @@
    "times_in_layouts": 8,
    "stats": {
     "rounds_scored": 8,
-    "team_holes": 45,
-    "avg_strokes": 2.622,
-    "avg_rel_par": -0.378,
-    "sd": 0.535,
-    "birdie_pct": 40.0,
-    "par_pct": 57.8,
-    "bogey_pct": 2.2,
+    "team_holes": 46,
+    "avg_strokes": 2.587,
+    "avg_rel_par": -0.413,
+    "sd": 0.498,
+    "birdie_pct": 41.3,
+    "par_pct": 58.7,
+    "bogey_pct": 0.0,
     "double_plus_pct": 0.0,
     "aces": 0,
-    "vs_team_avg": -0.174,
-    "discrimination_item_rest_r": 0.122,
+    "vs_team_avg": -0.121,
+    "discrimination_item_rest_r": 0.125,
     "by_player_avg_rel_par_team_based": {
+     "Alex Jewell": {
+      "n": 1,
+      "avg": 0.0
+     },
      "Andrew": {
       "n": 8,
-      "avg": -0.38
+      "avg": -0.5
      },
      "Ben": {
       "n": 2,
       "avg": -0.5
      },
      "Bill": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Brandon": {
       "n": 1,
-      "avg": 0.0
+      "avg": -1.0
      },
-     "Brian": {
-      "n": 2,
+     "Cam": {
+      "n": 1,
       "avg": 0.0
      },
      "Carlos": {
       "n": 4,
-      "avg": -0.75
+      "avg": -0.25
      },
-     "Chris": {
+     "Clark": {
       "n": 1,
       "avg": 0.0
      },
-     "Cuzzo": {
+     "Daniel": {
       "n": 1,
       "avg": 0.0
      },
      "Derrell": {
-      "n": 1,
+      "n": 2,
       "avg": 0.0
      },
      "Doug": {
       "n": 1,
-      "avg": -1.0
+      "avg": 0.0
      },
      "Dylan": {
       "n": 6,
-      "avg": -0.33
+      "avg": -0.5
      },
      "Erik": {
       "n": 3,
-      "avg": -0.33
+      "avg": 0.0
      },
      "Fox": {
       "n": 6,
-      "avg": -0.67
+      "avg": -0.33
+     },
+     "Frank": {
+      "n": 1,
+      "avg": -1.0
      },
      "Harley": {
-      "n": 2,
-      "avg": -0.5
+      "n": 5,
+      "avg": -0.8
      },
-     "James": {
+     "JB": {
       "n": 1,
       "avg": 0.0
      },
+     "Jacob C": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jacob O": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jake": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "James": {
+      "n": 1,
+      "avg": -1.0
+     },
      "Jason": {
-      "n": 3,
-      "avg": -0.67
+      "n": 1,
+      "avg": 0.0
      },
      "Jayden": {
       "n": 2,
@@ -6495,55 +8470,59 @@
      },
      "Jerrymurphy": {
       "n": 1,
-      "avg": -1.0
+      "avg": 0.0
      },
-     "Jim": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Karl": {
-      "n": 5,
-      "avg": -0.2
-     },
-     "Keoki": {
+     "Jose Salcedo": {
       "n": 1,
       "avg": -1.0
      },
-     "Kyle": {
+     "Karl": {
       "n": 4,
       "avg": -0.5
+     },
+     "Kyle": {
+      "n": 4,
+      "avg": -0.25
      },
      "Marc": {
       "n": 1,
       "avg": 0.0
      },
-     "Mason": {
+     "Mark": {
       "n": 1,
       "avg": 0.0
+     },
+     "Mason": {
+      "n": 1,
+      "avg": -1.0
      },
      "Matt": {
       "n": 6,
       "avg": -0.5
      },
-     "Nicholas": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 5,
-      "avg": -0.4
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Royce": {
+     "Nolan": {
       "n": 1,
       "avg": -1.0
      },
+     "Quiotee": {
+      "n": 5,
+      "avg": -0.2
+     },
+     "Robert": {
+      "n": 2,
+      "avg": 0.0
+     },
      "Rusty": {
-      "n": 3,
-      "avg": -0.33
+      "n": 2,
+      "avg": -0.5
+     },
+     "Ryan": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": -1.0
      },
      "Scotty": {
       "n": 1,
@@ -6553,30 +8532,22 @@
       "n": 1,
       "avg": 0.0
      },
-     "Shitty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Slater92647": {
-      "n": 1,
-      "avg": 0.0
-     },
      "Tony": {
       "n": 1,
       "avg": 0.0
      },
      "Zak": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Zay": {
       "n": 1,
-      "avg": 0.0
+      "avg": -1.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": -1.0
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 74,
-    "difficulty_of": 112
+    "difficulty_rank": 58,
+    "difficulty_of": 98
    }
   },
   {
@@ -7095,8 +9066,510 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 65,
-    "difficulty_of": 112
+    "difficulty_rank": 59,
+    "difficulty_of": 98
+   }
+  },
+  {
+   "hole_id": "H:short-17>12",
+   "pad_id": "pad:short-17",
+   "basket_id": "bsk:12",
+   "label": "Short 17 to Basket 12",
+   "variant": "short",
+   "pars_seen": {
+    "3": 7
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2025-12-16",
+     "layout_hole": 14,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short (modified) to 12",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2
+     ],
+     "avg": 2.125,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 14,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short (modified) to 12",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      3,
+      3,
+      3
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 14,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short (modified) to 12",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      3,
+      2,
+      3,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-04-18",
+     "layout_hole": 14,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short to 12",
+     "scored": true,
+     "n": 7,
+     "scores": [
+      2,
+      3,
+      3,
+      4,
+      3,
+      2,
+      4
+     ],
+     "avg": 3.0,
+     "players": [
+      [
+       "Harley",
+       "Zak"
+      ],
+      [
+       "Sebastian",
+       "Quiotee"
+      ],
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "James",
+       "Fox"
+      ],
+      [
+       "Jayden",
+       "Chris"
+      ],
+      [
+       "Jim",
+       "Bill"
+      ],
+      [
+       "Karl",
+       "Kyle"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-05-23",
+     "layout_hole": 16,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short to 12",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Andrew",
+       "Marc"
+      ],
+      [
+       "Dylan",
+       "Harley"
+      ],
+      [
+       "Jayden",
+       "Matt"
+      ],
+      [
+       "Jason",
+       "Sebastian"
+      ],
+      [
+       "Fox"
+      ],
+      [
+       "Erik",
+       "Jerrymurphy"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-07-18",
+     "layout_hole": 14,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short to 12",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      2,
+      2,
+      2,
+      2,
+      3,
+      4
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
+       "Andrew",
+       "James"
+      ],
+      [
+       "Jose Salcedo",
+       "jaikub salcedo"
+      ],
+      [
+       "Harley",
+       "Salvador Drasdo"
+      ],
+      [
+       "Fox",
+       "Karl"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-10-24",
+     "layout_hole": 6,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "17 short to 12",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      3,
+      2,
+      3,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.667,
+     "players": [
+      [
+       "Andrew",
+       "Matt"
+      ],
+      [
+       "Brian",
+       "Mason"
+      ],
+      [
+       "Jason",
+       "Carlos"
+      ],
+      [
+       "Dylan",
+       "Tony"
+      ],
+      [
+       "Royce",
+       "Rusty"
+      ],
+      [
+       "Zay"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "target_variant_unidentified"
+   ],
+   "par": 3,
+   "times_in_layouts": 7,
+   "stats": {
+    "rounds_scored": 7,
+    "team_holes": 40,
+    "avg_strokes": 2.55,
+    "avg_rel_par": -0.45,
+    "sd": 0.639,
+    "birdie_pct": 52.5,
+    "par_pct": 40.0,
+    "bogey_pct": 7.5,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": -0.136,
+    "discrimination_item_rest_r": 0.317,
+    "by_player_avg_rel_par_team_based": {
+     "Alex Jewell": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Andrew": {
+      "n": 7,
+      "avg": -0.57
+     },
+     "Bill": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Brian": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Carlos": {
+      "n": 3,
+      "avg": 0.0
+     },
+     "Chris": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Clark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Derrell": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Doug": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Dylan": {
+      "n": 4,
+      "avg": -0.75
+     },
+     "Erik": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Fox": {
+      "n": 4,
+      "avg": 0.25
+     },
+     "Frank": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Harley": {
+      "n": 5,
+      "avg": -0.6
+     },
+     "Jake": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "James": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Jason": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Jayden": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Jerrymurphy": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jim": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Jose Salcedo": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Karl": {
+      "n": 3,
+      "avg": 0.67
+     },
+     "Kyle": {
+      "n": 4,
+      "avg": -0.25
+     },
+     "Marc": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Mark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Mason": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Matt": {
+      "n": 5,
+      "avg": -0.6
+     },
+     "Nolan": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Quiotee": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Robert": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Royce": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Rusty": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Scotty": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Sebastian": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Tony": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Zak": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Zay": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": -1.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 60,
+    "difficulty_of": 98
    }
   },
   {
@@ -7556,18 +10029,18 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 96,
-    "difficulty_of": 112
+    "difficulty_rank": 84,
+    "difficulty_of": 98
    }
   },
   {
-   "hole_id": "H:main-8>16",
+   "hole_id": "H:main-8>1",
    "pad_id": "pad:main-8",
-   "basket_id": "bsk:16",
-   "label": "Main 8 to Basket 16",
+   "basket_id": "bsk:1",
+   "label": "Main 8 to Basket 1",
    "variant": "main",
    "pars_seen": {
-    "3": 8
+    "3": 5
    },
    "distance_ft": null,
    "elevation_change_m": null,
@@ -7579,41 +10052,23 @@
    "notes": [],
    "occurrences": [
     {
-     "event_date": "2025-11-11",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 reg to 16",
-     "scored": false
-    },
-    {
-     "event_date": "2025-12-02",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main to 16",
-     "scored": false
-    },
-    {
      "event_date": "2025-12-09",
-     "layout_hole": 13,
+     "layout_hole": 2,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "8 main to 16",
+     "source_text": "8 main to 1",
      "scored": true,
      "n": 6,
      "scores": [
       2,
-      2,
       3,
-      2,
       3,
-      3
+      3,
+      3,
+      2
      ],
-     "avg": 2.5,
+     "avg": 2.667,
      "players": [
       [
        "Scotty",
@@ -7642,153 +10097,144 @@
      ]
     },
     {
-     "event_date": "2026-03-03",
-     "layout_hole": 3,
+     "event_date": "2025-12-16",
+     "layout_hole": 2,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "8 main to 16",
-     "scored": true,
-     "n": 5,
-     "scores": [
-      3,
-      2,
-      3,
-      2,
-      3
-     ],
-     "avg": 2.6,
-     "players": [
-      [
-       "Ben",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Carlos"
-      ],
-      [
-       "Fox",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Rusty"
-      ],
-      [
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-05-23",
-     "layout_hole": 8,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main to 16",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      3,
-      2,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.833,
-     "players": [
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "Jayden",
-       "Matt"
-      ],
-      [
-       "Jason",
-       "Sebastian"
-      ],
-      [
-       "Fox"
-      ],
-      [
-       "Erik",
-       "Jerrymurphy"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 13,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 to 16",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      3,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-11-17",
-     "layout_hole": 10,
-     "par": 3,
-     "par_state": "guide",
-     "star": true,
-     "source_text": "8 main ★ → 16",
+     "source_text": "8 main (modified) to 1",
      "scored": true,
      "n": 8,
      "scores": [
       2,
       2,
       3,
+      3,
+      3,
+      3,
       2,
+      2
+     ],
+     "avg": 2.5,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 2,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main (modified) to 1",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      3,
+      2,
+      3
+     ],
+     "avg": 2.667,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 2,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 8 to 1",
+     "scored": true,
+     "n": 4,
+     "scores": [
       2,
       3,
       3,
       3
      ],
-     "avg": 2.5,
+     "avg": 2.75,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-11-17",
+     "layout_hole": 15,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "8 main → 1",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.875,
      "players": [
       [
        "Ben",
@@ -7823,160 +10269,93 @@
        "Richard"
       ]
      ]
-    },
-    {
-     "event_date": "2026-11-24",
-     "layout_hole": 3,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Main 8 to 16",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      3,
-      3,
-      2,
-      3
-     ],
-     "avg": 2.375,
-     "players": [
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "JB",
-       "Cam"
-      ],
-      [
-       "Karl",
-       "Jacob C"
-      ],
-      [
-       "Jacob O",
-       "Andrew"
-      ],
-      [
-       "Fox",
-       "Rusty"
-      ],
-      [
-       "Mason",
-       "Ryan"
-      ],
-      [
-       "Tony",
-       "Quiotee"
-      ],
-      [
-       "Daniel"
-      ]
-     ]
     }
    ],
    "identity_flags": [
-    "target_variant_unidentified",
-    "variant_inferred_main"
+    "target_variant_unidentified"
    ],
    "par": 3,
-   "times_in_layouts": 8,
+   "times_in_layouts": 5,
    "stats": {
-    "rounds_scored": 6,
-    "team_holes": 39,
-    "avg_strokes": 2.564,
-    "avg_rel_par": -0.436,
-    "sd": 0.502,
-    "birdie_pct": 43.6,
-    "par_pct": 56.4,
+    "rounds_scored": 5,
+    "team_holes": 29,
+    "avg_strokes": 2.69,
+    "avg_rel_par": -0.31,
+    "sd": 0.471,
+    "birdie_pct": 31.0,
+    "par_pct": 69.0,
     "bogey_pct": 0.0,
     "double_plus_pct": 0.0,
     "aces": 0,
-    "vs_team_avg": -0.161,
-    "discrimination_item_rest_r": 0.429,
+    "vs_team_avg": 0.096,
+    "discrimination_item_rest_r": -0.055,
     "by_player_avg_rel_par_team_based": {
      "Alejandro villa": {
       "n": 1,
       "avg": 0.0
      },
-     "Andrew": {
-      "n": 6,
-      "avg": -0.67
-     },
-     "Ben": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Bill": {
+     "Alex Jewell": {
       "n": 1,
       "avg": -1.0
+     },
+     "Andrew": {
+      "n": 5,
+      "avg": -0.4
+     },
+     "Ben": {
+      "n": 1,
+      "avg": 0.0
      },
      "Brian": {
       "n": 1,
       "avg": 0.0
      },
-     "Cam": {
-      "n": 1,
-      "avg": -1.0
-     },
      "Carlos": {
-      "n": 2,
+      "n": 3,
+      "avg": -0.33
+     },
+     "Clark": {
+      "n": 1,
       "avg": -1.0
      },
      "Cuzzo": {
       "n": 1,
-      "avg": -1.0
+      "avg": 0.0
      },
-     "Daniel": {
+     "Derrell": {
       "n": 1,
       "avg": 0.0
      },
      "Doug": {
-      "n": 1,
+      "n": 2,
       "avg": -1.0
      },
      "Dylan": {
-      "n": 5,
-      "avg": -0.6
+      "n": 4,
+      "avg": -0.25
      },
      "Erik": {
       "n": 1,
       "avg": 0.0
      },
      "Fox": {
-      "n": 5,
-      "avg": -0.2
+      "n": 2,
+      "avg": 0.0
+     },
+     "Frank": {
+      "n": 1,
+      "avg": -1.0
      },
      "Harley": {
-      "n": 5,
-      "avg": -0.6
-     },
-     "JB": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jacob C": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jacob O": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "James": {
-      "n": 1,
+      "n": 4,
       "avg": 0.0
+     },
+     "Jake": {
+      "n": 1,
+      "avg": -1.0
      },
      "Jason": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jayden": {
-      "n": 2,
+      "n": 1,
       "avg": -1.0
      },
      "Jeremy": {
@@ -7984,522 +10363,73 @@
       "avg": 0.0
      },
      "Jerrymurphy": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jose Salcedo": {
       "n": 1,
       "avg": 0.0
      },
      "Karl": {
-      "n": 4,
-      "avg": -0.5
+      "n": 3,
+      "avg": -0.33
      },
      "Kyle": {
-      "n": 3,
+      "n": 5,
       "avg": 0.0
      },
-     "Marc": {
+     "Mark": {
       "n": 1,
       "avg": 0.0
      },
      "Mason": {
-      "n": 2,
+      "n": 1,
       "avg": 0.0
      },
      "Matt": {
-      "n": 3,
-      "avg": -0.67
+      "n": 2,
+      "avg": -0.5
      },
      "Michael": {
       "n": 1,
       "avg": 0.0
      },
+     "Nolan": {
+      "n": 1,
+      "avg": 0.0
+     },
      "Quiotee": {
-      "n": 4,
-      "avg": -1.0
+      "n": 2,
+      "avg": 0.0
      },
      "Richard": {
       "n": 1,
       "avg": 0.0
      },
-     "Rusty": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Ryan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
+     "Robert": {
       "n": 1,
       "avg": -1.0
      },
-     "Sebastian": {
-      "n": 1,
-      "avg": 0.0
+     "Scotty": {
+      "n": 2,
+      "avg": -0.5
      },
      "Shitty": {
       "n": 1,
-      "avg": 0.0
+      "avg": -1.0
      },
      "Slater92647": {
       "n": 1,
       "avg": 0.0
      },
      "Tony": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "jaikub salcedo": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 70,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:main-18>8",
-   "pad_id": "pad:main-18",
-   "basket_id": "bsk:8",
-   "label": "Main 18 to Basket 8",
-   "variant": "main",
-   "pars_seen": {
-    "3": 6
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-09",
-     "layout_hole": 8,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 main to 8",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      3,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Scotty",
-       "Doug"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
-       "Harley"
-      ],
-      [
-       "Brian",
-       "Slater92647"
-      ],
-      [
-       "Karl",
-       "Shitty"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-09",
-     "layout_hole": 10,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 main to 8",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      4,
-      3,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Scotty",
-       "Doug"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
-       "Harley"
-      ],
-      [
-       "Brian",
-       "Slater92647"
-      ],
-      [
-       "Karl",
-       "Shitty"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-03-03",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 main to 8",
-     "scored": true,
-     "n": 5,
-     "scores": [
-      2,
-      2,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.4,
-     "players": [
-      [
-       "Ben",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Carlos"
-      ],
-      [
-       "Fox",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Rusty"
-      ],
-      [
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-04-18",
-     "layout_hole": 10,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 main to 8",
-     "scored": true,
-     "n": 7,
-     "scores": [
-      2,
-      2,
-      3,
-      2,
-      3,
-      3,
-      2
-     ],
-     "avg": 2.429,
-     "players": [
-      [
-       "Harley",
-       "Zak"
-      ],
-      [
-       "Sebastian",
-       "Quiotee"
-      ],
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "James",
-       "Fox"
-      ],
-      [
-       "Jayden",
-       "Chris"
-      ],
-      [
-       "Jim",
-       "Bill"
-      ],
-      [
-       "Karl",
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-05-23",
-     "layout_hole": 4,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 main to 8",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.167,
-     "players": [
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "Jayden",
-       "Matt"
-      ],
-      [
-       "Jason",
-       "Sebastian"
-      ],
-      [
-       "Fox"
-      ],
-      [
-       "Erik",
-       "Jerrymurphy"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 8,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 to 8",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      3,
-      3,
-      2,
-      2
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified",
-    "variant_inferred_main"
-   ],
-   "par": 3,
-   "times_in_layouts": 6,
-   "stats": {
-    "rounds_scored": 6,
-    "team_holes": 36,
-    "avg_strokes": 2.389,
-    "avg_rel_par": -0.611,
-    "sd": 0.549,
-    "birdie_pct": 63.9,
-    "par_pct": 33.3,
-    "bogey_pct": 2.8,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.309,
-    "discrimination_item_rest_r": 0.312,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 6,
-      "avg": -0.67
-     },
-     "Ben": {
       "n": 1,
       "avg": -1.0
-     },
-     "Bill": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Brian": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Chris": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Cuzzo": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 4,
-      "avg": -1.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 4,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 5,
-      "avg": -0.6
-     },
-     "James": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Jason": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jayden": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Jerrymurphy": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Jim": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jose Salcedo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 4,
-      "avg": -0.75
-     },
-     "Kyle": {
-      "n": 4,
-      "avg": -0.5
-     },
-     "Marc": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Matt": {
-      "n": 3,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Rusty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Scotty": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Sebastian": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Shitty": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Slater92647": {
-      "n": 2,
-      "avg": 0.0
      },
      "Zak": {
       "n": 1,
-      "avg": -1.0
-     },
-     "jaikub salcedo": {
-      "n": 1,
       "avg": 0.0
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 89,
-    "difficulty_of": 112
+    "difficulty_rank": 41,
+    "difficulty_of": 98
    }
   },
   {
@@ -8870,8 +10800,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 52,
-    "difficulty_of": 112
+    "difficulty_rank": 46,
+    "difficulty_of": 98
    }
   },
   {
@@ -9229,8 +11159,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 50,
-    "difficulty_of": 112
+    "difficulty_rank": 44,
+    "difficulty_of": 98
    }
   },
   {
@@ -9575,684 +11505,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 79,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:parking-lot>7",
-   "pad_id": "pad:parking-lot",
-   "basket_id": "bsk:7",
-   "label": "Parking lot to Basket 7",
-   "variant": "parking",
-   "pars_seen": {
-    "3": 4
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-01-20",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking lot to 7",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      3,
-      3,
-      3,
-      2,
-      3
-     ],
-     "avg": 2.833,
-     "players": [
-      [
-       "Andrew",
-       "Matt"
-      ],
-      [
-       "Fox",
-       "Derrell"
-      ],
-      [
-       "Quiotee",
-       "Carlos"
-      ],
-      [
-       "Robert",
-       "Ben"
-      ],
-      [
-       "Dylan",
-       "Karl"
-      ],
-      [
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-03-03",
-     "layout_hole": 2,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking lot to 7",
-     "scored": true,
-     "n": 5,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.2,
-     "players": [
-      [
-       "Ben",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Carlos"
-      ],
-      [
-       "Fox",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Rusty"
-      ],
-      [
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-05-23",
-     "layout_hole": 7,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking lot to 7",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      3,
-      2,
-      3,
-      2,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "Jayden",
-       "Matt"
-      ],
-      [
-       "Jason",
-       "Sebastian"
-      ],
-      [
-       "Fox"
-      ],
-      [
-       "Erik",
-       "Jerrymurphy"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-11-24",
-     "layout_hole": 2,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking lot to 7",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      3,
-      2,
-      2,
-      3,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "JB",
-       "Cam"
-      ],
-      [
-       "Karl",
-       "Jacob C"
-      ],
-      [
-       "Jacob O",
-       "Andrew"
-      ],
-      [
-       "Fox",
-       "Rusty"
-      ],
-      [
-       "Mason",
-       "Ryan"
-      ],
-      [
-       "Tony",
-       "Quiotee"
-      ],
-      [
-       "Daniel"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 4,
-   "stats": {
-    "rounds_scored": 4,
-    "team_holes": 25,
-    "avg_strokes": 2.56,
-    "avg_rel_par": -0.44,
-    "sd": 0.507,
-    "birdie_pct": 44.0,
-    "par_pct": 56.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.242,
-    "discrimination_item_rest_r": 0.071,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 4,
-      "avg": -0.5
-     },
-     "Ben": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Cam": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Carlos": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Daniel": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 4,
-      "avg": -0.75
-     },
-     "Erik": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 4,
-      "avg": -0.5
-     },
-     "Harley": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "JB": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jacob C": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jacob O": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jason": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jayden": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jerrymurphy": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Marc": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Mason": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Quiotee": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Rusty": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Ryan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Sebastian": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Tony": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 82,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-17>12",
-   "pad_id": "pad:short-17",
-   "basket_id": "bsk:12",
-   "label": "Short 17 to Basket 12",
-   "variant": "short",
-   "pars_seen": {
-    "3": 4
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-04-18",
-     "layout_hole": 14,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short to 12",
-     "scored": true,
-     "n": 7,
-     "scores": [
-      2,
-      3,
-      3,
-      4,
-      3,
-      2,
-      4
-     ],
-     "avg": 3.0,
-     "players": [
-      [
-       "Harley",
-       "Zak"
-      ],
-      [
-       "Sebastian",
-       "Quiotee"
-      ],
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "James",
-       "Fox"
-      ],
-      [
-       "Jayden",
-       "Chris"
-      ],
-      [
-       "Jim",
-       "Bill"
-      ],
-      [
-       "Karl",
-       "Kyle"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-05-23",
-     "layout_hole": 16,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short to 12",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Andrew",
-       "Marc"
-      ],
-      [
-       "Dylan",
-       "Harley"
-      ],
-      [
-       "Jayden",
-       "Matt"
-      ],
-      [
-       "Jason",
-       "Sebastian"
-      ],
-      [
-       "Fox"
-      ],
-      [
-       "Erik",
-       "Jerrymurphy"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 14,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short to 12",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      3,
-      4
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-10-24",
-     "layout_hole": 6,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short to 12",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      2,
-      3,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Andrew",
-       "Matt"
-      ],
-      [
-       "Brian",
-       "Mason"
-      ],
-      [
-       "Jason",
-       "Carlos"
-      ],
-      [
-       "Dylan",
-       "Tony"
-      ],
-      [
-       "Royce",
-       "Rusty"
-      ],
-      [
-       "Zay"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 4,
-   "stats": {
-    "rounds_scored": 4,
-    "team_holes": 25,
-    "avg_strokes": 2.64,
-    "avg_rel_par": -0.36,
-    "sd": 0.7,
-    "birdie_pct": 48.0,
-    "par_pct": 40.0,
-    "bogey_pct": 12.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.144,
-    "discrimination_item_rest_r": 0.515,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 4,
-      "avg": -0.5
-     },
-     "Bill": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Brian": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Chris": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 3,
-      "avg": 0.67
-     },
-     "Harley": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "James": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jason": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Jayden": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Jerrymurphy": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jim": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jose Salcedo": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Karl": {
-      "n": 2,
-      "avg": 1.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Marc": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Mason": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Quiotee": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Royce": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Rusty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Sebastian": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Tony": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Zay": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "jaikub salcedo": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
     "difficulty_rank": 68,
-    "difficulty_of": 112
+    "difficulty_of": 98
    }
   },
   {
@@ -10556,8 +11810,320 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 81,
-    "difficulty_of": 112
+    "difficulty_rank": 70,
+    "difficulty_of": 98
+   }
+  },
+  {
+   "hole_id": "H:main-9>17",
+   "pad_id": "pad:main-9",
+   "basket_id": "bsk:17",
+   "label": "Main 9 to Basket 17",
+   "variant": "main",
+   "pars_seen": {
+    "3": 4
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2025-12-09",
+     "layout_hole": 4,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "9 main to 17",
+     "scored": true,
+     "n": 6,
+     "scores": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      4
+     ],
+     "avg": 3.167,
+     "players": [
+      [
+       "Scotty",
+       "Doug"
+      ],
+      [
+       "Dylan",
+       "Andrew"
+      ],
+      [
+       "Kyle",
+       "Jerrymurphy"
+      ],
+      [
+       "Cuzzo",
+       "Harley"
+      ],
+      [
+       "Brian",
+       "Slater92647"
+      ],
+      [
+       "Karl",
+       "Shitty"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-16",
+     "layout_hole": 4,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 9 to 17",
+     "scored": true,
+     "n": 8,
+     "scores": [
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      3
+     ],
+     "avg": 2.625,
+     "players": [
+      [
+       "Andrew",
+       "Frank"
+      ],
+      [
+       "Doug",
+       "Clark"
+      ],
+      [
+       "Zak",
+       "Kyle"
+      ],
+      [
+       "Dylan",
+       "Mark"
+      ],
+      [
+       "Scotty",
+       "Harley"
+      ],
+      [
+       "Carlos",
+       "Derrell"
+      ],
+      [
+       "Matt"
+      ],
+      [
+       "Robert",
+       "Jake"
+      ]
+     ]
+    },
+    {
+     "event_date": "2025-12-22",
+     "layout_hole": 4,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 9 to 17",
+     "scored": true,
+     "n": 3,
+     "scores": [
+      2,
+      2,
+      3
+     ],
+     "avg": 2.333,
+     "players": [
+      [
+       "Harley",
+       "Nolan"
+      ],
+      [
+       "Andrew",
+       "Alex Jewell"
+      ],
+      [
+       "Kyle",
+       "Erik"
+      ]
+     ]
+    },
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 4,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 9 to 17",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.75,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "target_variant_unidentified"
+   ],
+   "par": 3,
+   "times_in_layouts": 4,
+   "stats": {
+    "rounds_scored": 4,
+    "team_holes": 21,
+    "avg_strokes": 2.762,
+    "avg_rel_par": -0.238,
+    "sd": 0.539,
+    "birdie_pct": 28.6,
+    "par_pct": 66.7,
+    "bogey_pct": 4.8,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": 0.243,
+    "discrimination_item_rest_r": 0.332,
+    "by_player_avg_rel_par_team_based": {
+     "Alex Jewell": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Andrew": {
+      "n": 4,
+      "avg": -0.25
+     },
+     "Brian": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Carlos": {
+      "n": 2,
+      "avg": -1.0
+     },
+     "Clark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Cuzzo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Derrell": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Doug": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Dylan": {
+      "n": 3,
+      "avg": -0.67
+     },
+     "Erik": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Fox": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Frank": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Harley": {
+      "n": 3,
+      "avg": -0.33
+     },
+     "Jake": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jerrymurphy": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Karl": {
+      "n": 2,
+      "avg": 0.5
+     },
+     "Kyle": {
+      "n": 4,
+      "avg": 0.0
+     },
+     "Mark": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Matt": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Nolan": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Quiotee": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Robert": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Scotty": {
+      "n": 2,
+      "avg": 0.0
+     },
+     "Shitty": {
+      "n": 1,
+      "avg": 1.0
+     },
+     "Slater92647": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Zak": {
+      "n": 1,
+      "avg": 0.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 30,
+    "difficulty_of": 98
    }
   },
   {
@@ -10852,8 +12418,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 57,
-    "difficulty_of": 112
+    "difficulty_rank": 50,
+    "difficulty_of": 98
    }
   },
   {
@@ -11123,8 +12689,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 40,
-    "difficulty_of": 112
+    "difficulty_rank": 36,
+    "difficulty_of": 98
    }
   },
   {
@@ -11375,8 +12941,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 49,
-    "difficulty_of": 112
+    "difficulty_rank": 43,
+    "difficulty_of": 98
    }
   },
   {
@@ -11620,8 +13186,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 53,
-    "difficulty_of": 112
+    "difficulty_rank": 47,
+    "difficulty_of": 98
    }
   },
   {
@@ -11876,504 +13442,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 92,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:near-pad-9>17",
-   "pad_id": "pad:near-pad-9",
-   "basket_id": "bsk:17",
-   "label": "Near pad 9 to Basket 17",
-   "variant": "near",
-   "pars_seen": {
-    "3": 3
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 4,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 9 to 17",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      3,
-      2,
-      3,
-      2,
-      3,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.625,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 4,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 9 to 17",
-     "scored": true,
-     "n": 3,
-     "scores": [
-      2,
-      2,
-      3
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 4,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 9 to 17",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.75,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 3,
-   "stats": {
-    "rounds_scored": 3,
-    "team_holes": 15,
-    "avg_strokes": 2.6,
-    "avg_rel_par": -0.4,
-    "sd": 0.507,
-    "birdie_pct": 40.0,
-    "par_pct": 60.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.078,
-    "discrimination_item_rest_r": 0.281,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Andrew": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Carlos": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Clark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Jake": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 3,
-      "avg": 0.0
-     },
-     "Mark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 46,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:parking-near-pad-10>7",
-   "pad_id": "pad:parking-near-pad-10",
-   "basket_id": "bsk:7",
-   "label": "Parking near pad 10 to Basket 7",
-   "variant": "parking",
-   "pars_seen": {
-    "3": 3
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 1,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking near pad 10 to 7",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      3,
-      2,
-      3,
-      2,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.625,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 1,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking near pad 10 to 7",
-     "scored": true,
-     "n": 3,
-     "scores": [
-      2,
-      3,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 1,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Parking near pad 10 to 7",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      3,
-      3,
-      3,
-      3
-     ],
-     "avg": 3.0,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 3,
-   "stats": {
-    "rounds_scored": 3,
-    "team_holes": 15,
-    "avg_strokes": 2.733,
-    "avg_rel_par": -0.267,
-    "sd": 0.458,
-    "birdie_pct": 26.7,
-    "par_pct": 73.3,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.211,
-    "discrimination_item_rest_r": 0.335,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Andrew": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Carlos": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Clark": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Jake": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Mark": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Matt": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 34,
-    "difficulty_of": 112
+    "difficulty_rank": 80,
+    "difficulty_of": 98
    }
   },
   {
@@ -12615,749 +13685,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 62,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-mod-15>6",
-   "pad_id": "pad:short-mod-15",
-   "basket_id": "bsk:6",
-   "label": "Short (Modified) 15 to Basket 6",
-   "variant": "short-mod",
-   "pars_seen": {
-    "3": 3
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short (modified) to 6",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      3,
-      2,
-      2,
-      3,
-      3,
-      2,
-      3
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short (modified) to 6",
-     "scored": true,
-     "n": 3,
-     "scores": [
-      3,
-      2,
-      2
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "15 short (modified) to 6",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      2,
-      2,
-      2
-     ],
-     "avg": 2.0,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 3,
-   "stats": {
-    "rounds_scored": 3,
-    "team_holes": 15,
-    "avg_strokes": 2.333,
-    "avg_rel_par": -0.667,
-    "sd": 0.488,
-    "birdie_pct": 66.7,
-    "par_pct": 33.3,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.189,
-    "discrimination_item_rest_r": -0.201,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Andrew": {
-      "n": 3,
-      "avg": -1.0
-     },
-     "Carlos": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Clark": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jake": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Kyle": {
-      "n": 3,
-      "avg": -1.0
-     },
-     "Mark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 77,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-mod-16>10",
-   "pad_id": "pad:short-mod-16",
-   "basket_id": "bsk:10",
-   "label": "Short (Modified) 16 to Basket 10",
-   "variant": "short-mod",
-   "pars_seen": {
-    "3": 3
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 16,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "16 short (modified) to 10",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      3,
-      2,
-      3,
-      2,
-      3,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.75,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 16,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "16 short (modified) to 10",
-     "scored": true,
-     "n": 3,
-     "scores": [
-      3,
-      3,
-      3
-     ],
-     "avg": 3.0,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 16,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "16 short (modified) to 10",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 3,
-   "stats": {
-    "rounds_scored": 3,
-    "team_holes": 15,
-    "avg_strokes": 2.733,
-    "avg_rel_par": -0.267,
-    "sd": 0.458,
-    "birdie_pct": 26.7,
-    "par_pct": 73.3,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.211,
-    "discrimination_item_rest_r": 0.374,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Andrew": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Carlos": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Clark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jake": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 3,
-      "avg": -0.33
-     },
-     "Mark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 35,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-mod-17>12",
-   "pad_id": "pad:short-mod-17",
-   "basket_id": "bsk:12",
-   "label": "Short (Modified) 17 to Basket 12",
-   "variant": "short-mod",
-   "pars_seen": {
-    "3": 3
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 14,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short (modified) to 12",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      2,
-      3,
-      2,
-      2
-     ],
-     "avg": 2.125,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 14,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short (modified) to 12",
-     "scored": true,
-     "n": 3,
-     "scores": [
-      3,
-      3,
-      3
-     ],
-     "avg": 3.0,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 14,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "17 short (modified) to 12",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      3,
-      2,
-      3,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 3,
-   "stats": {
-    "rounds_scored": 3,
-    "team_holes": 15,
-    "avg_strokes": 2.4,
-    "avg_rel_par": -0.6,
-    "sd": 0.507,
-    "birdie_pct": 60.0,
-    "par_pct": 40.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.122,
-    "discrimination_item_rest_r": -0.099,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Andrew": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Carlos": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Clark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Jake": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 3,
-      "avg": -0.67
-     },
-     "Mark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 64,
-    "difficulty_of": 112
+    "difficulty_rank": 56,
+    "difficulty_of": 98
    }
   },
   {
@@ -13584,244 +13913,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 23,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:main-8>1",
-   "pad_id": "pad:main-8",
-   "basket_id": "bsk:1",
-   "label": "Main 8 to Basket 1",
-   "variant": "main",
-   "pars_seen": {
-    "3": 2
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-09",
-     "layout_hole": 2,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main to 1",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      3,
-      3,
-      3,
-      3,
-      2
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Scotty",
-       "Doug"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
-       "Harley"
-      ],
-      [
-       "Brian",
-       "Slater92647"
-      ],
-      [
-       "Karl",
-       "Shitty"
-      ]
-     ]
-    },
-    {
-     "event_date": "2026-11-17",
-     "layout_hole": 15,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main → 1",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      3,
-      3,
-      3,
-      3,
-      3,
-      2,
-      3,
-      3
-     ],
-     "avg": 2.875,
-     "players": [
-      [
-       "Ben",
-       "Karl"
-      ],
-      [
-       "Quiotee",
-       "Carlos"
-      ],
-      [
-       "Jeremy",
-       "Mason"
-      ],
-      [
-       "Andrew",
-       "Harley"
-      ],
-      [
-       "Fox",
-       "Dylan"
-      ],
-      [
-       "Jason",
-       "Tony"
-      ],
-      [
-       "Michael",
-       "Alejandro villa"
-      ],
-      [
-       "Kyle",
-       "Richard"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 2,
-   "stats": {
-    "rounds_scored": 2,
-    "team_holes": 14,
-    "avg_strokes": 2.786,
-    "avg_rel_par": -0.214,
-    "sd": 0.426,
-    "birdie_pct": 21.4,
-    "par_pct": 78.6,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.115,
-    "discrimination_item_rest_r": -0.199,
-    "by_player_avg_rel_par_team_based": {
-     "Alejandro villa": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Andrew": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Ben": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Brian": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Cuzzo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jason": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jeremy": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jerrymurphy": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Kyle": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Mason": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Michael": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Richard": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Shitty": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Slater92647": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Tony": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 44,
-    "difficulty_of": 112
+    "difficulty_rank": 22,
+    "difficulty_of": 98
    }
   },
   {
@@ -14039,8 +14132,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 26,
-    "difficulty_of": 112
+    "difficulty_rank": 25,
+    "difficulty_of": 98
    }
   },
   {
@@ -14264,8 +14357,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 66,
-    "difficulty_of": 112
+    "difficulty_rank": 61,
+    "difficulty_of": 98
    }
   },
   {
@@ -14482,8 +14575,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 108,
-    "difficulty_of": 112
+    "difficulty_rank": 94,
+    "difficulty_of": 98
    }
   },
   {
@@ -14700,8 +14793,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 20,
-    "difficulty_of": 112
+    "difficulty_rank": 19,
+    "difficulty_of": 98
    }
   },
   {
@@ -14927,8 +15020,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 112,
-    "difficulty_of": 112
+    "difficulty_rank": 98,
+    "difficulty_of": 98
    }
   },
   {
@@ -15157,8 +15250,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 71,
-    "difficulty_of": 112
+    "difficulty_rank": 64,
+    "difficulty_of": 98
    }
   },
   {
@@ -15402,8 +15495,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 59,
-    "difficulty_of": 112
+    "difficulty_rank": 52,
+    "difficulty_of": 98
    }
   },
   {
@@ -15614,8 +15707,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 69,
-    "difficulty_of": 112
+    "difficulty_rank": 63,
+    "difficulty_of": 98
    }
   },
   {
@@ -15831,8 +15924,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 107,
-    "difficulty_of": 112
+    "difficulty_rank": 93,
+    "difficulty_of": 98
    }
   },
   {
@@ -16045,8 +16138,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 17,
-    "difficulty_of": 112
+    "difficulty_rank": 15,
+    "difficulty_of": 98
    }
   },
   {
@@ -16259,16 +16352,16 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 51,
-    "difficulty_of": 112
+    "difficulty_rank": 45,
+    "difficulty_of": 98
    }
   },
   {
-   "hole_id": "H:main-mod-18>8",
-   "pad_id": "pad:main-mod-18",
-   "basket_id": "bsk:8",
-   "label": "Main (Modified) 18 to Basket 8",
-   "variant": "main-mod",
+   "hole_id": "H:short-9>hanging-near-pad-9",
+   "pad_id": "pad:short-9",
+   "basket_id": "bsk:hanging-near-pad-9",
+   "label": "Short 9 to Hanging basket near pad 9",
+   "variant": "short",
    "pars_seen": {
     "3": 2
    },
@@ -16282,593 +16375,210 @@
    "notes": [],
    "occurrences": [
     {
-     "event_date": "2025-12-16",
-     "layout_hole": 10,
+     "event_date": "2026-07-18",
+     "layout_hole": 9,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "18 main (modified) to 8",
+     "source_text": "9 short to tree above 9 tee pad",
      "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      2,
-      2,
-      2,
-      3,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.25,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 10,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "18 main (modified) to 8",
-     "scored": true,
-     "n": 3,
-     "scores": [
-      2,
-      3,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 2,
-   "stats": {
-    "rounds_scored": 2,
-    "team_holes": 11,
-    "avg_strokes": 2.364,
-    "avg_rel_par": -0.636,
-    "sd": 0.505,
-    "birdie_pct": 63.6,
-    "par_pct": 36.4,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.187,
-    "discrimination_item_rest_r": 0.438,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Andrew": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Clark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Jake": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Mark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 76,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:main-mod-8>1",
-   "pad_id": "pad:main-mod-8",
-   "basket_id": "bsk:1",
-   "label": "Main (Modified) 8 to Basket 1",
-   "variant": "main-mod",
-   "pars_seen": {
-    "3": 2
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 2,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main (modified) to 1",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      2,
-      3,
-      3,
-      3,
-      3,
-      2,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Andrew",
-       "Frank"
-      ],
-      [
-       "Doug",
-       "Clark"
-      ],
-      [
-       "Zak",
-       "Kyle"
-      ],
-      [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
-      ]
-     ]
-    },
-    {
-     "event_date": "2025-12-22",
-     "layout_hole": 2,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main (modified) to 1",
-     "scored": true,
-     "n": 3,
+     "n": 6,
      "scores": [
       3,
-      2,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Harley",
-       "Nolan"
-      ],
-      [
-       "Andrew",
-       "Alex Jewell"
-      ],
-      [
-       "Kyle",
-       "Erik"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 2,
-   "stats": {
-    "rounds_scored": 2,
-    "team_holes": 11,
-    "avg_strokes": 2.545,
-    "avg_rel_par": -0.455,
-    "sd": 0.522,
-    "birdie_pct": 45.5,
-    "par_pct": 54.5,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.005,
-    "discrimination_item_rest_r": -0.143,
-    "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Andrew": {
-      "n": 2,
-      "avg": -1.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Clark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Frank": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Jake": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Kyle": {
-      "n": 2,
-      "avg": 0.0
-     },
-     "Mark": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Nolan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Robert": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Zak": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 55,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:main-mod-8>16",
-   "pad_id": "pad:main-mod-8",
-   "basket_id": "bsk:16",
-   "label": "Main (Modified) 8 to Basket 16",
-   "variant": "main-mod",
-   "pars_seen": {
-    "3": 2
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-16",
-     "layout_hole": 13,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "8 main (modified) to 16",
-     "scored": true,
-     "n": 8,
-     "scores": [
-      2,
-      2,
-      2,
       3,
-      2,
+      5,
       3,
-      3,
+      5,
       4
      ],
-     "avg": 2.625,
+     "avg": 3.833,
      "players": [
       [
+       "Jayden",
+       "Quiotee"
+      ],
+      [
+       "Matt",
+       "Bill"
+      ],
+      [
        "Andrew",
-       "Frank"
+       "James"
       ],
       [
-       "Doug",
-       "Clark"
+       "Jose Salcedo",
+       "jaikub salcedo"
       ],
       [
-       "Zak",
-       "Kyle"
+       "Harley",
+       "Salvador Drasdo"
       ],
       [
-       "Dylan",
-       "Mark"
-      ],
-      [
-       "Scotty",
-       "Harley"
-      ],
-      [
-       "Carlos",
-       "Derrell"
-      ],
-      [
-       "Matt"
-      ],
-      [
-       "Robert",
-       "Jake"
+       "Fox",
+       "Karl"
       ]
      ]
     },
     {
-     "event_date": "2025-12-22",
-     "layout_hole": 13,
+     "event_date": "2026-10-24",
+     "layout_hole": 10,
      "par": 3,
      "par_state": "guide",
      "star": false,
-     "source_text": "8 main (modified) to 16",
+     "source_text": "9 short to hanging near pad 9",
      "scored": true,
-     "n": 3,
+     "n": 6,
      "scores": [
+      2,
+      2,
       3,
-      3,
+      2,
+      4,
       3
      ],
-     "avg": 3.0,
+     "avg": 2.667,
      "players": [
       [
-       "Harley",
-       "Nolan"
-      ],
-      [
        "Andrew",
-       "Alex Jewell"
+       "Matt"
       ],
       [
-       "Kyle",
-       "Erik"
+       "Brian",
+       "Mason"
+      ],
+      [
+       "Jason",
+       "Carlos"
+      ],
+      [
+       "Dylan",
+       "Tony"
+      ],
+      [
+       "Royce",
+       "Rusty"
+      ],
+      [
+       "Zay"
       ]
      ]
     }
    ],
    "identity_flags": [
-    "target_variant_unidentified"
+    "location_unverified"
    ],
    "par": 3,
    "times_in_layouts": 2,
    "stats": {
     "rounds_scored": 2,
-    "team_holes": 11,
-    "avg_strokes": 2.727,
-    "avg_rel_par": -0.273,
-    "sd": 0.647,
-    "birdie_pct": 36.4,
-    "par_pct": 54.5,
-    "bogey_pct": 9.1,
-    "double_plus_pct": 0.0,
+    "team_holes": 12,
+    "avg_strokes": 3.25,
+    "avg_rel_par": 0.25,
+    "sd": 1.055,
+    "birdie_pct": 25.0,
+    "par_pct": 41.7,
+    "bogey_pct": 16.7,
+    "double_plus_pct": 16.7,
     "aces": 0,
-    "vs_team_avg": 0.177,
-    "discrimination_item_rest_r": 0.708,
+    "vs_team_avg": 0.481,
+    "discrimination_item_rest_r": 0.412,
     "by_player_avg_rel_par_team_based": {
-     "Alex Jewell": {
+     "Andrew": {
+      "n": 2,
+      "avg": 0.5
+     },
+     "Bill": {
       "n": 1,
       "avg": 0.0
      },
-     "Andrew": {
-      "n": 2,
-      "avg": -0.5
+     "Brian": {
+      "n": 1,
+      "avg": -1.0
      },
      "Carlos": {
       "n": 1,
       "avg": 0.0
      },
-     "Clark": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Derrell": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": -1.0
-     },
      "Dylan": {
       "n": 1,
-      "avg": 0.0
-     },
-     "Erik": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Frank": {
-      "n": 1,
       "avg": -1.0
+     },
+     "Fox": {
+      "n": 1,
+      "avg": 1.0
      },
      "Harley": {
-      "n": 2,
-      "avg": -0.5
+      "n": 1,
+      "avg": 2.0
      },
-     "Jake": {
+     "James": {
+      "n": 1,
+      "avg": 2.0
+     },
+     "Jason": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jayden": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Jose Salcedo": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Karl": {
       "n": 1,
       "avg": 1.0
      },
-     "Kyle": {
-      "n": 2,
-      "avg": -0.5
-     },
-     "Mark": {
+     "Mason": {
       "n": 1,
-      "avg": 0.0
+      "avg": -1.0
      },
      "Matt": {
+      "n": 2,
+      "avg": -0.5
+     },
+     "Quiotee": {
       "n": 1,
       "avg": 0.0
      },
-     "Nolan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Robert": {
+     "Royce": {
       "n": 1,
       "avg": 1.0
      },
-     "Scotty": {
+     "Rusty": {
+      "n": 1,
+      "avg": 1.0
+     },
+     "Salvador Drasdo": {
+      "n": 1,
+      "avg": 2.0
+     },
+     "Tony": {
       "n": 1,
       "avg": -1.0
      },
-     "Zak": {
+     "Zay": {
       "n": 1,
-      "avg": -1.0
+      "avg": 0.0
+     },
+     "jaikub salcedo": {
+      "n": 1,
+      "avg": 0.0
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 39,
-    "difficulty_of": 112
+    "difficulty_rank": 18,
+    "difficulty_of": 98
    }
   },
   {
-   "hole_id": "H:near-pad-11>unresolved-practice",
-   "pad_id": "pad:near-pad-11",
+   "hole_id": "H:main-11>unresolved-practice",
+   "pad_id": "pad:main-11",
    "basket_id": "bsk:unresolved-practice",
-   "label": "Near pad 11 to practice",
-   "variant": "near",
+   "label": "Main 11 to practice",
+   "variant": "main",
    "pars_seen": {
     "3": 2
    },
@@ -16967,8 +16677,8 @@
     }
    ],
    "identity_flags": [
-    "location_unverified",
-    "needs_review"
+    "needs_review",
+    "variant_inferred_main"
    ],
    "par": 3,
    "times_in_layouts": 2,
@@ -17060,8 +16770,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 61,
-    "difficulty_of": 112
+    "difficulty_rank": 55,
+    "difficulty_of": 98
    }
   },
   {
@@ -17233,8 +16943,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 8,
-    "difficulty_of": 112
+    "difficulty_rank": 7,
+    "difficulty_of": 98
    }
   },
   {
@@ -17406,8 +17116,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 22,
-    "difficulty_of": 112
+    "difficulty_rank": 21,
+    "difficulty_of": 98
    }
   },
   {
@@ -17581,8 +17291,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 90,
-    "difficulty_of": 112
+    "difficulty_rank": 78,
+    "difficulty_of": 98
    }
   },
   {
@@ -17739,8 +17449,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 19,
-    "difficulty_of": 112
+    "difficulty_rank": 17,
+    "difficulty_of": 98
    }
   },
   {
@@ -17902,8 +17612,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 97,
-    "difficulty_of": 112
+    "difficulty_rank": 85,
+    "difficulty_of": 98
    }
   },
   {
@@ -18065,8 +17775,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 87,
-    "difficulty_of": 112
+    "difficulty_rank": 77,
+    "difficulty_of": 98
    }
   },
   {
@@ -18223,8 +17933,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 25,
-    "difficulty_of": 112
+    "difficulty_rank": 24,
+    "difficulty_of": 98
    }
   },
   {
@@ -18395,8 +18105,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 36,
-    "difficulty_of": 112
+    "difficulty_rank": 33,
+    "difficulty_of": 98
    }
   },
   {
@@ -18558,8 +18268,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 73,
-    "difficulty_of": 112
+    "difficulty_rank": 66,
+    "difficulty_of": 98
    }
   },
   {
@@ -18721,8 +18431,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 72,
-    "difficulty_of": 112
+    "difficulty_rank": 65,
+    "difficulty_of": 98
    }
   },
   {
@@ -18884,7 +18594,7 @@
     },
     "par_uncertain_team_holes": 0,
     "difficulty_rank": 4,
-    "difficulty_of": 112
+    "difficulty_of": 98
    }
   },
   {
@@ -19039,8 +18749,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 67,
-    "difficulty_of": 112
+    "difficulty_rank": 62,
+    "difficulty_of": 98
    }
   },
   {
@@ -19202,8 +18912,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 38,
-    "difficulty_of": 112
+    "difficulty_rank": 35,
+    "difficulty_of": 98
    }
   },
   {
@@ -19365,8 +19075,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 106,
-    "difficulty_of": 112
+    "difficulty_rank": 92,
+    "difficulty_of": 98
    }
   },
   {
@@ -19523,8 +19233,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 45,
-    "difficulty_of": 112
+    "difficulty_rank": 40,
+    "difficulty_of": 98
    }
   },
   {
@@ -19685,8 +19395,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 98,
-    "difficulty_of": 112
+    "difficulty_rank": 86,
+    "difficulty_of": 98
    }
   },
   {
@@ -19843,8 +19553,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 29,
-    "difficulty_of": 112
+    "difficulty_rank": 27,
+    "difficulty_of": 98
    }
   },
   {
@@ -20015,8 +19725,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 37,
-    "difficulty_of": 112
+    "difficulty_rank": 34,
+    "difficulty_of": 98
    }
   },
   {
@@ -20173,8 +19883,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 104,
-    "difficulty_of": 112
+    "difficulty_rank": 90,
+    "difficulty_of": 98
    }
   },
   {
@@ -20335,8 +20045,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 47,
-    "difficulty_of": 112
+    "difficulty_rank": 42,
+    "difficulty_of": 98
    }
   },
   {
@@ -20493,8 +20203,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 32,
-    "difficulty_of": 112
+    "difficulty_rank": 31,
+    "difficulty_of": 98
    }
   },
   {
@@ -20638,8 +20348,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 11,
-    "difficulty_of": 112
+    "difficulty_rank": 10,
+    "difficulty_of": 98
    }
   },
   {
@@ -20786,8 +20496,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 58,
-    "difficulty_of": 112
+    "difficulty_rank": 51,
+    "difficulty_of": 98
    }
   },
   {
@@ -20936,8 +20646,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 9,
-    "difficulty_of": 112
+    "difficulty_rank": 8,
+    "difficulty_of": 98
    }
   },
   {
@@ -21086,8 +20796,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 30,
-    "difficulty_of": 112
+    "difficulty_rank": 28,
+    "difficulty_of": 98
    }
   },
   {
@@ -21236,8 +20946,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 6,
-    "difficulty_of": 112
+    "difficulty_rank": 5,
+    "difficulty_of": 98
    }
   },
   {
@@ -21382,8 +21092,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 54,
-    "difficulty_of": 112
+    "difficulty_rank": 48,
+    "difficulty_of": 98
    }
   },
   {
@@ -21528,8 +21238,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 95,
-    "difficulty_of": 112
+    "difficulty_rank": 83,
+    "difficulty_of": 98
    }
   },
   {
@@ -21678,8 +21388,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 31,
-    "difficulty_of": 112
+    "difficulty_rank": 29,
+    "difficulty_of": 98
    }
   },
   {
@@ -21833,8 +21543,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 43,
-    "difficulty_of": 112
+    "difficulty_rank": 39,
+    "difficulty_of": 98
    }
   },
   {
@@ -21978,8 +21688,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 12,
-    "difficulty_of": 112
+    "difficulty_rank": 11,
+    "difficulty_of": 98
    }
   },
   {
@@ -22128,8 +21838,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 103,
-    "difficulty_of": 112
+    "difficulty_rank": 89,
+    "difficulty_of": 98
    }
   },
   {
@@ -22265,8 +21975,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 41,
-    "difficulty_of": 112
+    "difficulty_rank": 37,
+    "difficulty_of": 98
    }
   },
   {
@@ -22398,8 +22108,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 7,
-    "difficulty_of": 112
+    "difficulty_rank": 6,
+    "difficulty_of": 98
    }
   },
   {
@@ -22530,8 +22240,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 80,
-    "difficulty_of": 112
+    "difficulty_rank": 69,
+    "difficulty_of": 98
    }
   },
   {
@@ -22676,8 +22386,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 75,
-    "difficulty_of": 112
+    "difficulty_rank": 67,
+    "difficulty_of": 98
    }
   },
   {
@@ -22814,8 +22524,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 63,
-    "difficulty_of": 112
+    "difficulty_rank": 57,
+    "difficulty_of": 98
    }
   },
   {
@@ -22946,145 +22656,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 24,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:main-9>17",
-   "pad_id": "pad:main-9",
-   "basket_id": "bsk:17",
-   "label": "Main 9 to Basket 17",
-   "variant": "main",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2025-12-09",
-     "layout_hole": 4,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "9 main to 17",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      3,
-      3,
-      3,
-      3,
-      4
-     ],
-     "avg": 3.167,
-     "players": [
-      [
-       "Scotty",
-       "Doug"
-      ],
-      [
-       "Dylan",
-       "Andrew"
-      ],
-      [
-       "Kyle",
-       "Jerrymurphy"
-      ],
-      [
-       "Cuzzo",
-       "Harley"
-      ],
-      [
-       "Brian",
-       "Slater92647"
-      ],
-      [
-       "Karl",
-       "Shitty"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 6,
-    "avg_strokes": 3.167,
-    "avg_rel_par": 0.167,
-    "sd": 0.408,
-    "birdie_pct": 0.0,
-    "par_pct": 83.3,
-    "bogey_pct": 16.7,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.657,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Brian": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Cuzzo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Doug": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Harley": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jerrymurphy": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Scotty": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Shitty": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Slater92647": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 13,
-    "difficulty_of": 112
+    "difficulty_rank": 23,
+    "difficulty_of": 98
    }
   },
   {
@@ -23221,8 +22794,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 86,
-    "difficulty_of": 112
+    "difficulty_rank": 74,
+    "difficulty_of": 98
    }
   },
   {
@@ -23353,8 +22926,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 15,
-    "difficulty_of": 112
+    "difficulty_rank": 13,
+    "difficulty_of": 98
    }
   },
   {
@@ -23486,8 +23059,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 14,
-    "difficulty_of": 112
+    "difficulty_rank": 12,
+    "difficulty_of": 98
    }
   },
   {
@@ -23624,8 +23197,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 100,
-    "difficulty_of": 112
+    "difficulty_rank": 88,
+    "difficulty_of": 98
    }
   },
   {
@@ -23765,8 +23338,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 83,
-    "difficulty_of": 112
+    "difficulty_rank": 71,
+    "difficulty_of": 98
    }
   },
   {
@@ -23897,8 +23470,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 21,
-    "difficulty_of": 112
+    "difficulty_rank": 20,
+    "difficulty_of": 98
    }
   },
   {
@@ -24034,8 +23607,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 33,
-    "difficulty_of": 112
+    "difficulty_rank": 32,
+    "difficulty_of": 98
    }
   },
   {
@@ -24167,8 +23740,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 105,
-    "difficulty_of": 112
+    "difficulty_rank": 91,
+    "difficulty_of": 98
    }
   },
   {
@@ -24299,552 +23872,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 84,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-9>hanging-near-pad-9",
-   "pad_id": "pad:short-9",
-   "basket_id": "bsk:hanging-near-pad-9",
-   "label": "Short 9 to Hanging basket near pad 9",
-   "variant": "short",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-10-24",
-     "layout_hole": 10,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "9 short to hanging near pad 9",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      3,
-      2,
-      4,
-      3
-     ],
-     "avg": 2.667,
-     "players": [
-      [
-       "Andrew",
-       "Matt"
-      ],
-      [
-       "Brian",
-       "Mason"
-      ],
-      [
-       "Jason",
-       "Carlos"
-      ],
-      [
-       "Dylan",
-       "Tony"
-      ],
-      [
-       "Royce",
-       "Rusty"
-      ],
-      [
-       "Zay"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 6,
-    "avg_strokes": 2.667,
-    "avg_rel_par": -0.333,
-    "sd": 0.816,
-    "birdie_pct": 50.0,
-    "par_pct": 33.3,
-    "bogey_pct": 16.7,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.093,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Brian": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jason": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Mason": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Royce": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Rusty": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Tony": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Zay": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 60,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:short-9>tree-above-9-pad",
-   "pad_id": "pad:short-9",
-   "basket_id": "bsk:tree-above-9-pad",
-   "label": "Short 9 to Tree above 9 tee pad",
-   "variant": "short",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 9,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "9 short to tree above 9 tee pad",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      3,
-      5,
-      3,
-      5,
-      4
-     ],
-     "avg": 3.833,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 6,
-    "avg_strokes": 3.833,
-    "avg_rel_par": 0.833,
-    "sd": 0.983,
-    "birdie_pct": 0.0,
-    "par_pct": 50.0,
-    "bogey_pct": 16.7,
-    "double_plus_pct": 33.3,
-    "aces": 0,
-    "vs_team_avg": 1.056,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": 2.0
-     },
-     "Bill": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Harley": {
-      "n": 1,
-      "avg": 2.0
-     },
-     "James": {
-      "n": 1,
-      "avg": 2.0
-     },
-     "Jayden": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jose Salcedo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 1.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": 2.0
-     },
-     "jaikub salcedo": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 5,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:sidewalk-by-16-basket>practice-1",
-   "pad_id": "pad:sidewalk-by-16-basket",
-   "basket_id": "bsk:practice-1",
-   "label": "Sidewalk by 16 basket to Practice 1 (shop)",
-   "variant": "sidewalk",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 18,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Sidewalk by 16 basket to Practice 1",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      2,
-      2,
-      2,
-      3,
-      3,
-      2
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 6,
-    "avg_strokes": 2.333,
-    "avg_rel_par": -0.667,
-    "sd": 0.516,
-    "birdie_pct": 66.7,
-    "par_pct": 33.3,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.444,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Bill": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Harley": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "James": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jayden": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jose Salcedo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "jaikub salcedo": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 102,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:sidewalk-by-memorial-basket>7",
-   "pad_id": "pad:sidewalk-by-memorial-basket",
-   "basket_id": "bsk:7",
-   "label": "Sidewalk by memorial basket to Basket 7",
-   "variant": "sidewalk",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-07-18",
-     "layout_hole": 12,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Sidewalk by memorial basket to 7",
-     "scored": true,
-     "n": 6,
-     "scores": [
-      3,
-      2,
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.333,
-     "players": [
-      [
-       "Jayden",
-       "Quiotee"
-      ],
-      [
-       "Matt",
-       "Bill"
-      ],
-      [
-       "Andrew",
-       "James"
-      ],
-      [
-       "Jose Salcedo",
-       "jaikub salcedo"
-      ],
-      [
-       "Harley",
-       "Salvador Drasdo"
-      ],
-      [
-       "Fox",
-       "Karl"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 6,
-    "avg_strokes": 2.333,
-    "avg_rel_par": -0.667,
-    "sd": 0.516,
-    "birdie_pct": 66.7,
-    "par_pct": 33.3,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.444,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Bill": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Harley": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "James": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Jayden": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Jose Salcedo": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Salvador Drasdo": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "jaikub salcedo": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 101,
-    "difficulty_of": 112
+    "difficulty_rank": 72,
+    "difficulty_of": 98
    }
   },
   {
@@ -24981,8 +24010,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 42,
-    "difficulty_of": 112
+    "difficulty_rank": 38,
+    "difficulty_of": 98
    }
   },
   {
@@ -25118,8 +24147,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 18,
-    "difficulty_of": 112
+    "difficulty_rank": 16,
+    "difficulty_of": 98
    }
   },
   {
@@ -25237,8 +24266,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 111,
-    "difficulty_of": 112
+    "difficulty_rank": 97,
+    "difficulty_of": 98
    }
   },
   {
@@ -25357,7 +24386,7 @@
     },
     "par_uncertain_team_holes": 5,
     "difficulty_rank": 1,
-    "difficulty_of": 112
+    "difficulty_of": 98
    }
   },
   {
@@ -25475,8 +24504,8 @@
      }
     },
     "par_uncertain_team_holes": 5,
-    "difficulty_rank": 10,
-    "difficulty_of": 112
+    "difficulty_rank": 9,
+    "difficulty_of": 98
    }
   },
   {
@@ -25595,8 +24624,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 110,
-    "difficulty_of": 112
+    "difficulty_rank": 96,
+    "difficulty_of": 98
    }
   },
   {
@@ -25715,8 +24744,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 93,
-    "difficulty_of": 112
+    "difficulty_rank": 81,
+    "difficulty_of": 98
    }
   },
   {
@@ -25834,8 +24863,120 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 109,
-    "difficulty_of": 112
+    "difficulty_rank": 95,
+    "difficulty_of": 98
+   }
+  },
+  {
+   "hole_id": "H:main-11>unresolved-corner-practice",
+   "pad_id": "pad:main-11",
+   "basket_id": "bsk:unresolved-corner-practice",
+   "label": "Main 11 to corner practice",
+   "variant": "main",
+   "pars_seen": {
+    "3": 1
+   },
+   "distance_ft": null,
+   "elevation_change_m": null,
+   "geometry_status": "pending_geometry_contract",
+   "safety": {
+    "state": "unknown",
+    "crossfire": null
+   },
+   "notes": [],
+   "occurrences": [
+    {
+     "event_date": "2026-01-13",
+     "layout_hole": 17,
+     "par": 3,
+     "par_state": "guide",
+     "star": false,
+     "source_text": "Near pad 11 to corner practice",
+     "scored": true,
+     "n": 4,
+     "scores": [
+      2,
+      3,
+      3,
+      3
+     ],
+     "avg": 2.75,
+     "players": [
+      [
+       "Carlos",
+       "Dylan"
+      ],
+      [
+       "Andrew",
+       "Kyle"
+      ],
+      [
+       "Karl",
+       "Matt"
+      ],
+      [
+       "Quiotee",
+       "Fox"
+      ]
+     ]
+    }
+   ],
+   "identity_flags": [
+    "needs_review",
+    "variant_inferred_main"
+   ],
+   "par": 3,
+   "times_in_layouts": 1,
+   "stats": {
+    "rounds_scored": 1,
+    "team_holes": 4,
+    "avg_strokes": 2.75,
+    "avg_rel_par": -0.25,
+    "sd": 0.5,
+    "birdie_pct": 25.0,
+    "par_pct": 75.0,
+    "bogey_pct": 0.0,
+    "double_plus_pct": 0.0,
+    "aces": 0,
+    "vs_team_avg": 0.306,
+    "discrimination_item_rest_r": null,
+    "by_player_avg_rel_par_team_based": {
+     "Andrew": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Carlos": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Dylan": {
+      "n": 1,
+      "avg": -1.0
+     },
+     "Fox": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Karl": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Kyle": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Matt": {
+      "n": 1,
+      "avg": 0.0
+     },
+     "Quiotee": {
+      "n": 1,
+      "avg": 0.0
+     }
+    },
+    "par_uncertain_team_holes": 0,
+    "difficulty_rank": 26,
+    "difficulty_of": 98
    }
   },
   {
@@ -25944,7 +25085,7 @@
     },
     "par_uncertain_team_holes": 0,
     "difficulty_rank": 3,
-    "difficulty_of": 112
+    "difficulty_of": 98
    }
   },
   {
@@ -26054,456 +25195,8 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 16,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:near-pad-11>unresolved-corner-practice",
-   "pad_id": "pad:near-pad-11",
-   "basket_id": "bsk:unresolved-corner-practice",
-   "label": "Near pad 11 to corner practice",
-   "variant": "near",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 17,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 11 to corner practice",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.75,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "needs_review"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 4,
-    "avg_strokes": 2.75,
-    "avg_rel_par": -0.25,
-    "sd": 0.5,
-    "birdie_pct": 25.0,
-    "par_pct": 75.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.306,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 28,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:near-pad-18>8",
-   "pad_id": "pad:near-pad-18",
-   "basket_id": "bsk:8",
-   "label": "Near pad 18 to Basket 8",
-   "variant": "near",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 10,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 18 to 8",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      2,
-      2,
-      3
-     ],
-     "avg": 2.25,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 4,
-    "avg_strokes": 2.25,
-    "avg_rel_par": -0.75,
-    "sd": 0.5,
-    "birdie_pct": 75.0,
-    "par_pct": 25.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": -0.194,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 78,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:near-pad-8>1",
-   "pad_id": "pad:near-pad-8",
-   "basket_id": "bsk:1",
-   "label": "Near pad 8 to Basket 1",
-   "variant": "near",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 2,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 8 to 1",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      2,
-      3,
-      3,
-      3
-     ],
-     "avg": 2.75,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 4,
-    "avg_strokes": 2.75,
-    "avg_rel_par": -0.25,
-    "sd": 0.5,
-    "birdie_pct": 25.0,
-    "par_pct": 75.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.306,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": 0.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 27,
-    "difficulty_of": 112
-   }
-  },
-  {
-   "hole_id": "H:near-pad-8>16",
-   "pad_id": "pad:near-pad-8",
-   "basket_id": "bsk:16",
-   "label": "Near pad 8 to Basket 16",
-   "variant": "near",
-   "pars_seen": {
-    "3": 1
-   },
-   "distance_ft": null,
-   "elevation_change_m": null,
-   "geometry_status": "pending_geometry_contract",
-   "safety": {
-    "state": "unknown",
-    "crossfire": null
-   },
-   "notes": [],
-   "occurrences": [
-    {
-     "event_date": "2026-01-13",
-     "layout_hole": 13,
-     "par": 3,
-     "par_state": "guide",
-     "star": false,
-     "source_text": "Near pad 8 to 16",
-     "scored": true,
-     "n": 4,
-     "scores": [
-      3,
-      3,
-      2,
-      2
-     ],
-     "avg": 2.5,
-     "players": [
-      [
-       "Carlos",
-       "Dylan"
-      ],
-      [
-       "Andrew",
-       "Kyle"
-      ],
-      [
-       "Karl",
-       "Matt"
-      ],
-      [
-       "Quiotee",
-       "Fox"
-      ]
-     ]
-    }
-   ],
-   "identity_flags": [
-    "location_unverified",
-    "target_variant_unidentified"
-   ],
-   "par": 3,
-   "times_in_layouts": 1,
-   "stats": {
-    "rounds_scored": 1,
-    "team_holes": 4,
-    "avg_strokes": 2.5,
-    "avg_rel_par": -0.5,
-    "sd": 0.577,
-    "birdie_pct": 50.0,
-    "par_pct": 50.0,
-    "bogey_pct": 0.0,
-    "double_plus_pct": 0.0,
-    "aces": 0,
-    "vs_team_avg": 0.056,
-    "discrimination_item_rest_r": null,
-    "by_player_avg_rel_par_team_based": {
-     "Andrew": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Carlos": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Dylan": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Fox": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Karl": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Kyle": {
-      "n": 1,
-      "avg": 0.0
-     },
-     "Matt": {
-      "n": 1,
-      "avg": -1.0
-     },
-     "Quiotee": {
-      "n": 1,
-      "avg": -1.0
-     }
-    },
-    "par_uncertain_team_holes": 0,
-    "difficulty_rank": 48,
-    "difficulty_of": 112
+    "difficulty_rank": 14,
+    "difficulty_of": 98
    }
   },
   {
@@ -26611,16 +25304,16 @@
      }
     },
     "par_uncertain_team_holes": 0,
-    "difficulty_rank": 99,
-    "difficulty_of": 112
+    "difficulty_rank": 87,
+    "difficulty_of": 98
    }
   },
   {
-   "hole_id": "H:near-pad-10>practice-2",
-   "pad_id": "pad:near-pad-10",
+   "hole_id": "H:main-10>practice-2",
+   "pad_id": "pad:main-10",
    "basket_id": "bsk:practice-2",
-   "label": "Near pad 10 to Practice 2 (tall)",
-   "variant": "near",
+   "label": "Main 10 to Practice 2 (tall)",
+   "variant": "main",
    "pars_seen": {
     "3": 1
    },
@@ -26664,9 +25357,7 @@
      ]
     }
    ],
-   "identity_flags": [
-    "location_unverified"
-   ],
+   "identity_flags": [],
    "par": 3,
    "times_in_layouts": 1,
    "stats": {
