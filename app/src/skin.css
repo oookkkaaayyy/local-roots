@@ -406,7 +406,10 @@
   .lr.lr-tool .ds .stage{flex:0 0 30%}
 }
 @media(max-width:700px){
-  .lr.lr-tool .ds .dscroll{max-height:30vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .lr.lr-tool .ds .dscroll{max-height:none;overflow:visible}
+  .lr.lr-tool .ds .dsc .sv{height:84px}
+  .lr.lr-tool .ds .dsc .ord.first{margin-top:2px}
+  .lr.lr-tool .ds .dsc .pl button,.lr.lr-tool .ds .dsc .seg button,.lr.lr-tool .ds .dsc button.wide{min-height:42px}
   .lr.lr-tool .ds .seg button,.lr.lr-tool .ds .tmode button{padding-left:10px;padding-right:10px}
 }
 @media(max-width:700px){
