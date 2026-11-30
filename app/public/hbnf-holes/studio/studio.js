@@ -1326,7 +1326,7 @@
   }
 
   /* v42 shell: collapsing map, full screen with hole strip, map help, long-press tools, overflow menu */
-  var FULL = false, COMP = false, compT = 0;
+  var FULL = false, COMP = false, FE = false;
   function curIdx() { return st.view === 'build' ? st.bi : st.view === 'route' ? st.sel : -1; }
   function slotAt(i) { if (st.view === 'build') { return D()[i]; } return st.slots[i]; }
   function focusHole(i) {
@@ -1343,7 +1343,9 @@
   function fsRender() {
     var on = FULL && (st.view === 'route' || st.view === 'build'), fs = $('fs'), i, c = curIdx(), s, h, ch = '', col, par, lab;
     fs.hidden = !on; document.body.setAttribute('data-fs', on ? '1' : '0');
-    if (!on) { return; }
+    if (!on) { FE = false; document.body.setAttribute('data-fe', '0'); return; }
+    $('fse').disabled = c < 0; if (c < 0) { FE = false; }
+    document.body.setAttribute('data-fe', FE ? '1' : '0'); $('fse').setAttribute('aria-pressed', FE ? 'true' : 'false'); $('fse').textContent = FE ? 'Done' : 'Edit';
     s = c >= 0 ? slotAt(c) : null;
     $('fsn').textContent = c < 0 ? 'Select a hole' : s ? 'Hole ' + (c + 1) + ' · ' + guideText(s.id, s.par) : 'Hole ' + (c + 1) + ' · Empty';
     h = s ? H[s.id] : null;
@@ -1357,9 +1359,10 @@
     $('fsp').disabled = c <= 0; $('fsx').disabled = c >= 17;
     var sel = $('fsc').querySelector('.sel'); if (sel && sel.scrollIntoView) { try { $('fsc').scrollLeft = sel.offsetLeft - $('fsc').clientWidth / 2 + sel.offsetWidth / 2; } catch (e) { /* ignore */ } }
     document.body.style.setProperty('--fsh', fs.offsetHeight + 'px');
+    document.body.style.setProperty('--bot', (fs.offsetHeight + (FE ? document.querySelector('.panel').offsetHeight : 0)) + 'px');
   }
   function setFull(on) {
-    FULL = on; document.body.setAttribute('data-full', on ? '1' : '0'); $('full').setAttribute('aria-pressed', on ? 'true' : 'false'); $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    FULL = on; if (!on) { FE = false; } document.body.setAttribute('data-full', on ? '1' : '0'); $('full').setAttribute('aria-pressed', on ? 'true' : 'false'); $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
     $('help').hidden = true;
     fsRender();
     setTimeout(function () { if (!map) { return; } map.invalidateSize(); fsRender(); map.invalidateSize(); if (on) { var c = curIdx(); if (c >= 0 && slotAt(c)) { focusHole(c); } } }, 80);
@@ -1370,10 +1373,9 @@
     setTimeout(function () { if (!map) { return; } map.invalidateSize(); if (c) { var i = curIdx(); if (i >= 0 && slotAt(i)) { focusHole(i); } } }, 60);
   }
   function shellSync() {
-    var c = curIdx(), sh = $('sheet'), want = (st.view === 'route' && st.sel >= 0) || (sh.scrollTop > 24 && sh.scrollHeight - sh.clientHeight > 120);
-    if (st.view !== 'route' && st.view !== 'build' && sh.scrollTop <= 24) { want = false; }
-    setComp(want);
-    if (FULL) { fsRender(); }
+    var sh = $('sheet'), top = sh.scrollTop, room = sh.scrollHeight - sh.clientHeight;
+    if (FULL) { fsRender(); return; }
+    if (!COMP && top > 24 && room > 120) { setComp(true); } else if (COMP && top <= 4) { setComp(false); }
   }
   function attachMapX() {
     var n = 0, t = setInterval(function () {
@@ -1391,7 +1393,13 @@
   }
   function initShell() {
     var sh = $('sheet'), lastS = 0;
-    sh.addEventListener('scroll', function () { var now = Date.now(); if (now - lastS < 120) { return; } lastS = now; shellSync(); }, { passive: true });
+    var sT = 0;
+    sh.addEventListener('scroll', function () { var now = Date.now(); clearTimeout(sT); sT = setTimeout(shellSync, 60); if (now - lastS < 100) { return; } lastS = now; shellSync(); }, { passive: true });
+    $('fse').addEventListener('click', function () {
+      if (curIdx() < 0) { return; }
+      FE = !FE; fsRender();
+      setTimeout(function () { fsRender(); if (map) { map.invalidateSize(); focusHole(curIdx()); } var ex = $('sheet').querySelector('.inl'); if (ex) { $('sheet').scrollTop = 0; } }, 80);
+    });
     $('full').addEventListener('click', function () { setFull(!FULL); });
     $('fsp').addEventListener('click', function () { fsGo(curIdx() - 1); });
     $('fsx').addEventListener('click', function () { fsGo(curIdx() < 0 ? 0 : curIdx() + 1); });
