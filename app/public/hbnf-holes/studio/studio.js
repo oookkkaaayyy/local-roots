@@ -1117,14 +1117,23 @@
     '.hs{text-align:right;white-space:nowrap}.hn{display:inline-block;min-width:.27in;text-align:center;font-weight:800;font-size:11pt;border:2px solid #000;border-radius:50%;padding:0 2pt;margin-left:3pt;background:#fff}' +
     '.hb{font-size:9.5pt;color:#333;margin-left:5pt}.ft{color:#555;font-size:8.5pt;text-align:right;width:.7in;white-space:nowrap}.tot{font-weight:800;margin-top:5pt;font-size:10pt}.hd2{background:#000;color:#fff;padding:3pt 6pt;font-weight:800;font-size:10pt;margin:6pt 0 0}' +
     '.start td{font-style:italic;color:#333;background:#fff}';
-  var NBCSS = '.nb{display:block;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:11px 16px;background:#292119;color:#f4ecdf;font:700 16px/22px -apple-system,Helvetica,Arial,sans-serif;text-decoration:none}@media print{.nb{display:none}}';
+  var XCSS = '.pg.two{display:grid;grid-template-columns:1fr 1fr;gap:.3in;width:7.8in}.pg.two .guide{min-width:0}.pg.two .guide+.guide{border-left:1px dashed #888;padding-left:.15in}.pg.two .guide:first-child{padding-right:.1in}' +
+    'table.g{font-size:9.5pt}table.g td{padding:2.4pt 3pt}.bx{width:.2in;font-size:11pt}.ft{width:.5in;font-size:8pt}.tg{font-size:7pt;padding:1pt 4pt}.hn{min-width:.24in;font-size:9.5pt;margin-left:2pt}.guide h1,.pg>h1{font-size:12pt;margin:0 0 2pt}.cols{gap:.25in}.pg>.cols{width:7.8in}.tot{font-weight:800;font-size:10pt;margin:0 0 4pt}' +
+    '.sheet{height:10.2in}.sheet:last-child{page-break-after:auto}';
+  var SCSS = '@media screen{html{-webkit-text-size-adjust:100%}body{padding:0 12px 28px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));background:#fff}' +
+    '.tb{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;margin:0 -12px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#292119}' +
+    '.tb a,.tb button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 18px;border:1px solid #6d7354;border-radius:8px;background:#3a3024;color:#f4ecdf;font:700 16px/1 -apple-system,Helvetica,Arial,sans-serif;text-decoration:none}.tb .sp{flex:1}.tb button.pri{background:#55603f;border-color:#8fcf8f}' +
+    '.pg.two{display:block;width:auto}.pg.two .guide+.guide{display:none}.pg.two .guide:first-child{padding:0}.guide,.cols,.pg>.cols{width:auto}.cols{grid-template-columns:1fr;gap:16px}' +
+    'h1,.guide h1,.pg>h1{font-size:clamp(17px,5vw,24px)}.tot{font-size:clamp(14px,4vw,18px)}table.g{font-size:clamp(14px,4vw,18px)}table.g td{padding:8px 6px}.tg{font-size:clamp(10px,2.8vw,13px)}.hn{min-width:28px;font-size:clamp(13px,3.6vw,17px)}.ft{font-size:clamp(11px,3vw,14px);width:auto}.bx{width:28px;font-size:20px}.hd2{font-size:clamp(14px,4vw,18px);padding:6px 8px}' +
+    '.sheet{display:block;width:auto;height:auto}.sheet .card+.card{display:none}.card{padding:10px 8px}.card h1{font-size:clamp(17px,5vw,24px)}.card table{font-size:clamp(12px,3.6vw,17px)}.card td{padding:7px 3px}.card th{font-size:clamp(10px,2.8vw,12px)}.card td.n{font-size:clamp(13px,3.8vw,18px)}.md{font-size:clamp(9px,2.5vw,12px)}}' +
+    '@media print{.tb{display:none}}';
   function printDoc(title, body) {
-    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PCSS + NBCSS + '</style></head><body><a class="nb" href="/hbnf-holes/studio/">Back</a>' + body + '</body></html>';
-    var w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
-    if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e2) { /* user can print from the tab */ } }, 400); return; }
-    var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
-    fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close(); setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); }, 400);
+    var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + esc(title) + '</title><style>' + PCSS + XCSS + SCSS + '</style></head><body><div class="tb"><a href="#" id="bk">Back</a><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '<script>document.getElementById("bk").onclick=function(e){e.preventDefault();parent.postMessage("hbnf-doc-close","*")};document.getElementById("pr").onclick=function(){window.print()}</script></body></html>';
+    var old = document.getElementById('docfr'); if (old) { old.parentNode.removeChild(old); }
+    var fr = document.createElement('iframe'); fr.id = 'docfr'; fr.setAttribute('title', title); fr.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:9999;background:#fff'; document.body.appendChild(fr);
+    fr.srcdoc = html;
   }
+  window.addEventListener('message', function (e) { if (e.data === 'hbnf-doc-close') { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); } } });
   function typedName() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
   /* An unedited historical round needs no name: documents are titled by its date. */
   function histTitle() {
@@ -1167,12 +1176,13 @@
   function counts(legs) { var b = 0, p = 0; legs.forEach(function (l) { if (l.pt.kind === 'pad') { p++; } else { b++; } }); return b + ' baskets · ' + p + ' pads'; }
   function mins(s) { return Math.round(s / 60) + ' min'; }
   function lightGuide(n) {
-    var t = ptitle(), pl = lightPlan(), body = '';
+    var t = ptitle(), pl = lightPlan(), body = '', hd = esc(t) + ' · Lights · ';
     if (n === 1) {
-      body = '<div class="guide"><h1>' + esc(t) + ' · Light placement · 1 person</h1><p class="sub">Follow in order. Pad rows are shaded: place the tee light, then a cone for each circled hole number. ' + counts(pl.one.legs) + ' · about ' + mins(pl.one.sec) + ' · ' + pl.one.ft + ' ft of walking</p><table class="g">' + guideRows(pl.one.legs) + '</table></div>';
+      var one = '<div class="guide"><h1>' + hd + '1 person</h1><div class="tot">' + counts(pl.one.legs) + '</div><table class="g">' + guideRows(pl.one.legs) + '</table></div>';
+      body = '<div class="pg two">' + one + one + '</div>';
     } else {
-      body = '<div class="guide"><h1>' + esc(t) + ' · Light placement · 2 people</h1><p class="sub">Both start at the parking lot. Lights are split so both finish together. Pad rows are shaded with a cone number for each circled hole.</p><div class="cols">';
-      pl.two.forEach(function (x, i) { body += '<div><div class="hd2">Person ' + (i + 1) + ' · ' + counts(x.legs) + ' · about ' + mins(x.sec) + '</div><table class="g">' + guideRows(x.legs) + '</table></div>'; });
+      body = '<div class="pg"><h1>' + hd + '2 people</h1><div class="cols">';
+      pl.two.forEach(function (x, i) { body += '<div class="guide"><div class="hd2">Person ' + (i + 1) + ' · ' + counts(x.legs) + '</div><table class="g">' + guideRows(x.legs) + '</table></div>'; });
       body += '</div></div>';
     }
     printDoc(t + ' light guide', body);
