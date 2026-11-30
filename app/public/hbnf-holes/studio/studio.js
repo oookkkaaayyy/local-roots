@@ -351,18 +351,21 @@
       }
       return;
     }
-    if (!(st.view === 'route' && st.sel >= 0 && st.xp)) { return; }
-    var i, p, g, c = st.sel >= 0 && H[st.slots[st.sel].id].geo ? H[st.slots[st.sel].id].geo : null, a, d;
+    if (!(st.view === 'route' && st.sel >= 0)) { return; }
+    var i, p, g, c = st.sel >= 0 && H[st.slots[st.sel].id].geo ? H[st.slots[st.sel].id].geo : null, a, d, cand = [];
     a = c ? [ll(c.p), ll(c.b)] : null;
     for (i = 0; i < pool.length; i++) {
       p = pool[i]; g = p.geo; if (!g || isRet(p) || inLayout(p.id, st.sel) || p.n < MIN_N) { continue; }
-      if (a) { d = Math.min(dist2(ll(g.p), a[0]), dist2(ll(g.p), a[1]), dist2(ll(g.b), a[0]), dist2(ll(g.b), a[1])); if (d > 120) { continue; } }
-      (function (pp) {
-        var ln = L.polyline([ll2(pp.geo.p), ll2(pp.geo.b)], { color: '#d9cebb', weight: 2, opacity: 0.28 }).addTo(layers.all);
-        ln.bindTooltip('Replace with ' + short(pp.id) + ' (click)', { sticky: true });
-        ln.on('mouseover', function () { st.hover = pp.id; drawMap(); }).on('mouseout', function () { st.hover = null; drawMap(); }).on('click', function () { replaceWith(pp.id); });
-      })(p);
+      d = a ? Math.min(dist2(ll(g.p), a[0]), dist2(ll(g.p), a[1]), dist2(ll(g.b), a[0]), dist2(ll(g.b), a[1])) : 0;
+      if (d > 120) { continue; } cand.push({ p: p, d: d });
     }
+    cand.sort(function (x, y) { return x.d - y.d; });
+    cand.slice(0, 12).forEach(function (o) {
+      var pp = o.p, pts = [ll2(pp.geo.p), ll2(pp.geo.b)];
+      L.polyline(pts, { color: '#d9cebb', weight: 2, opacity: 0.4, interactive: false }).addTo(layers.all);
+      var hit = L.polyline(pts, { color: '#d9cebb', weight: 18, opacity: 0, bubblingMouseEvents: false }).addTo(layers.all);
+      hit.on('click', function () { swPreview(pp.id); });
+    });
   }
 
   function mxy(a) { return [a[1] * 111320 * Math.cos(33.698 * Math.PI / 180), a[0] * 111320]; }
@@ -496,9 +499,18 @@
       }
     }
     if (st.unused) { drawUnused(); }
+    var tedit = st.te || (st.view === 'pins' && st.pf === 'marks');
     for (i = 0; i < marks.length; i++) {
-      m = marks[i]; ic = L.divIcon({ className: 'pin mk' + (m.kind === 'tree' ? ' tr' : ''), html: '<span>' + L2[m.kind] + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
-      L.marker([m.lat, m.lon], { icon: ic, interactive: false, keyboard: false }).addTo(layers.marks);
+      m = marks[i]; if (m.kind === 'tree' && !st.trees && !tedit) { continue; }
+      ic = L.divIcon({ className: 'pin mk' + (m.kind === 'tree' ? ' tr' + (tedit ? ' te' : '') + (st.te && st.tsel === m.id ? ' sel' : '') : ''), html: '<span>' + L2[m.kind] + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
+      (function (mm) {
+        var mk = L.marker([mm.lat, mm.lon], { icon: ic, interactive: !!(st.te && mm.kind === 'tree'), draggable: !!(st.te && mm.kind === 'tree'), keyboard: false }).addTo(layers.marks);
+        if (st.te && mm.kind === 'tree') {
+          mk.on('click', function () { st.tsel = mm.id; drawPins(); });
+          mk.on('dragstart', function () { st.tsel = mm.id; });
+          mk.on('dragend', function () { var q = mk.getLatLng(); mm.lat = q.lat; mm.lon = q.lng; pushPin(mm.id, mm.kind, mm.lat, mm.lon); savePinsLocal(); renderAll(); });
+        }
+      })(m);
     }
     if (st.view === 'pins' && st.tgt) {
       var t = tgtObj(st.tgt), pos = t ? tpos(t) : null;
@@ -509,7 +521,8 @@
       st.pair.split('|').forEach(function (x) { var o = tgtObj(x), q = o ? tpos(o) : null; if (q) { pts2.push(q); L.marker(q, { icon: L.divIcon({ className: 'pin bk', html: '<span>' + esc(tname(x)) + '</span>', iconSize: [120, 26], iconAnchor: [60, pts2.length > 1 ? -2 : 28] }), interactive: false, keyboard: false }).addTo(layers.tgt); L.circleMarker(q, { radius: 6, color: '#1d1812', weight: 2, fillColor: '#c9b4f0', fillOpacity: 1, interactive: false }).addTo(layers.tgt); } });
       if (st.pairFit && pts2.length) { st.pairFit = false; map.fitBounds(L.latLngBounds(pts2), { padding: [90, 90], maxZoom: 19, animate: false }); }
     }
-    $('lgsw').hidden = !((st.view === 'route' && st.sel >= 0) || st.view === 'build'); $('lgpast').hidden = !(st.view === 'hist' && st.hd);
+    $('lgsw').hidden = !(st.hover && ((st.view === 'route' && st.sel >= 0) || st.view === 'build'));
+    $('tchip').hidden = !st.te; $('tdel').disabled = !st.tsel; legendFit(); $('lgpast').hidden = !(st.view === 'hist' && st.hd);
     document.body.setAttribute('data-place', (st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr) ? '1' : '0'); document.body.setAttribute('data-view', st.view);
     $('ret').hidden = !((st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr));
   }
@@ -951,13 +964,14 @@
   function lastTxt(id) { var u = USE[id]; return u ? String(u.last) : 'New'; }
   function relTxt(id) { var o = H[id]; return tested(o) ? sg(o.rel, 2) : '-'; }
 
+  function fmtD(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; if (!m) { return d || ''; } return M[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10) + (m[1] !== String(new Date().getFullYear()) ? ' \u2019' + m[1].slice(2) : ''); }
   function lastLbl(id) { var u = USE[id]; if (!u) { return 'New hole'; } return u.last === 0 ? 'Used last round' : 'Last used ' + u.last + (u.last === 1 ? ' round ago' : ' rounds ago'); }
   function ftLbl(h) { return h.geo ? ftOf(h) + ' ft' : 'Unmapped'; }
   function metHead() { return '<div class="mh"><span>Par</span><span>Length</span><span>Used</span><span>Last used</span></div>'; }
   function holeRow(id, par, o) {
     var h = H[id], ok = tested(h), col = relColor(exp(h, par) - par, ok), tag = o.attr ? 'button' : 'div', u = USE[id], ex = o.extra || '';
     var len = h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? '<em class="est">est </em>' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'Unmapped';
-    var last = !u ? '<span class="pos">New</span>' : u.last === 0 ? 'Latest' : u.last + ' ago';
+    var last = !u ? '<span class="pos">New</span>' : fmtD(u.dates[0]);
     return '<' + tag + ' type="' + (o.attr ? 'button' : '') + '" class="hr' + (o.nb && !o.pb ? ' nobdg' : '') + '" ' + (o.attr || '') + (o.role ? ' role="listitem"' : '') + '>' + (o.nb && !o.pb ? '' : '<span class="bdg" style="background:' + col + '">' + (o.pb ? 'P' + par : o.n !== undefined ? o.n : '') + '</span>') +
       '<span class="mid"><b>' + esc(short(id)) + '</b><span class="met"><span>' + par + '</span><span>' + len + '</span><span>' + usedTxt(id) + '</span><span>' + last + '</span></span>' + (ex ? '<small>' + ex + '</small>' : '') + '</span>' +
       (ok || !h.geo ? '<span class="rt"><b class="' + (ok ? cl(h.rel) : '') + '">' + (ok ? sg(h.rel, 2) : '-') + '</b><small>' + (ok ? 'avg vs par' : 'no data') + '</small></span>' : '<span class="rt"><b class="' + cl(exp(h, par) - par) + '">' + sg(exp(h, par) - par, 2) + '</b><small>model est</small></span>') + '<span class="chev" aria-hidden="true">' + (o.attr ? '&rsaquo;' : '') + '</span></' + tag + '>';
@@ -1233,7 +1247,7 @@
     var h = '<div class="ttl"><b>' + esc(short(ph.id)) + '</b></div><div class="facts">' + flags.map(function (x) { return '<span class="pos">' + x + '</span>'; }).join('') + '</div><div class="cards c3">';
     h += statCell('Length', ph.geo ? ftOf(ph) + ' ft' : '-', '', '') + statCell('To par', sg(exp(ph, cur.par) - cur.par, 2), tested(ph) ? 'hole' : 'estimate', '') + statCell('Difficulty', sg(b.rel - a.rel, 2), 'round change', cl(b.rel - a.rel)) +
       statCell('Walk', ph.geo ? sg(b.walk - a.walk, 1) + ' min' : '-', 'round change', '') + statCell('Overlaps', ph.geo ? String(b.cross) : '-', ph.geo ? sg(b.cross - a.cross, 0) + ' change' : '', b.cross > a.cross ? 'pos' : '') + statCell('Par', String(cur.par), 'unchanged', '');
-    return h + '</div><div class="tools-bar"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div>';
+    return h + '</div><div class="tools-bar apb"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div>';
   }
   function applyPair() { var h = preview(); if (!h) { return; } snap(); keepHole(h); st.slots[st.sel] = { id: h.id, par: st.slots[st.sel].par }; st.hover = null; st.ep = null; save(); st.focus = true; renderAll(); }
   function inlineHtml() {
@@ -1241,21 +1255,27 @@
     if (!st.ep || st.epKey !== key) { st.ep = { pad: canon(ch.pad), bsk: canon(ch.bsk) }; st.epKey = key; }
     h += '<div class="ends">' + endSel('pad:', st.ep.pad, 'Pad', 'ipad') + endSel('bsk:', st.ep.bsk, 'Basket', 'ibsk') + '</div>';
     ph = preview(); if (ph) { h += previewHtml(ph); }
-    h += '<div class="tools-bar"><button type="button" data-a="undo"' + (hist.length ? '' : ' disabled') + '>Undo</button><button type="button" data-a="xp" aria-expanded="' + !!st.xp + '">Par, order, replace</button></div>';
-    h += '<div class="cards c3">' + statCell('Length', ftOf(ch) + ' ft', ch.geo ? '' : 'not mapped', '') + statCell('Walk in', f(cgs.legs[st.sel], 1) + ' min', 'from previous hole', '') + statCell('Avg vs par', tested(ch) ? sg(ch.rel, 2) : '-', 'below 0 = easier', tested(ch) ? cl(ch.rel) : '') +
-      statCell('Used', usedTxt(cur.id), 'rounds', '') + statCell('Last used', USE[cur.id] ? USE[cur.id].dates[0] : 'New hole', USE[cur.id] ? (USE[cur.id].last === 0 ? 'latest round' : USE[cur.id].last + ' rounds ago') : 'never played', USE[cur.id] ? '' : 'pos') +
-      statCell('Overlaps', x ? x.join(', ') : 'None', 'crossing holes', x ? 'pos' : '') + '</div>';
-    if (!st.xp) { return h; }
-    if (m.tree || m.ob || m.overlap) { h += '<div class="facts">' + (m.tree ? '<span class="pos">Trees on line ' + m.tree + '</span>' : '') + (m.ob ? '<span class="pos">OB on line ' + m.ob + '</span>' : '') + (m.overlap ? '<span class="pos">Marked overlaps ' + m.overlap + '</span>' : '') + '</div>'; }
-    if (ch.geo) { var pa = ll2(ch.geo.p), ba = ll2(ch.geo.b); h += '<div class="facts"><span>Pad ' + pa[0].toFixed(5) + ', ' + pa[1].toFixed(5) + ' (' + (pins[ch.pad] ? 'set' : ch.geo.pf === 'a' ? 'approx' : 'mapped') + ')</span><span>Basket ' + ba[0].toFixed(5) + ', ' + ba[1].toFixed(5) + ' (' + (pins[ch.bsk] ? 'set' : ch.geo.bf === 'a' ? 'approx' : 'mapped') + ')</span></div>'; }
-    h += '<div class="sub">Par</div><div class="chips">';
+    h += '<div class="seg" role="group" aria-label="Par">';
     for (i = 3; i <= 5; i++) { h += '<button type="button" data-par="' + i + '" aria-pressed="' + (cur.par === i) + '">Par ' + i + '</button>'; }
-    h += '</div><div class="tools-bar"><button type="button" data-a="up"' + (st.sel === 0 ? ' disabled' : '') + '>Move earlier</button><button type="button" data-a="down"' + (st.sel === 17 ? ' disabled' : '') + '>Move later</button><button type="button" data-a="lock" aria-pressed="' + !!st.lock[st.sel] + '">' + (st.lock[st.sel] ? 'Locked' : 'Lock hole') + '</button></div>';
-    h += '<div class="ttl"><b>Replace hole ' + (st.sel + 1) + ' with</b><span>' + (st.all ? 'All holes' : 'Tested holes') + '</span></div>';
-    h += '<div class="tools-bar"><input id="q" type="search" placeholder="Search holes" aria-label="Search holes" value="' + esc(st.q) + '" autocomplete="off"></div>';
-    h += '<div class="chips"><button type="button" data-s="fit" aria-pressed="' + (st.sort === 'fit') + '">Best fit</button><button type="button" data-s="easy" aria-pressed="' + (st.sort === 'easy') + '">Easiest first</button><button type="button" data-s="hard" aria-pressed="' + (st.sort === 'hard') + '">Hardest first</button><button type="button" data-s="bird" aria-pressed="' + (st.sort === 'bird') + '">Most birdies</button><button type="button" data-a="all" aria-pressed="' + st.all + '">Include untested</button></div>';
+    h += '</div><div class="acts"><button type="button" data-a="undo"' + (hist.length ? '' : ' disabled') + '>Undo</button><button type="button" data-a="up"' + (st.sel === 0 ? ' disabled' : '') + '>Earlier</button><button type="button" data-a="down"' + (st.sel === 17 ? ' disabled' : '') + '>Later</button><button type="button" data-a="lock" aria-pressed="' + !!st.lock[st.sel] + '">' + (st.lock[st.sel] ? 'Locked' : 'Lock') + '</button></div>';
+    h += '<div class="swh"><b>Swap hole ' + (st.sel + 1) + '</b><div class="chips"><button type="button" data-s="fit" aria-pressed="' + (st.sort === 'fit') + '">Best fit</button><button type="button" data-s="easy" aria-pressed="' + (st.sort === 'easy') + '">Easier</button><button type="button" data-s="hard" aria-pressed="' + (st.sort === 'hard') + '">Harder</button><button type="button" data-s="bird" aria-pressed="' + (st.sort === 'bird') + '">Birdies</button><button type="button" data-a="all" aria-pressed="' + st.all + '">Untested</button><input id="q" type="search" placeholder="Search" aria-label="Search holes" value="' + esc(st.q) + '" autocomplete="off"></div></div>';
+    var list = swapList(), FT = list.FT, p, u, dl, col;
+    h += '<div class="swc">';
+    for (i = 0; i < list.length && i < 30; i++) {
+      p = list[i]; u = USE[p.id]; dl = exp(p, p.par) - p.par; col = relColor(dl, tested(p));
+      h += '<button type="button" class="sc" data-sw="' + esc(p.id) + '" style="border-left-color:' + col + '" aria-pressed="' + !!(ph && ph.id === p.id) + '"><b>' + esc(short(p.id)) + '</b><span>Par ' + p.par + ' · ' + (p.geo ? ftOf(p).replace('approx ', '') + ' ft' : 'Unmapped') + '</span><span><em class="' + cl(dl) + '">' + sg(dl, 2) + '</em> · ' + (u ? fmtD(u.dates[0]) : 'New') + '</span>' + (FT[p.id] && FT[p.id].x ? '<span class="ox"><i>X</i>' + FT[p.id].x + '</span>' : '') + '</button>';
+    }
+    if (!list.length) { h += '<div class="empty">-</div>'; }
+    h += '</div>';
+    h += '<div class="cards c3">' + statCell('Length', ftOf(ch) + ' ft', ch.geo ? '' : 'not mapped', '') + statCell('Walk in', f(cgs.legs[st.sel], 1) + ' min', 'from previous hole', '') + statCell('Avg vs par', tested(ch) ? sg(ch.rel, 2) : '-', 'below 0 = easier', tested(ch) ? cl(ch.rel) : '') +
+      statCell('Used', usedTxt(cur.id), 'rounds', '') + statCell('Last used', USE[cur.id] ? fmtD(USE[cur.id].dates[0]) : 'New hole', USE[cur.id] ? (USE[cur.id].last === 0 ? 'last round' : USE[cur.id].last + ' rounds ago') : 'never played', USE[cur.id] ? '' : 'pos') +
+      statCell('Overlaps', x ? x.join(', ') : 'None', 'crossing holes', x ? 'pos' : '') + '</div>';
+    if (m.tree || m.ob || m.overlap) { h += '<div class="facts">' + (m.tree ? '<span class="pos">Trees on line ' + m.tree + '</span>' : '') + (m.ob ? '<span class="pos">OB on line ' + m.ob + '</span>' : '') + (m.overlap ? '<span class="pos">Marked overlaps ' + m.overlap + '</span>' : '') + '</div>'; }
+    return h;
+  }
+  function swapList() {
+    var cur = st.slots[st.sel], ch = H[cur.id], FT = {};
     var list = pool.filter(function (p) { return !isRet(p) && (st.all || tested(p)) && !inLayout(p.id, st.sel) && p.id !== cur.id && (!st.q || p.label.toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
-    var FT = {}, k0;
     list.forEach(function (p) {
       var tr = st.slots.slice(), gs; tr[st.sel] = { id: p.id, par: p.par };
       if (!p.geo) { FT[p.id] = null; return; }
@@ -1267,13 +1287,11 @@
       if (st.sort === 'bird') { return (b.bird || 0) - (a.bird || 0); }
       var u = exp(a, a.par) - a.par, w = exp(b, b.par) - b.par; return st.sort === 'hard' ? w - u : u - w;
     });
-    h += '<div class="list nb">' + metHead();
-    for (i = 0; i < list.length && i < 80; i++) {
-      var p = list[i], dl = exp(p, p.par) - exp(ch, cur.par);
-      h += holeRow(p.id, p.par, { nb: true, attr: 'data-pick="' + esc(p.id) + '"', extra: (FT[p.id] ? 'Walk in ' + f(FT[p.id].i, 1) + ' · out ' + f(FT[p.id].o, 1) + ' min' + (FT[p.id].x ? ' · <span class="ox"><i>X</i>' + FT[p.id].x + ' overlap' + (FT[p.id].x > 1 ? 's' : '') + '</span>' : '') + ' · ' : 'No location · ') + '<span class="' + cl(dl) + '">' + sg(dl, 2) + ' vs current</span>' });
-    }
-    if (!list.length) { h += '<div class="empty">-</div>'; }
-    return h + '</div>';
+    list.FT = FT; return list;
+  }
+  function swPreview(id) {
+    var o = H[id], p; if (!o || st.sel < 0) { return; }
+    st.ep = { pad: canon(o.pad), bsk: canon(o.bsk) }; p = preview(); st.hover = p ? p.id : null; renderAll();
   }
   function autoHtml() {
     var h = sheetHead('Build a layout', false), i, lk = [];
@@ -1286,7 +1304,9 @@
   function renderSheet() {
     var h = st.view === 'build' ? buildHtml() : st.view === 'auto' ? autoHtml() : st.view === 'pins' ? pinsHtml() : st.view === 'hist' ? histHtml() : routeHtml();
     var vk = st.view + '|' + st.tgt + '|' + st.hd + '|' + st.pf + '|' + st.tk + '|' + cnt() + '|' + st.bi + '|' + (st.cr ? st.cr.k : '');
+    var swx = $('sheet').querySelector('.swc'), sx = swx ? swx.scrollLeft : 0;
     $('sheet').innerHTML = h;
+    swx = $('sheet').querySelector('.swc'); if (swx) { swx.scrollLeft = sx; var ssel = swx.querySelector('[aria-pressed="true"]'); if (ssel && st.hover) { swx.scrollLeft = Math.max(0, ssel.offsetLeft - swx.clientWidth / 2 + ssel.offsetWidth / 2); } }
     if (vk !== st.vk) { st.vk = vk; $('sheet').scrollTop = 0; }
     $('layoutTab').setAttribute('aria-pressed', st.view === 'route' || st.view === 'build'); $('auto').setAttribute('aria-pressed', st.view === 'auto'); $('pinsBtn').setAttribute('aria-pressed', st.view === 'pins'); $('histBtn').setAttribute('aria-pressed', st.view === 'hist');
     if (st.focusL) { var lq = $('lq'); if (lq) { lq.focus(); lq.setSelectionRange(lq.value.length, lq.value.length); } st.focusL = false; }
@@ -1297,7 +1317,7 @@
     for (i = 0; i < dates.length; i++) { h += '<option value="' + dates[i] + '"' + (dates[i] === st.base ? ' selected' : '') + '>From ' + dates[i] + '</option>'; }
     $('base').innerHTML = h;
   }
-  function renderAll() { renderSheet(); drawAll(); drawMap(); drawPins(); sgShow(); $('undo').disabled = !hist.length; shellSync(); }
+  function renderAll() { renderSheet(); drawAll(); drawMap(); drawPins(); sgShow(); $('undo').disabled = !hist.length; shellSync(); if (FULL && FE) { fsFollowSoon(); } }
   function pick(i) { st.sel = st.sel === i ? -1 : i; st.view = 'route'; st.ep = null; st.xp = false; st.hover = null; st.focus = st.sel >= 0; setCollapsed(false); renderAll();   showInline(); }
   function showInline() { var sh = $('sheet'), r = sh.querySelector('[aria-expanded="true"][data-i]'), a, b, p; if (!r) { return; } a = sh.getBoundingClientRect(); b = r.getBoundingClientRect(); p = r.nextElementSibling.getBoundingClientRect(); if (b.top < a.top || p.top + 110 > a.bottom) { sh.scrollTop += b.top - a.top - 4; } }
   function replaceWith(id) { snap(); st.slots[st.sel] = { id: id, par: H[id].par }; st.hover = null; save(); st.focus = true; renderAll(); }
@@ -1326,13 +1346,13 @@
   }
 
   /* v42 shell: collapsing map, full screen with hole strip, map help, long-press tools, overflow menu */
-  var FULL = false, COMP = false, FE = false;
+  var FULL = false, COMP = false, FE = false, fsRO = null;
   function curIdx() { return st.view === 'build' ? st.bi : st.view === 'route' ? st.sel : -1; }
   function slotAt(i) { if (st.view === 'build') { return D()[i]; } return st.slots[i]; }
-  function focusHole(i) {
+  function focusHole(i, anim) {
     var s = slotAt(i), g = s && H[s.id] ? H[s.id].geo : null;
     if (!map || !g) { return; }
-    map.invalidateSize(); map.fitBounds(L.latLngBounds([ll2(g.p), ll2(g.b)]), { padding: [70, 70], maxZoom: 18, animate: false });
+    map.invalidateSize(); map.fitBounds(L.latLngBounds([ll2(g.p), ll2(g.b)]), { padding: [70, 70], maxZoom: 18, animate: !!anim });
   }
   function fsGo(i) {
     if (i < 0 || i > 17) { return; }
@@ -1370,13 +1390,43 @@
   function setComp(c) {
     if (c === COMP) { return; }
     COMP = c; document.body.setAttribute('data-mapc', c ? '1' : '0');
-    setTimeout(function () { if (!map) { return; } map.invalidateSize(); if (c) { var i = curIdx(); if (i >= 0 && slotAt(i)) { focusHole(i); } } }, 60);
+    var t0 = Date.now();
+    (function tick() {
+      if (map) { map.invalidateSize({ animate: false }); }
+      if (Date.now() - t0 < 380) { requestAnimationFrame(tick); return; }
+      if (c) { var i = curIdx(); if (i >= 0 && slotAt(i)) { focusHole(i, true); } }
+      legendFit();
+    })();
   }
   function shellSync() {
     var sh = $('sheet'), top = sh.scrollTop, room = sh.scrollHeight - sh.clientHeight;
     if (FULL) { fsRender(); return; }
-    if (!COMP && top > 24 && room > 120) { setComp(true); } else if (COMP && top <= 4) { setComp(false); }
+    if (!COMP && top > 24 && room > 280) { setComp(true); } else if (COMP && top <= 4) { setComp(false); }
   }
+  var LK = 'hbnf_layers';
+  function loadLayers() { st.trees = true; try { var o = JSON.parse(localStorage.getItem(LK) || '{}'); st.trees = o.trees !== false; st.unused = !!o.unused; } catch (e) { /* ignore */ } }
+  function saveLayers() { try { localStorage.setItem(LK, JSON.stringify({ trees: !!st.trees, unused: !!st.unused })); } catch (e) { /* ignore */ } }
+  function legendFit() {
+    var l = document.querySelector('.legend'); if (!l || !l.offsetWidth) { return; }
+    l.classList.remove('tight', 'tighter');
+    if (l.scrollWidth > l.clientWidth + 1) { l.classList.add('tight'); if (l.scrollWidth > l.clientWidth + 1) { l.classList.add('tighter'); } }
+  }
+  function setBot() {
+    var fs = $('fs'), pn = document.querySelector('.panel');
+    document.body.style.setProperty('--fsh', fs.offsetHeight + 'px');
+    document.body.style.setProperty('--bot', (fs.offsetHeight + (FE ? pn.offsetHeight : 0)) + 'px');
+  }
+  var fT = 0;
+  function fsFollow() {
+    if (!FULL || !map) { return; }
+    var c = curIdx(), s = slotAt(c), g = s && H[s.id] ? H[s.id].geo : null, pts, hg;
+    setBot(); map.invalidateSize({ animate: false });
+    if (!g) { return; }
+    pts = [ll2(g.p), ll2(g.b)]; hg = st.hover && H[st.hover] ? H[st.hover].geo : null;
+    if (hg) { pts.push(ll2(hg.p), ll2(hg.b)); }
+    map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 18, animate: true, duration: 0.35 });
+  }
+  function fsFollowSoon() { clearTimeout(fT); fT = setTimeout(fsFollow, 90); }
   function attachMapX() {
     var n = 0, t = setInterval(function () {
       n++;
@@ -1398,7 +1448,8 @@
     $('fse').addEventListener('click', function () {
       if (curIdx() < 0) { return; }
       FE = !FE; fsRender();
-      setTimeout(function () { fsRender(); if (map) { map.invalidateSize(); focusHole(curIdx()); } var ex = $('sheet').querySelector('.inl'); if (ex) { $('sheet').scrollTop = 0; } }, 80);
+      setTimeout(function () { fsRender(); fsFollow(); var ex = $('sheet').querySelector('.inl'); if (ex) { $('sheet').scrollTop = 0; } }, 80);
+      if (window.ResizeObserver && !fsRO) { fsRO = new ResizeObserver(function () { if (FULL && FE) { setBot(); fsFollowSoon(); } }); fsRO.observe(document.querySelector('.panel')); }
     });
     $('full').addEventListener('click', function () { setFull(!FULL); });
     $('fsp').addEventListener('click', function () { fsGo(curIdx() - 1); });
@@ -1413,7 +1464,7 @@
     mb.addEventListener('click', function (e) { e.stopPropagation(); var o = mn.hidden; mn.hidden = !o; mb.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     mn.addEventListener('click', function () { setTimeout(mclose, 0); });
     document.addEventListener('click', function (e) { if (!mn.hidden && e.target !== mb && !mn.contains(e.target)) { mclose(); } });
-    window.addEventListener('resize', function () { if (map) { setTimeout(function () { map.invalidateSize(); }, 60); } });
+    window.addEventListener('resize', function () { if (map) { setTimeout(function () { map.invalidateSize(); legendFit(); }, 60); } });
   }
   function init() {
     $('base').addEventListener('change', function () { if (this.value) { loadBase(this.value); } else { startBuild(); return; } st.fit = true; renderAll(); });
@@ -1425,8 +1476,25 @@
     $('pinsBtn').addEventListener('click', function () { st.view = 'pins'; st.sel = -1; st.prev = null; st.tgt = null; setCollapsed(false); renderAll(); });
     $('histBtn').addEventListener('click', function () { st.view = 'hist'; st.hd = null; st.sel = -1; st.prev = null; st.tgt = null; setCollapsed(false); renderAll(); });
     $('loc').addEventListener('click', function () { locate(true); });
-    $('unused').addEventListener('click', function () { st.unused = !st.unused; this.setAttribute('aria-pressed', st.unused ? 'true' : 'false'); drawPins(); }); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
+    loadLayers(); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
     initShell();
+    var lb = $('layb'), ly = $('lay');
+    function syncLay() { ['unused', 'trees'].forEach(function (k) { ly.querySelector('[data-l=' + k + ']').setAttribute('aria-pressed', st[k] ? 'true' : 'false'); }); }
+    lb.addEventListener('click', function (e) { e.stopPropagation(); var o = ly.hidden; ly.hidden = !o; lb.setAttribute('aria-expanded', o ? 'true' : 'false'); $('help').hidden = true; syncLay(); });
+    ly.addEventListener('click', function (e) {
+      var t = e.target; e.stopPropagation();
+      while (t && t !== ly && !(t.getAttribute && (t.getAttribute('data-l') || t.id === 'treed'))) { t = t.parentNode; }
+      if (!t || t === ly) { return; }
+      if (t.id === 'treed') { st.te = true; st.trees = true; st.tsel = null; saveLayers(); ly.hidden = true; lb.setAttribute('aria-expanded', 'false'); drawPins(); return; }
+      var k = t.getAttribute('data-l'); st[k] = !st[k]; saveLayers(); syncLay(); drawPins();
+    });
+    document.addEventListener('click', function (e) { if (!ly.hidden && e.target !== lb && !lb.contains(e.target) && !ly.contains(e.target)) { ly.hidden = true; lb.setAttribute('aria-expanded', 'false'); } });
+    $('tchip').addEventListener('click', function (e) {
+      var t = e.target.getAttribute ? e.target.getAttribute('data-t') : null; if (!t) { return; }
+      if (t === 'done') { st.te = false; st.tsel = null; drawPins(); }
+      else if (t === 'add') { var c = map.getCenter(), mm = { id: 'mark:tree:' + Date.now(), kind: 'tree', lat: c.lat, lon: c.lng }; marks.push(mm); pushPin(mm.id, mm.kind, mm.lat, mm.lon); savePinsLocal(); st.tsel = mm.id; renderAll(); }
+      else if (t === 'del' && st.tsel) { var d = st.tsel; st.tsel = null; delMark(d); }
+    });
     $('sheet').addEventListener('input', function (e) { if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
       if (e.target.id === 'nn') { st.nn = e.target.value; st.nnA = false; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
@@ -1503,6 +1571,7 @@
       var a = t.getAttribute('data-a'), s = t.getAttribute('data-s'), pk = t.getAttribute('data-pick'), ag = t.getAttribute('data-ag'), di = t.getAttribute('data-i');
       if (t.getAttribute('data-par')) { /* handled below */ }
       if (di !== null) { pick(parseInt(di, 10)); }
+      else if (t.getAttribute('data-sw')) { swPreview(t.getAttribute('data-sw')); }
       else if (pk) { st.hover = pk; replaceWith(pk); }
       else if (ag) { runAuto(ag); }
       else if (t.getAttribute('data-par')) { var np = parseInt(t.getAttribute('data-par'), 10); if (st.slots[st.sel].par !== np) { snap(); st.slots[st.sel] = { id: st.slots[st.sel].id, par: np }; save(); renderAll(); } }
