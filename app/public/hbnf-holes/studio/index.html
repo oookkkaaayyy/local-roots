@@ -55,7 +55,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .tabs button[aria-pressed="true"]{background:#4b5038;border-color:var(--accent)}
 .hbnf-studio .tabs #grip{display:none;flex:0 0 var(--tap)}
 .hbnf-studio .legend{position:absolute;left:10px;bottom:28px;z-index:900;display:flex;gap:10px;flex-wrap:wrap;background:#292119e6;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.78rem;max-width:calc(100% - 20px)}
-.hbnf-studio .legend{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.hbnf-studio .legend span{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.hbnf-studio .legend{flex-wrap:wrap;overflow:hidden;gap:4px 10px}.hbnf-studio .legend span{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .hbnf-studio .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #1d1812}
 .hbnf-studio .legend i.x{border-radius:3px;background:#f4e9d6;color:#1d1812;font:700 11px/14px Cabin,Arial,sans-serif;text-align:center;font-style:normal;width:16px;height:16px;line-height:14px}
 .hbnf-studio .ttl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 8px}
@@ -215,8 +215,8 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .fst{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;text-align:center}
 .hbnf-studio .fst b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hbnf-studio .fst span{font-size:.8rem;color:var(--muted);white-space:nowrap}
-.hbnf-studio .fb{width:48px;flex:none;font-size:1.6rem;padding:0;border-radius:24px}
-.hbnf-studio .fsc{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0}
+.hbnf-studio .fb{width:48px;flex:none;font-size:1.6rem;padding:0;border-radius:24px}.hbnf-studio .fb.fe{width:auto;min-width:64px;padding:0 14px;font-size:.95rem}.hbnf-studio .fb.fe[aria-pressed="true"]{background:#55603f;border-color:var(--accent)}
+.hbnf-studio .fsc{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:7px 4px;scrollbar-width:none}.hbnf-studio .fsc::-webkit-scrollbar{display:none}
 .hbnf-studio .fsc button{flex:none;min-width:40px;min-height:40px;padding:0 4px;border-radius:20px;background:transparent}
 .hbnf-studio .fsc button.sel{outline:3px solid #f4e9d6;outline-offset:1px}
 .hbnf-studio .fsc button.emp{border:2px dashed #6d7354;color:var(--muted)}
@@ -225,9 +225,13 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio[data-full="1"] .mapwrap{position:fixed;left:0;top:0;right:0;bottom:0;z-index:3000;background:#1d1812}
 .hbnf-studio[data-full="1"] #map{border:0;border-radius:0}
 .hbnf-studio[data-full="1"] .mctl.tr{top:calc(10px + env(safe-area-inset-top,0px))}
-.hbnf-studio[data-fs="1"] #map{bottom:var(--fsh,112px)}
-.hbnf-studio[data-fs="1"] .mctl.br{bottom:calc(var(--fsh,112px) + 10px)}
-.hbnf-studio[data-fs="1"] .legend{bottom:calc(var(--fsh,112px) + 8px);max-width:calc(100% - 76px)}
+.hbnf-studio[data-fs="1"] #map{bottom:var(--bot,var(--fsh,112px))}
+.hbnf-studio[data-fs="1"] .mctl.br{bottom:calc(var(--bot,var(--fsh,112px)) + 10px)}
+.hbnf-studio[data-fs="1"] .legend{bottom:calc(var(--bot,var(--fsh,112px)) + 8px);max-width:calc(100% - 64px)}
+.hbnf-studio[data-full="1"] .tabs{display:none}
+.hbnf-studio[data-full="1"][data-fe="1"] .panel{display:flex;position:fixed;left:0;right:0;bottom:var(--fsh,112px);z-index:3100;height:auto;max-height:46vh;border-radius:14px 14px 0 0;border-bottom:0;box-shadow:0 -6px 18px #000a}
+.hbnf-studio[data-fe="1"][data-view="route"] #sheet>:not(.list){display:none}
+.hbnf-studio[data-fe="1"][data-view="route"] #sheet .list>:not(.inl){display:none}
 @media(max-width:760px){
 .hbnf-studio h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hbnf-studio .bar{padding:6px 8px;gap:6px}
@@ -283,11 +287,11 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 <div class="mctl tr"><button type="button" id="full" class="mc" aria-label="Full screen" aria-pressed="false"><svg class="i-out" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-in" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="helpb" class="mc hl" aria-label="Map help" aria-expanded="false"><b>?</b></button></div>
 <div class="mctl br"><button type="button" id="fit" class="mc" aria-label="Fit course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="loc" class="mc" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="help" class="mhelp" hidden role="dialog" aria-label="Map help"><div><b>Hold map</b><span>Suggest a pad, basket or fix</span></div><div><b>Hold pin</b><span>Report wrong spot or throw</span></div></div>
-<div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
+<div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fse" class="fb fe" aria-pressed="false">Edit</button><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
  <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="pinsBtn" aria-pressed="false">Locations</button><button type="button" id="histBtn" aria-pressed="false">History</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="/hbnf-holes/studio/vendor/mapx.js?v=3" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=48"></script>
+<script src="/hbnf-holes/studio/studio.js?v=49"></script>
 </body>
 </html>
