@@ -1244,9 +1244,8 @@
     if (db.length) { flags.push('Basket also on hole ' + db.join(', ')); }
     if (dp.length) { flags.push('Pad also on hole ' + dp.join(', ')); }
     if (isRet(ph)) { flags.push('Retired location'); }
-    var h = '<div class="ttl"><b>' + esc(short(ph.id)) + '</b></div><div class="facts">' + flags.map(function (x) { return '<span class="pos">' + x + '</span>'; }).join('') + '</div><div class="cards c3">';
-    h += statCell('Length', ph.geo ? ftOf(ph) + ' ft' : '-', '', '') + statCell('To par', sg(exp(ph, cur.par) - cur.par, 2), tested(ph) ? 'hole' : 'estimate', '') + statCell('Difficulty', sg(b.rel - a.rel, 2), 'round change', cl(b.rel - a.rel)) +
-      statCell('Walk', ph.geo ? sg(b.walk - a.walk, 1) + ' min' : '-', 'round change', '') + statCell('Overlaps', ph.geo ? String(b.cross) : '-', ph.geo ? sg(b.cross - a.cross, 0) + ' change' : '', b.cross > a.cross ? 'pos' : '') + statCell('Par', String(cur.par), 'unchanged', '');
+    var h = '<div class="ttl"><b>' + esc(short(ph.id)) + '</b></div><div class="facts">' + flags.map(function (x) { return '<span class="pos">' + x + '</span>'; }).join('') + '</div><div class="facts dl">';
+    h += '<span>Length <b>' + (ph.geo ? ftOf(ph) + ' ft' : '-') + '</b></span><span>To par <b>' + sg(exp(ph, cur.par) - cur.par, 2) + '</b></span><span>Difficulty <b class="' + cl(b.rel - a.rel) + '">' + sg(b.rel - a.rel, 2) + '</b></span><span>Walk <b>' + (ph.geo ? sg(b.walk - a.walk, 1) + ' min' : '-') + '</b></span><span>Overlaps <b' + (b.cross > a.cross ? ' class="pos"' : '') + '>' + (ph.geo ? String(b.cross) : '-') + '</b></span>';
     return h + '</div><div class="tools-bar apb"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div>';
   }
   function applyPair() { var h = preview(); if (!h) { return; } snap(); keepHole(h); st.slots[st.sel] = { id: h.id, par: st.slots[st.sel].par }; st.hover = null; st.ep = null; save(); st.focus = true; renderAll(); }
@@ -1352,7 +1351,7 @@
   function focusHole(i, anim) {
     var s = slotAt(i), g = s && H[s.id] ? H[s.id].geo : null;
     if (!map || !g) { return; }
-    map.invalidateSize(); map.fitBounds(L.latLngBounds([ll2(g.p), ll2(g.b)]), { padding: [70, 70], maxZoom: 18, animate: !!anim });
+    map.invalidateSize(); map.fitBounds(L.latLngBounds([ll2(g.p), ll2(g.b)]), FULL ? { paddingTopLeft: [60, 70], paddingBottomRight: [60, 90], maxZoom: 18, animate: !!anim } : { padding: [70, 70], maxZoom: 18, animate: !!anim });
   }
   function fsGo(i) {
     if (i < 0 || i > 17) { return; }
@@ -1424,7 +1423,7 @@
     if (!g) { return; }
     pts = [ll2(g.p), ll2(g.b)]; hg = st.hover && H[st.hover] ? H[st.hover].geo : null;
     if (hg) { pts.push(ll2(hg.p), ll2(hg.b)); }
-    map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 18, animate: true, duration: 0.35 });
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [60, 70], paddingBottomRight: [60, 90], maxZoom: 18, animate: true, duration: 0.35 });
   }
   function fsFollowSoon() { clearTimeout(fT); fT = setTimeout(fsFollow, 90); }
   function attachMapX() {
