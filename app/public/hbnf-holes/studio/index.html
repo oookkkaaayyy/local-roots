@@ -54,7 +54,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .tabs button{flex:1 0 auto;padding:0 6px}
 .hbnf-studio .tabs button[aria-pressed="true"]{background:#4b5038;border-color:var(--accent)}
 .hbnf-studio .tabs #grip{display:none;flex:0 0 var(--tap)}
-.hbnf-studio .legend{position:absolute;left:10px;bottom:28px;z-index:900;display:flex;gap:10px;flex-wrap:wrap;background:#292119e6;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.78rem;max-width:calc(100% - 20px)}
+.hbnf-studio .legend{position:absolute;left:10px;bottom:28px;z-index:900;display:flex;gap:10px;flex-wrap:wrap;background:#292119e6;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.78rem;max-width:calc(100% - 66px)}
 .hbnf-studio .legend{flex-wrap:nowrap;overflow:hidden;gap:4px 10px;align-items:center}.hbnf-studio .legend span{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .hbnf-studio .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #1d1812}
 .hbnf-studio .legend i.x{border-radius:3px;background:#f4e9d6;color:#1d1812;font:700 11px/14px Cabin,Arial,sans-serif;text-align:center;font-style:normal;width:16px;height:16px;line-height:14px}
@@ -249,6 +249,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .mc{width:40px;height:40px;min-height:40px}
 .hbnf-studio .leaflet-bar a{width:40px;height:40px;line-height:40px}
 .hbnf-studio .mctl.tr{right:8px;top:8px}.hbnf-studio .mctl.br{right:8px;bottom:26px}
+.hbnf-studio .mctl.tr{flex-direction:row-reverse}
 .hbnf-studio .legend{font-size:.72rem;gap:6px 8px;padding:4px 7px;max-width:calc(100% - 64px)}
 .hbnf-studio[data-mapc="1"] .legend,.hbnf-studio[data-mapc="1"] #helpb,.hbnf-studio[data-mapc="1"] #layb,.hbnf-studio[data-mapc="1"] #fit{display:none}
 .hbnf-studio[data-full="1"] .legend,.hbnf-studio[data-full="1"] #helpb,.hbnf-studio[data-full="1"] #layb,.hbnf-studio[data-full="1"] #fit{display:flex}
@@ -332,7 +333,7 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
  <div id="menu" class="pop" hidden><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy</button></div>
 </div>
 <div class="main">
- <div class="mapwrap"><div id="map" data-lg-ignore="third-party tile map; Leaflet controls sized in CSS" aria-label="Course map"></div><div id="ret" hidden aria-hidden="true"></div><div class="legend" aria-label="Map key"><span class="gr"><em class="lb">Easier</em><i style="background:#8fcf8f"></i><i style="background:#e9d39b"></i><i style="background:#e2a066"></i><em class="lb">Harder</em></span><span><i class="kpad"></i><em class="lb">Pad</em></span><span><i class="kcup"></i><em class="lb">Basket</em></span><span><i class="x">X</i><em class="lb">Overlap</em></span><span id="lgsw" hidden><i style="background:#c9b4f0"></i>Swap option</span><span id="lgpast" hidden><i style="background:#c9b4f0"></i>Past layout</span></div>
+ <div class="mapwrap"><div id="map" data-lg-ignore="third-party tile map; Leaflet controls sized in CSS" aria-label="Course map"></div><div id="ret" hidden aria-hidden="true"></div><div class="legend" aria-label="Map key"><span class="gr"><em class="lb">Easier</em><i style="background:#8fcf8f"></i><i style="background:#e9d39b"></i><i style="background:#e2a066"></i><em class="lb">Harder</em></span><span><i class="kpad"></i><em class="lb">Pad</em></span><span><i class="kcup"></i><em class="lb">Basket</em></span><span><i class="x">X</i><em class="lb">Overlap</em></span><span id="lgsw" hidden><i style="background:#c9b4f0"></i>Swap</span><span id="lgpast" hidden><i style="background:#c9b4f0"></i>Past layout</span></div>
 <div class="mctl tr"><button type="button" id="full" class="mc" aria-label="Full screen" aria-pressed="false"><svg class="i-out" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-in" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="helpb" class="mc hl" aria-label="Map help" aria-expanded="false"><b>?</b></button></div>
 <div class="mctl br"><button type="button" id="layb" class="mc" aria-label="Map layers" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="fit" class="mc" aria-label="Fit course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="loc" class="mc" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="lay" class="mlay" hidden role="dialog" aria-label="Map layers"><button type="button" class="lr" data-l="unused" aria-pressed="false"><i class="kun"></i><span>Unused spots</span><em class="sw"></em></button><button type="button" class="lr" data-l="alts" aria-pressed="false"><i class="kalt"></i><span>Other basket positions</span><em class="sw"></em></button><button type="button" class="lr" data-l="trees" aria-pressed="true"><svg viewBox="0 0 22 22" width="16" height="16" aria-hidden="true"><circle cx="11" cy="8.5" r="7" fill="#2f5d3a" stroke="#f4e9d6" stroke-width="1.2"/><rect x="9.6" y="14" width="2.8" height="6" fill="#5a4330"/></svg><span>Trees</span><em class="sw"></em></button><button type="button" class="lr" id="treed"><span>Edit trees</span></button></div>
@@ -343,6 +344,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="/hbnf-holes/studio/vendor/mapx.js?v=3" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=59"></script>
+<script src="/hbnf-holes/studio/studio.js?v=60"></script>
 </body>
 </html>
