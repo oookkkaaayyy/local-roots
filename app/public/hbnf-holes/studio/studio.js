@@ -999,7 +999,7 @@
       h += '<div class="sub">' + esc((lay[st.hd] || {}).name || '') + '</div>';
       h += '<div class="cards">' + (rr ? statCell('Team avg', sg(rr.avg_rel, 1), 'to par, actual', '') + statCell('Best team', sg(rr.best_rel, 0), 'to par', '') + statCell('Teams', rr.teams, 'played', '') : statCell('Results', 'None yet', 'not scored', 'pos')) + statCell('Expected', sg(g.rel, 1), 'to par, model', '') + '</div>';
       h += '<div class="list">';
-      h += metHead(); for (i = 0; i < 18; i++) { var rc = rpRec(st.hd, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) + (rc.st === 'inferred' || rc.st === 'nearest' ? ' (' + rc.st + ')' : '') : rc && rc.st === 'ambiguous' ? 'Target position unresolved' : '' }); }
+      h += metHead(); for (i = 0; i < 18; i++) { var rc = rpRec(st.hd, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) + (rc.st === 'inferred' || rc.st === 'nearest' || rc.st === 'timeline' || rc.st === 'unclear' ? ' (' + rc.st + ')' : '') : rc && rc.st === 'ambiguous' ? 'Target position unresolved' : '' }); }
       return h + '</div>';
     }
     h = sheetHead('Past layouts', false) + '<div class="list">';
@@ -1284,8 +1284,8 @@
     h += '<div class="cards c3">' + statCell('Length', ftOf(ch) + ' ft', ch.geo ? '' : 'not mapped', '') + statCell('Walk in', f(cgs.legs[st.sel], 1) + ' min', 'from previous hole', '') + statCell('Avg vs par', tested(ch) ? sg(ch.rel, 2) : '-', 'below 0 = easier', tested(ch) ? cl(ch.rel) : '') +
       statCell('Used', usedTxt(cur.id), 'rounds', '') + statCell('Last used', USE[cur.id] ? fmtD(USE[cur.id].dates[0]) : 'New hole', USE[cur.id] ? (USE[cur.id].last === 0 ? 'last round' : USE[cur.id].last + ' rounds ago') : 'never played', USE[cur.id] ? '' : 'pos') +
       statCell('Overlaps', x ? x.join(', ') : 'None', 'crossing holes', x ? 'pos' : '') + '</div>';
-    var pst = PST[cur.id], pk, pr = [];
-    if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); h += '<div class="facts">' + pr.map(function (k) { return '<span class="pos">Target ' + esc(k) + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2) + '</span>'; }).join('') + '</div>'; }
+    var pst = PST[cur.id] && PST[cur.id].pos, pk, pr = [], ap = H[cur.id].ap;
+    if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); h += '<div class="facts">' + pr.map(function (k) { return '<span class="pos">Target ' + esc(k) + (k === PST[cur.id].cur ? ' (current)' : '') + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2) + '</span>'; }).join('') + (ap ? '<span class="pos">Estimate ' + f(ap.ne, 0) + ' weighted scores, ' + Math.round(ap.same * 100) + '% at current target</span>' : '') + '</div>'; }
     if (m.tree || m.ob || m.overlap) { h += '<div class="facts">' + (m.tree ? '<span class="pos">Trees on line ' + m.tree + '</span>' : '') + (m.ob ? '<span class="pos">OB on line ' + m.ob + '</span>' : '') + (m.overlap ? '<span class="pos">Marked overlaps ' + m.overlap + '</span>' : '') + '</div>'; }
     return h;
   }
@@ -1614,10 +1614,14 @@
       get('/hbnf-holes/studio/geo.json', function (gj) {
         if (gj) { GEO = gj; var q; for (q = 0; q < gj.tkeys.length; q++) { TI[gj.tkeys[q]] = q; } for (q in gj.holes) { if (gj.holes.hasOwnProperty(q) && H[q]) { H[q].geo = gj.holes[q]; } } }
         get('/hbnf-holes/studio/positions.json', function (pj) { POS = pj;
-          get('/hbnf-holes/studio/round_positions.json', function (rj2) { RP = rj2; get('/hbnf-holes/studio/position_stats.json', function (ps) { PST = ps || {}; liveAct(start); }); });
+          get('/hbnf-holes/studio/round_positions.json', function (rj2) { RP = rj2; get('/hbnf-holes/studio/position_stats.json', function (ps) { PST = ps || {}; applyAdj(); liveAct(start); }); });
         });
       });
     });
+  }
+  function applyAdj() {
+    var k, a;
+    for (k in PST) { if (PST.hasOwnProperty(k) && H[k] && PST[k].a) { a = PST[k].a; H[k].avg = a.avg; H[k].rel = a.rel; H[k].bird = a.bird; H[k].bog = a.bog; H[k].ap = a; } }
   }
   function liveAct(done) {
     var fin = false, go = function () { if (!fin) { fin = true; done(); } };
