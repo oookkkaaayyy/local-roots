@@ -247,7 +247,7 @@
     for (i = 0; i < out.length && res.length < 10; i++) { if (!seen[out[i].i] && !seenTo[out[i].to]) { seen[out[i].i] = 1; seenTo[out[i].to] = 1; res.push(out[i]); } }
     return res;
   }
-  var RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
+  var RP = null, POS = null, RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
   var map = null, L = window.L, layers = { all: null, route: null, ghost: null, hov: null, pins: null, marks: null, me: null, tgt: null, xs: null }, MAPOK = false;
   function short(id) { return composed(H[id]) ? pairName(H[id]) : H[id].label.replace(/\s*\(.*\)\s*$/, ''); }
   function ftOf(p) { return p.geo ? (p.geo.pf === 'a' || p.geo.bf === 'a' ? 'approx ' : '') + Math.round(p.geo.d * 3.28084 / 5) * 5 : '-'; }
@@ -260,15 +260,29 @@
   function relColor(r, ok) { if (!ok) { return '#9a9a9a'; } return r < -0.15 ? '#8fcf8f' : r < 0.15 ? '#e9d39b' : '#e2a066'; }
   function holeRel(s) { var h = H[s.id]; return exp(h, s.par) - s.par; }
   function setCollapsed(c) { document.body.setAttribute('data-sheet', c ? 'min' : 'open'); if (map) { setTimeout(function () { map.invalidateSize(); }, 60); } }
+  function rpRec(d, k) { var r = RP && RP.rounds && RP.rounds[d]; return r ? r[String(k + 1)] || null : null; }
+  function rpKey(d, k) { var r = rpRec(d, k), hd, key; if (!r || !r.pid || !POS || !POS.holes[r.hn - 1]) { return null; } key = POS.holes[r.hn - 1].udisc + '|' + r.pid; return GEO && GEO.nodes[key] ? key : null; }
+  function pgeo(sl) { var g = H[sl.id].geo; if (g && sl.bk && GEO.nodes[sl.bk] && sl.bk !== g.b) { g = { p: g.p, b: sl.bk, pf: g.pf, bf: 'v', n: g.n, par: g.par, d: g.d, pred: g.pred, up: g.up }; } return g; }
+  function drawAlts() {
+    var i, h, hd, k, q, m;
+    if (!GEO || !GEO.alts) { return; }
+    for (i = 1; i <= 18; i++) {
+      (GEO.alts[String(i)] || []).forEach(function (key) {
+        var n = GEO.nodes[key], tg = POS && POS.holes[i - 1].targets.filter(function (t) { return POS.holes[i - 1].udisc + '|' + t.id === key; })[0], lt = tg ? tg.letter : '';
+        if (!n) { return; }
+        L.marker([n[0], n[1]], { icon: L.divIcon({ className: 'pin alt', html: '<span>' + esc(String(i) + lt.replace(/^New.*/, '+')) + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] }), keyboard: false, interactive: false, zIndexOffset: -600 }).addTo(layers.pins);
+      });
+    }
+  }
   function drawLayout(group, slots, o) {
     var i, h, p, b, cg = geoStats(slots), pts = [], prevB = GEO.park;
     group.clearLayers();
     if (!o.ghost) {
       var a1, b1, c1, d1, j1, gj1, ii, jj;
       for (ii = 0; ii < slots.length; ii++) {
-        a1 = H[slots[ii].id].geo; if (!a1) { continue; }
+        a1 = pgeo(slots[ii]); if (!a1) { continue; }
         for (jj = ii + 1; jj < slots.length && jj <= ii + 2; jj++) {
-          gj1 = H[slots[jj].id].geo; if (!gj1 || gj1.b === a1.b || gj1.p === a1.p) { continue; }
+          gj1 = pgeo(slots[jj]); if (!gj1 || gj1.b === a1.b || gj1.p === a1.p) { continue; }
           b1 = ll(a1.p); c1 = ll(a1.b); d1 = ll(gj1.p); var e1 = ll(gj1.b);
           if ((o.ghost || st.sel < 0 || st.sel === ii || st.sel === jj) && segX(b1, c1, d1, e1)) {
             var den = (c1[0] - b1[0]) * (e1[1] - d1[1]) - (c1[1] - b1[1]) * (e1[0] - d1[0]), tt = ((d1[0] - b1[0]) * (e1[1] - d1[1]) - (d1[1] - b1[1]) * (e1[0] - d1[0])) / den, px = b1[0] + tt * (c1[0] - b1[0]), py = b1[1] + tt * (c1[1] - b1[1]);
@@ -278,10 +292,10 @@
       }
     }
     var grp = {}, gi = {};
-    for (i = 0; i < slots.length; i++) { h = H[slots[i].id]; if (h.geo) { grp[h.geo.p] = (grp[h.geo.p] || 0) + 1; gi[i] = grp[h.geo.p] - 1; } }
+    var G = []; for (i = 0; i < slots.length; i++) { h = H[slots[i].id]; G[i] = pgeo(slots[i]); if (G[i]) { grp[G[i].p] = (grp[G[i].p] || 0) + 1; gi[i] = grp[G[i].p] - 1; } }
     for (i = 0; i < slots.length; i++) {
-      h = H[slots[i].id]; if (!h.geo) { continue; }
-      p = ll2(h.geo.p); b = ll2(h.geo.b);
+      h = H[slots[i].id]; if (!G[i]) { continue; }
+      p = ll2(G[i].p); b = ll2(G[i].b);
       var col = o.ghost ? '#c9b4f0' : relColor(holeRel(slots[i]), tested(h)), sel = !o.ghost && i === st.sel, dim = !o.ghost && st.sel >= 0 && st.sel < slots.length && !sel;
       if (sel) { L.polyline([ll2(prevB), p], { color: '#f4e9d6', weight: 2, opacity: 0.85, dashArray: '2 6', interactive: false }).addTo(group); }
       if (!o.ghost && !dim) { L.polyline([p, b], { color: sel ? '#f4e9d6' : '#1d1812', weight: sel ? 11 : 7, opacity: 0.9, lineCap: 'round', interactive: false }).addTo(group); }
@@ -291,7 +305,7 @@
         var cm = L.marker(b, { icon: L.divIcon({ className: 'pin cup' + (dim ? ' dim' : ''), html: '<span style="border-color:' + col + '"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false, interactive: !o.ghost }).addTo(group);
         if (!o.ghost) { (function (k) { cm.on('click', function () { pick(k); }); })(i); }
       }
-      var gn = grp[h.geo.p], fa = 2 * Math.PI * gi[i] / gn - Math.PI / 2, fx = gn > 1 && !sel ? Math.round(Math.cos(fa) * (gn > 3 ? 26 : 19)) : 0, fy = gn > 1 && !sel ? Math.round(Math.sin(fa) * (gn > 3 ? 26 : 19)) : 0;
+      var gn = grp[G[i].p], fa = 2 * Math.PI * gi[i] / gn - Math.PI / 2, fx = gn > 1 && !sel ? Math.round(Math.cos(fa) * (gn > 3 ? 26 : 19)) : 0, fy = gn > 1 && !sel ? Math.round(Math.sin(fa) * (gn > 3 ? 26 : 19)) : 0;
       var ic = L.divIcon({ className: 'pin pad' + (sel ? ' sel' : '') + (dim ? ' dim' : '') + (o.ghost ? ' gh' : ''), html: '<span style="background:' + col + '">' + (o.nums ? o.nums[i] : i + 1) + '</span>', iconSize: [28, 28], iconAnchor: [14 - fx, 14 - fy] });
       var m = L.marker(p, { icon: ic, keyboard: false, draggable: !!sel, zIndexOffset: sel ? 1000 : 0 }).addTo(group);
       if (!o.ghost) { (function (k) { m.on('click', function () { pick(k); }); })(i); }
@@ -304,7 +318,7 @@
           bm.on('dragend', function (ev) { var q = ev.target.getLatLng(); setTimeout(function () { movePoint(hh.bsk, q.lat, q.lng); }, 0); });
         })(h);
       }
-      prevB = h.geo.b;
+      prevB = G[i].b;
     }
   }
   function drawMap() {
@@ -499,6 +513,7 @@
       }
     }
     if (st.unused) { drawUnused(); }
+    if (st.alts) { drawAlts(); }
     var tedit = st.te || (st.view === 'pins' && st.pf === 'marks');
     for (i = 0; i < marks.length; i++) {
       m = marks[i]; if (m.kind === 'tree' && !st.trees && !tedit) { continue; }
@@ -970,7 +985,7 @@
   function metHead() { return '<div class="mh"><span>Par</span><span>Length</span><span>Used</span><span>Last used</span></div>'; }
   function holeRow(id, par, o) {
     var h = H[id], ok = tested(h), col = relColor(exp(h, par) - par, ok), tag = o.attr ? 'button' : 'div', u = USE[id], ex = o.extra || '';
-    var len = h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? '<em class="est">est </em>' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'Unmapped';
+    var len = o.ft ? o.ft + ' ft' : h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? '<em class="est">est </em>' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'Unmapped';
     var last = !u ? '<span class="pos">New</span>' : fmtD(u.dates[0]);
     return '<' + tag + ' type="' + (o.attr ? 'button' : '') + '" class="hr' + (o.nb && !o.pb ? ' nobdg' : '') + '" ' + (o.attr || '') + (o.role ? ' role="listitem"' : '') + '>' + (o.nb && !o.pb ? '' : '<span class="bdg" style="background:' + col + '">' + (o.pb ? 'P' + par : o.n !== undefined ? o.n : '') + '</span>') +
       '<span class="mid"><b>' + esc(short(id)) + '</b><span class="met"><span>' + par + '</span><span>' + len + '</span><span>' + usedTxt(id) + '</span><span>' + last + '</span></span>' + (ex ? '<small>' + ex + '</small>' : '') + '</span>' +
@@ -984,7 +999,7 @@
       h += '<div class="sub">' + esc((lay[st.hd] || {}).name || '') + '</div>';
       h += '<div class="cards">' + (rr ? statCell('Team avg', sg(rr.avg_rel, 1), 'to par, actual', '') + statCell('Best team', sg(rr.best_rel, 0), 'to par', '') + statCell('Teams', rr.teams, 'played', '') : statCell('Results', 'None yet', 'not scored', 'pos')) + statCell('Expected', sg(g.rel, 1), 'to par, model', '') + '</div>';
       h += '<div class="list">';
-      h += metHead(); for (i = 0; i < 18; i++) { h += holeRow(sl[i].id, sl[i].par, { n: i + 1 }); }
+      h += metHead(); for (i = 0; i < 18; i++) { var rc = rpRec(st.hd, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) + (rc.st === 'inferred' ? ' (inferred)' : '') : rc && rc.st === 'ambiguous' ? 'Target position unresolved' : '' }); }
       return h + '</div>';
     }
     h = sheetHead('Past layouts', false) + '<div class="list">';
@@ -1403,8 +1418,8 @@
     if (!COMP && top > 24 && room > 280) { setComp(true); } else if (COMP && top <= 4) { setComp(false); }
   }
   var LK = 'hbnf_layers';
-  function loadLayers() { st.trees = true; try { var o = JSON.parse(localStorage.getItem(LK) || '{}'); st.trees = o.trees !== false; st.unused = !!o.unused; } catch (e) { /* ignore */ } }
-  function saveLayers() { try { localStorage.setItem(LK, JSON.stringify({ trees: !!st.trees, unused: !!st.unused })); } catch (e) { /* ignore */ } }
+  function loadLayers() { st.trees = true; try { var o = JSON.parse(localStorage.getItem(LK) || '{}'); st.trees = o.trees !== false; st.unused = !!o.unused; st.alts = !!o.alts; } catch (e) { /* ignore */ } }
+  function saveLayers() { try { localStorage.setItem(LK, JSON.stringify({ trees: !!st.trees, unused: !!st.unused, alts: !!st.alts })); } catch (e) { /* ignore */ } }
   function legendFit() {
     var l = document.querySelector('.legend'); if (!l || !l.offsetWidth) { return; }
     l.classList.remove('tight', 'tighter');
@@ -1478,7 +1493,7 @@
     loadLayers(); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
     initShell();
     var lb = $('layb'), ly = $('lay');
-    function syncLay() { ['unused', 'trees'].forEach(function (k) { ly.querySelector('[data-l=' + k + ']').setAttribute('aria-pressed', st[k] ? 'true' : 'false'); }); }
+    function syncLay() { ['unused', 'alts', 'trees'].forEach(function (k) { ly.querySelector('[data-l=' + k + ']').setAttribute('aria-pressed', st[k] ? 'true' : 'false'); }); }
     lb.addEventListener('click', function (e) { e.stopPropagation(); var o = ly.hidden; ly.hidden = !o; lb.setAttribute('aria-expanded', o ? 'true' : 'false'); $('help').hidden = true; syncLay(); });
     ly.addEventListener('click', function (e) {
       var t = e.target; e.stopPropagation();
@@ -1514,7 +1529,7 @@
     $('sheet').addEventListener('click', function (e) {
       var t = e.target; while (t && t !== this && t.tagName !== 'BUTTON') { t = t.parentNode; }
       if (!t || t.tagName !== 'BUTTON' || t.disabled) { return; }
-      var hv = t.getAttribute('data-h'); if (hv) { st.hd = hv; st.prev = seq[hv].map(function (q) { return { id: q.id, par: q.par }; }); st.fit = true; renderAll(); return; }
+      var hv = t.getAttribute('data-h'); if (hv) { st.hd = hv; st.prev = seq[hv].map(function (q, qi) { return { id: q.id, par: q.par, bk: rpKey(hv, qi) }; }); st.fit = true; renderAll(); return; }
       var tg = t.getAttribute('data-t'), pfv = t.getAttribute('data-pf'), mkv = t.getAttribute('data-mk'), mdv = t.getAttribute('data-md'), snv = t.getAttribute('data-sn');
       if (tg) { st.rn = undefined; st.mw = st.kn = st.ks = null; }
       if (tg) { st.tgt = tg; st.pf = st.pf === 'marks' ? 'need' : st.pf; var tt0 = tgtObj(tg), pp0 = tt0 ? tpos(tt0) : null; if (pp0 && map) { map.setView(pp0, 19, { animate: false }); } renderAll(); return; }
@@ -1587,7 +1602,7 @@
       else if (a === 'here') { if (me) { placeAt(me.lat, me.lon); } }
       else if (a === 'list') { st.tgt = null; renderAll(); }
       else if (a === 'rot') { var s0 = parseInt(t.getAttribute('data-s0'), 10); snap(); st.lock = {}; st.slots = st.slots.slice(s0).concat(st.slots.slice(0, s0)); st.cards = 0; save(); renderAll(); }
-      else if (a === 'apply') { if (st.prev) { snap(); st.slots = st.prev.slice(); st.prev = null; st.pgoal = null; st.view = 'route'; save(); renderAll(); } }
+      else if (a === 'apply') { if (st.prev) { snap(); st.slots = st.prev.map(function (q) { return { id: q.id, par: q.par }; }); st.prev = null; st.pgoal = null; st.view = 'route'; save(); renderAll(); } }
       else if (a === 'discard') { st.prev = null; st.pgoal = null; renderAll(); }
     });
     get('/hbnf-holes/hole_encyclopedia.json', function (d) {
@@ -1596,9 +1611,32 @@
       get('/hbnf-holes/studio/rounds.json', function (rj) { if (rj) { RD = rj.rounds || {}; } });
       get('/hbnf-holes/studio/geo.json', function (gj) {
         if (gj) { GEO = gj; var q; for (q = 0; q < gj.tkeys.length; q++) { TI[gj.tkeys[q]] = q; } for (q in gj.holes) { if (gj.holes.hasOwnProperty(q) && H[q]) { H[q].geo = gj.holes[q]; } } }
-        start();
+        get('/hbnf-holes/studio/positions.json', function (pj) { POS = pj;
+          get('/hbnf-holes/studio/round_positions.json', function (rj2) { RP = rj2; liveAct(start); });
+        });
       });
     });
+  }
+  function liveAct(done) {
+    var fin = false, go = function () { if (!fin) { fin = true; done(); } };
+    setTimeout(go, 2500);
+    try {
+      fetch('https://hbnf-positions.azworker.workers.dev/', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (p) {
+        var n, k, key, md = GEO && GEO.meta && GEO.meta.model;
+        if (!fin && p && p.active && GEO) {
+          GEO.alts = {}; GEO.active = {};
+          for (n = 1; n <= 18; n++) { if (p.active[String(n)] && POS && POS.holes[n - 1]) { key = POS.holes[n - 1].udisc + '|' + p.active[String(n)]; if (GEO.nodes[key]) { GEO.active[String(n)] = key; } } }
+          for (k in GEO.holes) {
+            if (GEO.holes.hasOwnProperty(k)) {
+              var mm = /^H:.+>(\d+)$/.exec(k), v = GEO.holes[k], na, a0, b0, d0;
+              if (mm && GEO.active[mm[1]] && v.b !== GEO.active[mm[1]]) { v.b = GEO.active[mm[1]]; a0 = GEO.nodes[v.p]; b0 = GEO.nodes[v.b]; d0 = mdist([a0[0], a0[1]], [b0[0], b0[1]]); v.d = Math.round(d0 * 10) / 10; if (md) { v.pred = Math.round((md.c0 + md.per100m * d0 / 100 + (v.par >= 4 ? md.par4 : 0)) * 100) / 100; } }
+            }
+          }
+          if (POS) { POS.holes.forEach(function (h) { h.targets.forEach(function (t) { var kk = h.udisc + '|' + t.id; if (GEO.active[String(h.n)] !== kk && GEO.nodes[kk]) { (GEO.alts[String(h.n)] = GEO.alts[String(h.n)] || []).push(kk); } }); }); }
+        }
+        go();
+      }).catch(go);
+    } catch (e) { go(); }
   }
   function start() {
     loadMG(); loadCustoms();
