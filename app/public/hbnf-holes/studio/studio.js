@@ -537,7 +537,7 @@
       if (st.pairFit && pts2.length) { st.pairFit = false; map.fitBounds(L.latLngBounds(pts2), { padding: [90, 90], maxZoom: 19, animate: false }); }
     }
     $('lgsw').hidden = !(st.hover && ((st.view === 'route' && st.sel >= 0) || st.view === 'build'));
-    $('tchip').hidden = !st.te; $('tdel').disabled = !st.tsel; legendFit(); $('lgpast').hidden = !(st.view === 'hist' && st.hd);
+    $('tchip').hidden = !st.te; $('tdel').disabled = !st.tsel; $('lgpast').hidden = !(st.view === 'hist' && st.hd); legendFit();
     document.body.setAttribute('data-place', (st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr) ? '1' : '0'); document.body.setAttribute('data-view', st.view);
     $('ret').hidden = !((st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr));
   }
