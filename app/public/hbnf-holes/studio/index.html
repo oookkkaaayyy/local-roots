@@ -34,8 +34,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .mapwrap{position:relative;min-height:0;min-width:0}
 .hbnf-studio #map{position:absolute;top:0;left:0;width:100%;height:100%;min-height:0;min-width:0;border:1px solid #6d735499;border-radius:10px;background:#1d1812}
 .hbnf-studio .panel{border:1px solid #6d735499;border-radius:10px;background:var(--panel);min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.hbnf-studio .mbtns{position:absolute;right:10px;top:10px;z-index:900;display:flex;flex-direction:column;gap:8px}
-.hbnf-studio .mbtns button{min-width:var(--tap);background:#3a3024e6}
 .hbnf-studio #ret{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:800;pointer-events:none;border:2px solid #c9b4f0;border-radius:50%;box-shadow:0 0 0 1px #000a}
 .hbnf-studio #ret:before,.hbnf-studio #ret:after{content:"";position:absolute;background:#c9b4f0}
 .hbnf-studio #ret:before{left:15px;top:-8px;width:2px;height:48px}
@@ -135,7 +133,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px;line-height:1.4}
 .hbnf-studio .cell{padding:8px 6px}.hbnf-studio .cell strong{margin:2px 0}
 @media(max-width:400px){.hbnf-studio .met,.hbnf-studio .mh{grid-template-columns:22px 60px 52px minmax(56px,1fr)}.hbnf-studio .hr{gap:8px}}
-@media(max-width:420px) and (max-height:700px){.hbnf-studio .legend{display:none}}
 .hbnf-studio .dupq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hbnf-studio .dupq>div{background:#2a2218;border:1px solid #4a3f2e;border-radius:10px;padding:10px;min-width:0}.hbnf-studio .dupq b{display:block;font-size:16px;overflow-wrap:break-word}.hbnf-studio .dupq span{display:block;color:#b8a888;font-size:13px;margin-top:4px}
 .hbnf-studio .dupu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:#b8a888;font-size:14px}.hbnf-studio .dupu button{min-height:44px;padding:0 14px}
 .hbnf-studio .dupb{display:grid;gap:8px;margin-top:10px}.hbnf-studio .dupb button{min-height:56px;font-size:17px;overflow-wrap:break-word;padding:8px 12px}
@@ -173,19 +170,82 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
 .hbnf-studio .leaflet-container{font-family:Cabin,Arial,sans-serif;background:#1d1812}
 .hbnf-studio [hidden]{display:none!important}
+.hbnf-studio .mx-me{background:none;border:0}
+.hbnf-studio .mx-me b{position:absolute;left:7px;top:7px;width:20px;height:20px;border-radius:50%;background:#5fd4c4;border:3px solid #1d1812;box-shadow:0 0 0 2px #f4e9d6,0 0 8px #000a}
+.hbnf-studio .mx-menu{position:absolute;z-index:960;min-width:11em;background:rgba(24,22,18,.96);border:1px solid var(--line);border-radius:.8em;padding:.35em;box-shadow:0 4px 18px #000a}
+.hbnf-studio .mx-t{white-space:pre-line;text-align:center;font-size:.8em;color:var(--muted);padding:.3em .4em .4em}
+.hbnf-studio .mx-b{display:block;width:100%;min-height:2.6em;margin:.2em 0 0;border-radius:.6em;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:.9em}
+.hbnf-studio .mx-b.go{background:#dccfb6;color:#1d1812;border-color:#dccfb6}
+.hbnf-studio .mx-b.mx-x{color:var(--muted)}
+.hbnf-studio .mx-pick{position:absolute;z-index:960;left:50%;bottom:3.6em;transform:translateX(-50%);background:rgba(24,22,18,.96);border:1px solid var(--line);border-radius:1.4em;padding:.3em .4em .3em 1em;font-size:.85em;white-space:nowrap}
+.hbnf-studio .mx-pick .mx-b{display:inline-block;width:auto;min-height:2em;margin:0 0 0 .6em;padding:0 .9em;border-radius:1em}
+.hbnf-studio .mx-toast{position:absolute;z-index:970;left:50%;bottom:3.4em;transform:translateX(-50%);background:rgba(24,22,18,.96);border:1px solid var(--line);border-radius:1.2em;padding:.4em 1.1em;font-size:.9em}
+/* v42 map shell: shared map look (round, bullseye, expand), collapsing map, full screen */
+.hbnf-studio .mctl{position:absolute;z-index:900;display:flex;flex-direction:column;gap:8px}
+.hbnf-studio .mctl.tr{right:10px;top:10px}
+.hbnf-studio .mctl.br{right:10px;bottom:28px}
+.hbnf-studio .mc{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:#141614e0;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.hbnf-studio .mc[aria-pressed="true"]{background:#141614e0;color:#5fd4c4;border-color:#5fd4c488}
+.hbnf-studio #full[aria-pressed="true"]{background:#141614e0;color:var(--ink);border-color:var(--line)}
+.hbnf-studio .mc.err{color:#e2a066;border-color:#e2a066}
+.hbnf-studio .mc b{font:700 1.15rem Cabin,Arial,sans-serif}
+.hbnf-studio .mc.hl.new:after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#e2a066}
+.hbnf-studio .mc.hl{position:relative}
+.hbnf-studio #full .i-in{display:none}.hbnf-studio[data-full="1"] #full .i-in{display:block}.hbnf-studio[data-full="1"] #full .i-out{display:none}
+.hbnf-studio .mx-loc{display:none}
+.hbnf-studio .leaflet-control-zoom{border:1px solid var(--line);border-radius:.6em;overflow:hidden}
+.hbnf-studio .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px;background:#141614e0;color:var(--ink);border-bottom:1px solid var(--line)}
+.hbnf-studio .leaflet-bar a:last-child{border-bottom:0}
+.hbnf-studio .lgt{min-height:22px;height:22px;padding:0 6px;margin:-3px 0;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--ink);font:400 .78rem Cabin,Arial,sans-serif;display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap}
+.hbnf-studio .lgt[aria-pressed="true"]{background:#4b5038;border-color:var(--accent)}
+.hbnf-studio .mhelp{position:absolute;z-index:950;right:62px;top:10px;background:#18160ef5;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;max-width:calc(100% - 80px);box-shadow:0 4px 18px #000a}
+.hbnf-studio .mhelp div{display:flex;flex-direction:column}
+.hbnf-studio .mhelp b{font-size:.85rem;color:var(--accent)}.hbnf-studio .mhelp span{font-size:.8rem;color:var(--muted)}
+.hbnf-studio .pop{position:absolute;z-index:3500;right:8px;top:56px;background:#18160ef5;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:150px;box-shadow:0 4px 18px #000a}
+.hbnf-studio .bar{position:relative;flex-wrap:nowrap}
+.hbnf-studio .bar .ib{width:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hbnf-studio .bar select{flex:1 1 140px;min-width:0}
+.hbnf-studio .rbar{display:flex;gap:8px;align-items:stretch;margin:0 0 12px;position:relative}
+.hbnf-studio .rbar input{flex:1 1 90px;min-width:0}
+.hbnf-studio .rbar input[aria-invalid=true]{border-color:#e2a066}
+.hbnf-studio .rbar .ib{width:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hbnf-studio .rbar .pm{position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:#18160ef5;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:190px;box-shadow:0 4px 18px #000a}
+.hbnf-studio .fs{position:absolute;left:0;right:0;bottom:0;z-index:950;background:#141614f2;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+.hbnf-studio .fsh{display:flex;align-items:center;gap:8px}
+.hbnf-studio .fst{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;text-align:center}
+.hbnf-studio .fst b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbnf-studio .fst span{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.hbnf-studio .fb{width:48px;flex:none;font-size:1.6rem;padding:0;border-radius:24px}
+.hbnf-studio .fsc{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0}
+.hbnf-studio .fsc button{flex:none;min-width:40px;min-height:40px;padding:0 4px;border-radius:20px;background:transparent}
+.hbnf-studio .fsc button.sel{outline:3px solid #f4e9d6;outline-offset:1px}
+.hbnf-studio .fsc button.emp{border:2px dashed #6d7354;color:var(--muted)}
+.hbnf-studio[data-full="1"] .bar,.hbnf-studio[data-full="1"] .panel{display:none}
+.hbnf-studio[data-full="1"] .main{display:block;padding:0}
+.hbnf-studio[data-full="1"] .mapwrap{position:fixed;left:0;top:0;right:0;bottom:0;z-index:3000;background:#1d1812}
+.hbnf-studio[data-full="1"] #map{border:0;border-radius:0}
+.hbnf-studio[data-full="1"] .mctl.tr{top:calc(10px + env(safe-area-inset-top,0px))}
+.hbnf-studio[data-fs="1"] #map{bottom:var(--fsh,112px)}
+.hbnf-studio[data-fs="1"] .mctl.br{bottom:calc(var(--fsh,112px) + 10px)}
+.hbnf-studio[data-fs="1"] .legend{bottom:calc(var(--fsh,112px) + 8px);max-width:calc(100% - 76px)}
 @media(max-width:760px){
-.hbnf-studio .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(120px,52fr) minmax(0,48fr);padding:8px;gap:8px}
-.hbnf-studio[data-view="build"] .main{grid-template-rows:minmax(120px,40fr) minmax(0,60fr)}
-.hbnf-studio[data-place="1"] .main{grid-template-rows:minmax(120px,64fr) minmax(0,36fr)}
-.hbnf-studio[data-sheet="min"] .main{grid-template-rows:minmax(120px,1fr) auto}
-.hbnf-studio[data-sheet="min"] #sheet{display:none}
-.hbnf-studio .tabs #grip{display:inline-flex;align-items:center;justify-content:center}
-.hbnf-studio h1{font-size:1.05rem}
+.hbnf-studio h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hbnf-studio .bar{padding:6px 8px;gap:6px}
-.hbnf-studio h1{flex:1 1 auto;margin:0}.hbnf-studio .bar select{order:5;flex:1 1 100%}.hbnf-studio .legend{font-size:.72rem;gap:6px 8px;padding:4px 7px}
+.hbnf-studio .bar a{padding:0 8px}
+.hbnf-studio .bar select{order:0;flex:1 1 0}
 .hbnf-studio .sp{display:none}
-.hbnf-studio .legend{max-width:calc(100% - 76px);flex-wrap:wrap}
-.hbnf-studio .bar button{padding:0 9px}
+.hbnf-studio .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(130px,42fr) minmax(0,58fr);padding:8px;gap:8px}
+.hbnf-studio[data-view="build"] .main{grid-template-rows:minmax(130px,36fr) minmax(0,64fr)}
+.hbnf-studio[data-mapc="1"] .main{grid-template-rows:minmax(120px,24fr) minmax(0,76fr)}
+.hbnf-studio[data-place="1"] .main{grid-template-rows:minmax(130px,60fr) minmax(0,40fr)}
+.hbnf-studio .mc{width:40px;height:40px;min-height:40px}
+.hbnf-studio .leaflet-bar a{width:40px;height:40px;line-height:40px}
+.hbnf-studio .mctl.tr{right:8px;top:8px}.hbnf-studio .mctl.br{right:8px;bottom:26px}
+.hbnf-studio .legend{font-size:.72rem;gap:6px 8px;padding:4px 7px;max-width:calc(100% - 64px)}
+.hbnf-studio[data-mapc="1"] .legend,.hbnf-studio[data-mapc="1"] #helpb,.hbnf-studio[data-mapc="1"] #fit{display:none}
+.hbnf-studio[data-full="1"] .legend{display:flex}
+.hbnf-studio .tabs{flex-wrap:nowrap;gap:4px;padding:6px}
+.hbnf-studio .tabs button{flex:1 1 0;min-width:0;padding:0 2px;font-size:.8rem}
 .hbnf-studio .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .nogap .hbnf-studio .bar>*{margin:0 8px 8px 0}
@@ -203,7 +263,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .nogap .hbnf-studio .facts>*{margin:0 12px 12px 0}
 .nogap .hbnf-studio .tools-bar>*{margin:0 6px 6px 0}
 .nogap .hbnf-studio .chips>*{margin:0 6px 6px 0}
-@media(max-width:760px) and (max-height:700px){.hbnf-studio .main{grid-template-rows:minmax(120px,32fr) minmax(0,68fr)}.hbnf-studio[data-sheet="min"] .main{grid-template-rows:minmax(120px,1fr) auto}.hbnf-studio[data-place="1"] .main{grid-template-rows:minmax(120px,60fr) minmax(0,40fr)}}
 
 </style>
 <script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));d.firstChild.style.height=d.lastChild.style.height='1px';document.documentElement.appendChild(d);var ok=d.scrollHeight===3;document.documentElement.removeChild(d);if(!ok){document.documentElement.className+=' nogap';}}catch(e){}})();</script>
@@ -212,18 +271,22 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 <div class="bar">
  <a href="https://control.hbnightflyers.com/" id="cartLink">Cart</a>
  <h1>Layout Builder</h1>
- 
  <select id="base" aria-label="Base layout"></select>
  <span class="sp"></span>
- <button type="button" id="undo">Undo</button>
- <button type="button" id="reset">Reset</button>
- <button type="button" id="copy">Copy</button>
+ <button type="button" id="undo" class="ib" aria-label="Undo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button type="button" id="more" class="ib" aria-label="More" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
+ <div id="menu" class="pop" hidden><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy</button></div>
 </div>
 <div class="main">
- <div class="mapwrap"><div id="map" data-lg-ignore="third-party tile map; Leaflet controls sized to 44px in CSS" aria-label="Course map"></div><div id="ret" hidden aria-hidden="true"></div><div class="legend" aria-label="Map key"><span><i style="background:#8fcf8f"></i>Easier</span><span><i style="background:#e9d39b"></i>Even</span><span><i style="background:#e2a066"></i>Harder</span><span><i class="kpad"></i>Pad</span><span><i class="kcup"></i>Basket</span><span><i class="x">X</i>Overlap</span><span id="lgun" hidden><i class="kun"></i>Unused</span><span id="lgsw" hidden><i style="background:#c9b4f0"></i>Swap option</span><span id="lgpast" hidden><i style="background:#c9b4f0"></i>Past layout</span></div><div class="mbtns"><button type="button" id="loc" aria-pressed="false">Me</button><button type="button" id="fit">Fit</button><button type="button" id="unused" aria-pressed="false">Unused</button></div></div>
- <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="pinsBtn" aria-pressed="false">Locations</button><button type="button" id="histBtn" aria-pressed="false">History</button><button type="button" id="grip" aria-label="Show or hide panel">&#9662;</button></div><div id="sheet"></div></div>
+ <div class="mapwrap"><div id="map" data-lg-ignore="third-party tile map; Leaflet controls sized in CSS" aria-label="Course map"></div><div id="ret" hidden aria-hidden="true"></div><div class="legend" aria-label="Map key"><span><i style="background:#8fcf8f"></i>Easier</span><span><i style="background:#e9d39b"></i>Even</span><span><i style="background:#e2a066"></i>Harder</span><span><i class="kpad"></i>Pad</span><span><i class="kcup"></i>Basket</span><span><i class="x">X</i>Overlap</span><button type="button" id="unused" class="lgt" aria-pressed="false"><i class="kun"></i>Unused</button><span id="lgsw" hidden><i style="background:#c9b4f0"></i>Swap option</span><span id="lgpast" hidden><i style="background:#c9b4f0"></i>Past layout</span></div>
+<div class="mctl tr"><button type="button" id="full" class="mc" aria-label="Full screen" aria-pressed="false"><svg class="i-out" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-in" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="helpb" class="mc hl" aria-label="Map help" aria-expanded="false"><b>?</b></button></div>
+<div class="mctl br"><button type="button" id="fit" class="mc" aria-label="Fit course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="loc" class="mc" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div id="help" class="mhelp" hidden role="dialog" aria-label="Map help"><div><b>Hold map</b><span>Suggest a pad, basket or fix</span></div><div><b>Hold pin</b><span>Report wrong spot or throw</span></div></div>
+<div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
+ <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="pinsBtn" aria-pressed="false">Locations</button><button type="button" id="histBtn" aria-pressed="false">History</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
-<script src="/hbnf-holes/studio/studio.js?v=41"></script>
+<script src="https://round.hbnightflyers.com/mapx.js?v=3" async></script>
+<script src="/hbnf-holes/studio/studio.js?v=42"></script>
 </body>
 </html>

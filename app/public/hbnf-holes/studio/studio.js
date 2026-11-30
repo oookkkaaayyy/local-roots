@@ -329,7 +329,7 @@
   }
   function initMap() {
     if (!L || !GEO) { return; }
-    map = L.map('map', { zoomControl: true, attributionControl: true, maxZoom: 20, zoomSnap: 0.5 });
+    map = L.map('map', { zoomControl: true, attributionControl: true, maxZoom: 20, zoomSnap: 0.5 }); attachMapX();
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 19, maxZoom: 20, attribution: 'Esri' }).addTo(map);
     layers.all = L.layerGroup().addTo(map); layers.route = L.layerGroup().addTo(map); layers.ghost = L.layerGroup().addTo(map); layers.hov = L.layerGroup().addTo(map); layers.xs = L.layerGroup().addTo(map); layers.pins = L.layerGroup().addTo(map); layers.marks = L.layerGroup().addTo(map); layers.tgt = L.layerGroup().addTo(map); layers.me = L.layerGroup().addTo(map);
     var k, kp = []; for (k in GEO.nodes) { if (GEO.nodes.hasOwnProperty(k)) { kp.push(ll2(k)); } }
@@ -457,7 +457,7 @@
     return null;
   }
   function locate(follow) {
-    if (!navigator.geolocation) { st.gps = 'No GPS'; $('loc').textContent = 'No GPS'; setTimeout(function () { $('loc').textContent = 'Me'; }, 2500); return; }
+    if (!navigator.geolocation) { st.gps = 'No GPS'; $('loc').classList.add('err'); setTimeout(function () { $('loc').classList.remove('err'); }, 2500); return; }
     st.follow = follow !== false;
     if (watchId !== null) { if (me && map && st.follow) { map.setView([me.lat, me.lon], Math.max(map.getZoom(), 18), { animate: false }); } return; }
     watchId = navigator.geolocation.watchPosition(function (p) {
@@ -467,7 +467,7 @@
       if (first && st.follow && map) { map.setView([me.lat, me.lon], 18, { animate: false }); }
       if (st.view === 'pins' || st.view === 'auto') { renderSheet(); }
       $('loc').setAttribute('aria-pressed', 'true');
-    }, function () { st.gps = 'No GPS'; watchId = null; $('loc').textContent = 'No GPS'; setTimeout(function () { $('loc').textContent = 'Me'; }, 2500); $('loc').setAttribute('aria-pressed', 'false'); if (st.view === 'pins') { renderSheet(); } }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+    }, function () { st.gps = 'No GPS'; watchId = null; $('loc').classList.add('err'); setTimeout(function () { $('loc').classList.remove('err'); }, 2500); $('loc').setAttribute('aria-pressed', 'false'); if (st.view === 'pins') { renderSheet(); } }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
   }
   function drawMe() {
     if (!map || !me) { return; }
@@ -496,7 +496,6 @@
       }
     }
     if (st.unused) { drawUnused(); }
-    $('lgun').hidden = !st.unused;
     for (i = 0; i < marks.length; i++) {
       m = marks[i]; ic = L.divIcon({ className: 'pin mk' + (m.kind === 'tree' ? ' tr' : ''), html: '<span>' + L2[m.kind] + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
       L.marker([m.lat, m.lon], { icon: ic, interactive: false, keyboard: false }).addTo(layers.marks);
@@ -1179,16 +1178,17 @@
     printDoc(t + ' light guide', body);
   }
   function printBar() {
-    return '<div class="tools-bar prt"><input id="ptt" type="text" maxlength="40" placeholder="Layout name (required)" required value="' + esc(st.pt || '') + '" aria-label="Layout name"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>';
+    var ic = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+    return '<input id="ptt" type="text" maxlength="40" placeholder="Layout name (required)" required value="' + esc(st.pt || '') + '" aria-label="Layout name"><button type="button" class="ib" data-a="pm" aria-label="Print" aria-expanded="' + (!!st.pm) + '">' + ic + '</button>' + (st.pm ? '<div class="pm"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>' : '');
   }
   function routeHtml() {
-    var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), pu = pullInfo(st.slots), h = '', i, s;
+    var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), h = '', i, s;
     if (st.note) { h += '<div class="note"><span>' + esc(st.note.t) + '</span><strong class="' + cl(st.note.d) + '">' + sg(st.note.d, 1) + ' to par</strong><button type="button" data-a="undo">Undo</button></div>'; }
-    h += '<div class="tools-bar"><button type="button" class="pri" data-a="newl">' + (cnt() ? 'Continue new layout ' + cnt() + '/18' : 'New layout') + '</button></div>' + printBar();
+    h += '<div class="rbar"><button type="button" class="pri" data-a="newl">' + (cnt() ? 'Continue ' + cnt() + '/18' : 'New layout') + '</button>' + printBar() + '</div>';
     h += '<div class="ttl"><b>Your layout</b><span>18 holes · Par ' + g.par + '</span></div>' + scoreHtml(g, b) + '<div class="list" role="list">' + metHead();
     for (i = 0; i < 18; i++) {
       s = st.slots[i];
-      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', role: true, warn: !!cg.hit[i], extra: pullTxt(pu[i]) + (cg.hit[i] ? ' ' : '') + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps hole ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' · ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' · <span class="pos">Retired location</span>' : '') });
+      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', role: true, warn: !!cg.hit[i], extra: (cg.hit[i] ? ' ' : '') + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps hole ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' · ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' · <span class="pos">Retired location</span>' : '') });
       if (st.sel === i) { h += '<div class="inl" role="group" aria-label="Hole ' + (i + 1) + '">' + inlineHtml() + '</div>'; }
     }
     return h + '</div>';
@@ -1287,7 +1287,7 @@
     for (i = 0; i < dates.length; i++) { h += '<option value="' + dates[i] + '"' + (dates[i] === st.base ? ' selected' : '') + '>From ' + dates[i] + '</option>'; }
     $('base').innerHTML = h;
   }
-  function renderAll() { renderSheet(); drawAll(); drawMap(); drawPins(); sgShow(); $('undo').disabled = !hist.length; }
+  function renderAll() { renderSheet(); drawAll(); drawMap(); drawPins(); sgShow(); $('undo').disabled = !hist.length; shellSync(); }
   function pick(i) { st.sel = st.sel === i ? -1 : i; st.view = 'route'; st.ep = null; st.xp = false; st.hover = null; st.focus = st.sel >= 0; setCollapsed(false); renderAll();   showInline(); }
   function showInline() { var sh = $('sheet'), r = sh.querySelector('[aria-expanded="true"][data-i]'), a, b, p; if (!r) { return; } a = sh.getBoundingClientRect(); b = r.getBoundingClientRect(); p = r.nextElementSibling.getBoundingClientRect(); if (b.top < a.top || p.top + 110 > a.bottom) { sh.scrollTop += b.top - a.top - 4; } }
   function replaceWith(id) { snap(); st.slots[st.sel] = { id: id, par: H[id].par }; st.hover = null; save(); st.focus = true; renderAll(); }
@@ -1314,6 +1314,89 @@
     try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
     document.body.removeChild(a);
   }
+
+  /* v42 shell: collapsing map, full screen with hole strip, map help, long-press tools, overflow menu */
+  var FULL = false, COMP = false, compT = 0;
+  function curIdx() { return st.view === 'build' ? st.bi : st.view === 'route' ? st.sel : -1; }
+  function slotAt(i) { if (st.view === 'build') { return D()[i]; } return st.slots[i]; }
+  function focusHole(i) {
+    var s = slotAt(i), g = s && H[s.id] ? H[s.id].geo : null;
+    if (!map || !g) { return; }
+    map.invalidateSize(); map.fitBounds(L.latLngBounds([ll2(g.p), ll2(g.b)]), { padding: [70, 70], maxZoom: 18, animate: false });
+  }
+  function fsGo(i) {
+    if (i < 0 || i > 17) { return; }
+    if (st.view === 'build') { selSlot(i); st.fit = false; renderAll(); }
+    else { st.view = 'route'; st.sel = i; st.ep = null; st.xp = false; st.hover = null; st.focus = false; renderAll(); }
+    focusHole(i);
+  }
+  function fsRender() {
+    var on = FULL && (st.view === 'route' || st.view === 'build'), fs = $('fs'), i, c = curIdx(), s, h, ch = '', col, par, lab;
+    fs.hidden = !on; document.body.setAttribute('data-fs', on ? '1' : '0');
+    if (!on) { return; }
+    s = c >= 0 ? slotAt(c) : null;
+    $('fsn').textContent = c < 0 ? 'Select a hole' : s ? 'Hole ' + (c + 1) + ' · ' + guideText(s.id, s.par) : 'Hole ' + (c + 1) + ' · Empty';
+    h = s ? H[s.id] : null;
+    $('fsm').textContent = s ? 'Par ' + s.par + (h && h.geo ? ' · ' + ftOf(h).replace('approx ', '') + ' ft' : '') : '';
+    for (i = 0; i < 18; i++) {
+      s = slotAt(i);
+      if (s && H[s.id]) { col = relColor(exp(H[s.id], s.par) - s.par, tested(H[s.id])); ch += '<button type="button" data-fi="' + i + '" class="' + (i === c ? 'sel' : '') + '" style="background:' + col + ';color:#1d1812;border-color:#1d1812" aria-label="Hole ' + (i + 1) + '">' + (i + 1) + '</button>'; }
+      else { ch += '<button type="button" data-fi="' + i + '" class="emp' + (i === c ? ' sel' : '') + '" aria-label="Hole ' + (i + 1) + ', empty">' + (i + 1) + '</button>'; }
+    }
+    $('fsc').innerHTML = ch;
+    $('fsp').disabled = c <= 0; $('fsx').disabled = c >= 17;
+    var sel = $('fsc').querySelector('.sel'); if (sel && sel.scrollIntoView) { try { $('fsc').scrollLeft = sel.offsetLeft - $('fsc').clientWidth / 2 + sel.offsetWidth / 2; } catch (e) { /* ignore */ } }
+    document.body.style.setProperty('--fsh', fs.offsetHeight + 'px');
+  }
+  function setFull(on) {
+    FULL = on; document.body.setAttribute('data-full', on ? '1' : '0'); $('full').setAttribute('aria-pressed', on ? 'true' : 'false'); $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    $('help').hidden = true;
+    fsRender();
+    setTimeout(function () { if (!map) { return; } map.invalidateSize(); fsRender(); map.invalidateSize(); if (on) { var c = curIdx(); if (c >= 0 && slotAt(c)) { focusHole(c); } } }, 80);
+  }
+  function setComp(c) {
+    if (c === COMP) { return; }
+    COMP = c; document.body.setAttribute('data-mapc', c ? '1' : '0');
+    setTimeout(function () { if (!map) { return; } map.invalidateSize(); if (c) { var i = curIdx(); if (i >= 0 && slotAt(i)) { focusHole(i); } } }, 60);
+  }
+  function shellSync() {
+    var c = curIdx(), sh = $('sheet'), want = (st.view === 'route' && st.sel >= 0) || (sh.scrollTop > 24 && sh.scrollHeight - sh.clientHeight > 120);
+    if (st.view !== 'route' && st.view !== 'build' && sh.scrollTop <= 24) { want = false; }
+    setComp(want);
+    if (FULL) { fsRender(); }
+  }
+  function attachMapX() {
+    var n = 0, t = setInterval(function () {
+      n++;
+      if (window.MapX && map) {
+        clearInterval(t);
+        try {
+          MapX.attach(map, document.querySelector('.mapwrap'), {
+            holes: function () { var o = [], i, s, g; for (i = 0; i < st.slots.length; i++) { s = st.slots[i]; g = s && H[s.id] ? H[s.id].geo : null; if (g) { o.push({ n: i + 1, p: ll2(g.p), b: ll2(g.b) }); } } return o; },
+            ctx: function () { return { event: 'layout-builder', layout: 'builder' }; }
+          });
+        } catch (e) { /* ignore */ }
+      } else if (n > 40) { clearInterval(t); }
+    }, 500);
+  }
+  function initShell() {
+    var sh = $('sheet'), lastS = 0;
+    sh.addEventListener('scroll', function () { var now = Date.now(); if (now - lastS < 120) { return; } lastS = now; shellSync(); }, { passive: true });
+    $('full').addEventListener('click', function () { setFull(!FULL); });
+    $('fsp').addEventListener('click', function () { fsGo(curIdx() - 1); });
+    $('fsx').addEventListener('click', function () { fsGo(curIdx() < 0 ? 0 : curIdx() + 1); });
+    $('fsc').addEventListener('click', function (e) { var t = e.target; while (t && t !== this && t.tagName !== 'BUTTON') { t = t.parentNode; } if (t && t.getAttribute('data-fi') !== null) { fsGo(parseInt(t.getAttribute('data-fi'), 10)); } });
+    var hb = $('helpb'), seen = false; try { seen = localStorage.getItem('hbnf_maphelp') === '1'; } catch (e) { /* ignore */ }
+    if (!seen) { hb.classList.add('new'); }
+    hb.addEventListener('click', function () { var o = $('help').hidden; $('help').hidden = !o; hb.setAttribute('aria-expanded', o ? 'true' : 'false'); hb.classList.remove('new'); try { localStorage.setItem('hbnf_maphelp', '1'); } catch (e) { /* ignore */ } });
+    $('map').addEventListener('click', function () { if (!$('help').hidden) { $('help').hidden = true; hb.setAttribute('aria-expanded', 'false'); } });
+    var mb = $('more'), mn = $('menu');
+    function mclose() { mn.hidden = true; mb.setAttribute('aria-expanded', 'false'); }
+    mb.addEventListener('click', function (e) { e.stopPropagation(); var o = mn.hidden; mn.hidden = !o; mb.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+    mn.addEventListener('click', function () { setTimeout(mclose, 0); });
+    document.addEventListener('click', function (e) { if (!mn.hidden && e.target !== mb && !mn.contains(e.target)) { mclose(); } });
+    window.addEventListener('resize', function () { if (map) { setTimeout(function () { map.invalidateSize(); }, 60); } });
+  }
   function init() {
     $('base').addEventListener('change', function () { if (this.value) { loadBase(this.value); } else { startBuild(); return; } st.fit = true; renderAll(); });
     $('undo').addEventListener('click', undo);
@@ -1325,7 +1408,7 @@
     $('histBtn').addEventListener('click', function () { st.view = 'hist'; st.hd = null; st.sel = -1; st.prev = null; st.tgt = null; setCollapsed(false); renderAll(); });
     $('loc').addEventListener('click', function () { locate(true); });
     $('unused').addEventListener('click', function () { st.unused = !st.unused; this.setAttribute('aria-pressed', st.unused ? 'true' : 'false'); drawPins(); }); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
-    $('grip').addEventListener('click', function () { setCollapsed(document.body.getAttribute('data-sheet') !== 'min'); });
+    initShell();
     $('sheet').addEventListener('input', function (e) { if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
       if (e.target.id === 'nn') { st.nn = e.target.value; st.nnA = false; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
@@ -1411,7 +1494,8 @@
       else if (a === 'back') { back(); } else if (a === 'up') { move(-1); } else if (a === 'down') { move(1); }
       else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'more') { st.more = !st.more; renderSheet(); }
       else if (a === 'order') { applyOrder(); }
-      else if (a === 'plp' || a === 'plg1' || a === 'plg2') { if (needName()) { return; } if (a === 'plp') { playerSheet(); } else { lightGuide(a === 'plg1' ? 1 : 2); } }
+      else if (a === 'pm') { st.pm = !st.pm; renderSheet(); }
+      else if (a === 'plp' || a === 'plg1' || a === 'plg2') { st.pm = false; renderSheet(); if (needName()) { return; } if (a === 'plp') { playerSheet(); } else { lightGuide(a === 'plg1' ? 1 : 2); } }
       else if (a === 'loadh') { if (st.hd) { loadBase(st.hd); st.view = 'route'; st.hd = null; st.prev = null; renderBase(); st.fit = true; renderAll(); } }
       else if (a === 'place') { var c0 = map.getCenter(); placeAt(c0.lat, c0.lng); }
       else if (a === 'here') { if (me) { placeAt(me.lat, me.lon); } }
