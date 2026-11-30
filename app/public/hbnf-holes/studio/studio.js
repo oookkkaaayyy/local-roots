@@ -262,7 +262,7 @@
   function setCollapsed(c) { document.body.setAttribute('data-sheet', c ? 'min' : 'open'); if (map) { setTimeout(function () { map.invalidateSize(); }, 60); } }
   function rpRec(d, k) { var r = RP && RP.rounds && RP.rounds[d]; return r ? r[String(k + 1)] || null : null; }
   function rpKey(d, k) { var r = rpRec(d, k), hd, key; if (!r || !r.pid || !POS || !POS.holes[r.hn - 1]) { return null; } key = POS.holes[r.hn - 1].udisc + '|' + r.pid; return GEO && GEO.nodes[key] ? key : null; }
-  function pgeo(sl) { var g = H[sl.id].geo; if (g && sl.bk && GEO.nodes[sl.bk] && sl.bk !== g.b) { g = { p: g.p, b: sl.bk, pf: g.pf, bf: 'v', n: g.n, par: g.par, d: g.d, pred: g.pred, up: g.up }; } return g; }
+  function pgeo(sl) { var g = sl && H[sl.id] ? H[sl.id].geo : null; if (g && sl.bk && GEO.nodes[sl.bk] && sl.bk !== g.b) { g = { p: g.p, b: sl.bk, pf: g.pf, bf: 'v', n: g.n, par: g.par, d: g.d, pred: g.pred, up: g.up }; } return g; }
   function drawAlts() {
     var i, h, hd, k, q, m;
     if (!GEO || !GEO.alts) { return; }
