@@ -1480,6 +1480,8 @@
     mb.addEventListener('click', function (e) { e.stopPropagation(); var o = mn.hidden; mn.hidden = !o; mb.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     mn.addEventListener('click', function () { setTimeout(mclose, 0); });
     document.addEventListener('click', function (e) { if (!mn.hidden && e.target !== mb && !mn.contains(e.target)) { mclose(); } });
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { legendFit(); }); }
+    if (window.ResizeObserver) { var lw = document.querySelector('.mapwrap'); if (lw) { new ResizeObserver(function () { legendFit(); }).observe(lw); } }
     window.addEventListener('resize', function () { if (map) { setTimeout(function () { map.invalidateSize(); legendFit(); }, 60); } });
   }
   function init() {
