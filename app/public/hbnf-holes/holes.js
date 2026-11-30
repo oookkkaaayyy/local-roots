@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var pub = null, enc = null, rows = [], sortKey = 'n', sortDir = -1, played = true, sel = null;
+  var pub = null, enc = null, PS = {}, rows = [], sortKey = 'n', sortDir = -1, played = true, sel = null;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function f(v, d) { return v === null || v === undefined ? '-' : Number(v).toFixed(d); }
@@ -43,7 +43,8 @@
       var hole = null, i;
       for (i = 0; i < enc.holes.length; i++) { if (enc.holes[i].hole_id === id) { hole = enc.holes[i]; break; } }
       if (!hole) { return; }
-      var s = hole.stats, g = '';
+      var s = hole.stats, g = '', pa = PS[id] && PS[id].a;
+      if (pa) { s = JSON.parse(JSON.stringify(s)); s.avg_strokes = pa.avg; s.avg_rel_par = pa.rel; s.birdie_pct = pa.bird; s.par_pct = Math.max(0, 100 - pa.bird - pa.bog); s.bogey_pct = Math.max(0, pa.bog - (s.double_plus_pct || 0)); }
       var cells = [['Avg', f(s.avg_strokes, 2)], ['To par', sgn(s.avg_rel_par)], ['SD', f(s.sd, 2)], ['Birdie %', f(s.birdie_pct, 0)], ['Par %', f(s.par_pct, 0)], ['Bogey %', f(s.bogey_pct, 0)], ['2+ over %', f(s.double_plus_pct, 0)], ['Aces', s.aces], ['Rank', s.difficulty_rank === null ? '-' : s.difficulty_rank + '/' + s.difficulty_of], ['Team holes', s.team_holes], ['Rounds', s.rounds_scored], ['Skill r', f(s.discrimination_item_rest_r, 2)]];
       for (i = 0; i < cells.length; i++) { g += '<div class="cell"><small>' + cells[i][0] + '</small><strong>' + cells[i][1] + '</strong></div>'; }
       var occ = '<table aria-label="Rounds"><thead><tr><th>Date</th><th class="n">Hole</th><th class="n">Par</th><th class="n">Avg</th></tr></thead><tbody>';
@@ -68,13 +69,14 @@
     }
     $('rows').addEventListener('click', function (e) { var t = e.target; while (t && t.tagName !== 'TR') { t = t.parentNode; } if (t && t.getAttribute('data-id')) { detail(t.getAttribute('data-id')); } });
     $('rows').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-id')) { e.preventDefault(); detail(t.getAttribute('data-id')); } } });
-    get('/hbnf-holes/hole_log_public.json', function (d) {
+    get('/hbnf-holes/studio/position_stats.json', function (ps) { PS = ps || {}; load(); });
+    function load() { get('/hbnf-holes/hole_log_public.json', function (d) {
       if (!d) { return; }
       pub = d; rows = [];
-      for (var j = 0; j < d.holes.length; j++) { rows.push(toRow(d.holes[j], d.cols)); }
+      for (var j = 0; j < d.holes.length; j++) { var rr = toRow(d.holes[j], d.cols), pa = PS[rr.id] && PS[rr.id].a; if (pa) { rr.avg = pa.avg; rr.rel = pa.rel; rr.birdie = pa.bird; rr.bogey = pa.bog; } rows.push(rr); }
       render();
       var first = visible()[0]; if (first) { detail(first.id); }
-    });
+    }); }
   }
   init();
 })();
