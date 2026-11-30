@@ -50,7 +50,8 @@
       var occ = '<table aria-label="Rounds"><thead><tr><th>Date</th><th class="n">Hole</th><th class="n">Par</th><th class="n">Avg</th></tr></thead><tbody>';
       for (i = 0; i < hole.occurrences.length; i++) { var o = hole.occurrences[i]; occ += '<tr><td>' + esc(o.event_date) + '</td><td class="n">' + o.layout_hole + '</td><td class="n">' + o.par + '</td><td class="n">' + (o.scored ? f(o.avg, 2) : '-') + '</td></tr>'; }
       occ += '</tbody></table>';
-      var pl = '', names = [], k, bp = s.by_player_avg_rel_par_team_based;
+      var pl = '', names = [], k, bp = s.by_player_avg_rel_par_team_based, pp = PS[id] && PS[id].pl;
+      if (pp && bp) { bp = JSON.parse(JSON.stringify(bp)); for (k in pp) { if (pp.hasOwnProperty(k) && bp[k]) { bp[k].avg = pp[k][1]; } } }
       for (k in bp) { if (bp.hasOwnProperty(k)) { names.push(k); } }
       names.sort(function (a, b) { return bp[a].avg - bp[b].avg; });
       if (names.length) { pl = '<h3>Players</h3><table aria-label="Players"><thead><tr><th>Player</th><th class="n">N</th><th class="n">To par</th></tr></thead><tbody>'; for (i = 0; i < names.length; i++) { pl += '<tr><td>' + esc(names[i]) + '</td><td class="n">' + bp[names[i]].n + '</td><td class="n ' + cls(bp[names[i]].avg) + '">' + sgn(bp[names[i]].avg) + '</td></tr>'; } pl += '</tbody></table>'; }
