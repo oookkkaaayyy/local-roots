@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+await import('./fixtures/hbseason.js');
 await import('../public/hbnf-season/season.js');
 const S = globalThis.HBNFSeason;
 const html = readFileSync(new URL('../public/hbnf-season/index.html', import.meta.url), 'utf8');
