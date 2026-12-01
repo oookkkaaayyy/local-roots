@@ -663,7 +663,7 @@
     if (!a.length) { h += '<div class="empty">-</div>'; }
     return h + '</div>';
   }
-  function prov(t) { return t.need === -1 ? 'Moved by you' : t.need === 2 ? 'No location' : t.need === 1 ? 'Approximate' : 'Mapped'; }
+  function prov(t) { return t.need === -1 ? 'Moved by you' : t.need === 2 ? 'Needs location' : t.need === 1 ? 'Rough spot' : 'Placed'; }
   function refText(id) { var r = refs(id); return tname(id) + ': layout ' + (r.cur.length ? r.cur.join(', ') : 'none') + ' · draft ' + (r.draft.length ? r.draft.join(', ') : 'none') + ' · past rounds ' + r.past; }
   function manageHtml(t) {
     var id = t.id, h = '', r = refs(id), others, o, x, al = Object.keys(MG.m).filter(function (k) { return canon(k) === id; });
@@ -1023,13 +1023,13 @@
 
   function fmtD(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; if (!m) { return d || ''; } return M[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10) + (m[1] !== String(new Date().getFullYear()) ? ' \u2019' + m[1].slice(2) : ''); }
   function lastLbl(id) { var u = USE[id]; if (!u) { return 'New hole'; } return u.last === 0 ? 'Used last round' : 'Last used ' + u.last + (u.last === 1 ? ' round ago' : ' rounds ago'); }
-  function ftLbl(h) { return h.geo ? ftOf(h) + ' ft' : 'Unmapped'; }
+  function ftLbl(h) { return h.geo ? ftOf(h) + ' ft' : 'No map'; }
   function useLbl(id) { var u = USE[id]; return u ? 'Used ' + usedTxt(id) + ' \u00b7 ' + fmtD(u.dates[0]) : '<span class="pos">New</span>'; }
   /* Buttons never carry grid or flex themselves (iOS 12 Safari ignores it): the inner span lays the row out. */
   function holeRow(id, par, o) {
     var h = H[id], ok = tested(h), col = relColor(exp(h, par) - par, ok), tag = o.attr ? 'button' : 'div', ex = o.extra || '', badge = o.n !== undefined;
-    var len = o.ft ? o.ft + ' ft' : h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? 'est ' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'Unmapped';
-    var score = ok || !h.geo ? '<span class="rt"><b class="' + (ok ? cl(h.rel) : '') + '">' + (ok ? sg(h.rel, 2) : '-') + '</b><small>' + (ok ? 'avg' : 'no data') + '</small></span>' : '<span class="rt"><b class="' + cl(exp(h, par) - par) + '">' + sg(exp(h, par) - par, 2) + '</b><small>est</small></span>';
+    var len = o.ft ? o.ft + ' ft' : h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? '~' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'No map';
+    var score = ok || !h.geo ? '<span class="rt"><b class="' + (ok ? cl(h.rel) : '') + '">' + (ok ? sg(h.rel, 2) : '-') + '</b><small>' + (ok ? 'avg' : 'new') + '</small></span>' : '<span class="rt"><b class="' + cl(exp(h, par) - par) + '">' + sg(exp(h, par) - par, 2) + '</b><small>new</small></span>';
     return '<' + tag + (o.attr ? ' type="button" ' + o.attr : '') + ' class="hr"><span class="hri' + (badge ? '' : ' nobdg') + (o.attr ? '' : ' nochev') + '">' + (badge ? '<span class="bdg" style="background:' + col + '">' + o.n + '</span>' : '') +
       '<span class="mid"><b>' + (badge ? '' : '<i class="dot" style="background:' + col + '"></i>') + esc(short(id)) + '</b><small class="met">Par ' + par + ' \u00b7 ' + len + '</small>' + (o.use ? '<small>' + useLbl(id) + '</small>' : '') + (ex ? '<small>' + ex + '</small>' : '') + '</span>' + score + (o.attr ? '<span class="chev" aria-hidden="true">&rsaquo;</span>' : '') + '</span></' + tag + '>';
   }
@@ -1052,7 +1052,7 @@
     if ((lay[d] || {}).name) { h += '<div class="sub">' + esc(lay[d].name) + '</div>'; }
     h += '<button type="button" class="pri wide" data-a="loadh">Use this layout</button>';
     h += '<div class="sline"><span class="slt">' + (rr ? 'Team avg ' + sg(rr.avg_rel, 1) + ' \u00b7 Best ' + sg(rr.best_rel, 0) + ' \u00b7 ' + rr.teams + ' teams' : '<span class="pos">Not scored</span>') + ' \u00b7 Expected ' + sg(g.rel, 1) + '</span></div><div class="list">';
-    for (i = 0; i < 18; i++) { var rc = rpRec(d, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, use: true, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) + (rc.st === 'inferred' || rc.st === 'nearest' || rc.st === 'timeline' || rc.st === 'unclear' ? ' (' + rc.st + ')' : '') : rc && rc.st === 'ambiguous' ? 'Target position unresolved' : '' }); }
+    for (i = 0; i < 18; i++) { var rc = rpRec(d, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, use: true, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) : '' }); }
     return h + '</div></div>';
   }
   function histHtml() {
@@ -1313,12 +1313,8 @@
     var cur = st.slots[st.sel], tr = st.slots.slice(), a = grade(st.slots), b, i, dp = [], db = [], flags = [], o;
     tr[st.sel] = { id: ph.id, par: cur.par }; b = grade(tr);
     for (i = 0; i < 18; i++) { if (i !== st.sel) { o = H[st.slots[i].id]; if (canon(o.pad) === st.ep.pad) { dp.push(i + 1); } if (canon(o.bsk) === st.ep.bsk) { db.push(i + 1); } } }
-    if (!ph.occ.length) { flags.push('Unplayed pairing, playability unconfirmed'); }
-    if (!tested(ph)) { flags.push('Estimated stats'); }
-    if (!ph.geo) { flags.push('Unmapped'); } else if (ph.geo.pf === 'a' || ph.geo.bf === 'a') { flags.push('Approximate position'); }
     if (db.length) { flags.push('Basket also on hole ' + db.join(', ')); }
     if (dp.length) { flags.push('Pad also on hole ' + dp.join(', ')); }
-    if (isRet(ph)) { flags.push('Retired location'); }
     var h = '<div class="pv"><div class="ttl"><b>' + esc(short(ph.id)) + '</b></div><div class="facts">' + flags.map(function (x) { return '<span class="pos">' + x + '</span>'; }).join('') + '</div><div class="facts dl">';
     h += '<span>Length <b>' + (ph.geo ? ftOf(ph) + ' ft' : '-') + '</b></span><span>To par <b>' + sg(exp(ph, cur.par) - cur.par, 2) + '</b></span><span>Difficulty <b class="' + cl(b.rel - a.rel) + '">' + sg(b.rel - a.rel, 2) + '</b></span><span>Walk <b>' + (ph.geo ? sg(b.walk - a.walk, 1) + ' min' : '-') + '</b></span><span>Overlaps <b' + (b.cross > a.cross ? ' class="pos"' : '') + '>' + (ph.geo ? String(b.cross) : '-') + '</b></span>';
     return h + '</div><div class="tools-bar apb"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div></div>';
@@ -1330,11 +1326,8 @@
     if (!st.ep || st.epKey !== key) { st.ep = { pad: canon(ch.pad), bsk: canon(ch.bsk) }; st.epKey = key; }
     h += '<div class="ends">' + endSel('pad:', st.ep.pad, 'Pad', 'ipad') + endSel('bsk:', st.ep.bsk, 'Basket', 'ibsk') + '</div>';
     ph = preview(); if (ph) { h += previewHtml(ph); }
-    var u = USE[cur.id], pst = PST[cur.id] && PST[cur.id].pos, pk, pr = [], ap = ch.ap, info = [f(cgs.legs[st.sel], 1) + ' min walk in', u ? 'Used ' + usedTxt(cur.id) + ', last ' + fmtD(u.dates[0]) + (u.last === 0 ? '' : ' (' + u.last + (u.last === 1 ? ' round ago)' : ' rounds ago)')) : '<span class="pos">Never played</span>'];
-    if (!ch.geo) { info.push('Not mapped'); }
-    if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); pr.forEach(function (k) { info.push('Target ' + esc(k) + (k === PST[cur.id].cur ? ' (current)' : '') + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2)); }); if (ap) { info.push('Estimate ' + f(ap.ne, 0) + ' weighted scores, ' + Math.round(ap.same * 100) + '% at current target'); } }
-    if (m.tree) { info.push('Trees on line ' + m.tree); } if (m.ob) { info.push('OB on line ' + m.ob); } if (m.overlap) { info.push('Marked overlaps ' + m.overlap); }
-    h += '<div class="hmeta">' + info.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>';
+    var u = USE[cur.id], info = [f(cgs.legs[st.sel], 1) + ' min walk in', u ? 'Played ' + u.n + ' of ' + dates.length + ' rounds' : '<span class="pos">New hole</span>'];
+    h += '<div class="hmeta">' + info.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '<button type="button" class="lnk" data-a="detail">Details</button></div>';
     h += '<div class="seg tb" role="group" aria-label="Hole ' + (st.sel + 1) + ' tools">' + segBtn('data-it="swap"', st.it === 'swap', 'Swap') + segBtn('data-it="edit"', st.it === 'edit', 'Edit') + '</div>';
     if (st.it === 'edit') {
       h += '<div class="sub">Par</div><div class="seg" role="group" aria-label="Par">';
@@ -1377,6 +1370,25 @@
     var o = H[id], p; if (!o || st.sel < 0) { return; }
     st.ep = { pad: canon(o.pad), bsk: canon(o.bsk) }; p = preview(); st.hover = p ? p.id : null; renderAll(); $('sheet').scrollTop = 0;
   }
+  function detailHtml() {
+    var cur = st.slots[st.sel], ch = H[cur.id], u = USE[cur.id], pst = PST[cur.id] && PST[cur.id].pos, pr = [], pk, ap = ch.ap, m = marksOn(ch), ph = preview(), L = [];
+    if (u) { L.push('Played ' + usedTxt(cur.id) + ' rounds, last ' + fmtD(u.dates[0])); } else { L.push('Never played'); }
+    if (!ch.geo) { L.push('Not mapped'); } else if (ch.geo.pf === 'a' || ch.geo.bf === 'a') { L.push('Position is approximate'); }
+    if (!tested(ch)) { L.push('Scores are estimated'); }
+    if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); pr.forEach(function (k) { L.push('Target ' + esc(k) + (k === PST[cur.id].cur ? ' (current)' : '') + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2)); }); if (ap) { L.push('Estimate from ' + f(ap.ne, 0) + ' weighted scores, ' + Math.round(ap.same * 100) + '% at current target'); } }
+    if (m.tree) { L.push('Trees on line ' + m.tree); } if (m.ob) { L.push('OB on line ' + m.ob); } if (m.overlap) { L.push('Marked overlaps ' + m.overlap); }
+    if (isRet(ch)) { L.push('Retired location'); }
+    var h = popHead('Hole ' + (st.sel + 1) + ' details') + '<div class="hmeta dl">' + L.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>';
+    if (ph) {
+      L = [];
+      if (!ph.occ.length) { L.push('Unplayed pairing, playability unconfirmed'); }
+      if (!tested(ph)) { L.push('Estimated stats'); }
+      if (!ph.geo) { L.push('Unmapped'); } else if (ph.geo.pf === 'a' || ph.geo.bf === 'a') { L.push('Approximate position'); }
+      if (isRet(ph)) { L.push('Retired location'); }
+      h += '<div class="sub">' + esc(short(ph.id)) + '</div><div class="hmeta dl">' + (L.length ? L.map(function (t) { return '<span>' + t + '</span>'; }).join('') : '<span>No flags</span>') + '</div>';
+    }
+    return h;
+  }
   function autoHtml() {
     var h = popHead('Auto build'), i, lk = [];
     for (i = 0; i < 18; i++) { if (st.lock[i]) { lk.push(i + 1); } }
@@ -1400,7 +1412,7 @@
     if (st.view !== 'route') { st.pop = null; }
     var p = st.pop, o = $('pop'), b = $('popb'), top = b.scrollTop, same = b.getAttribute('data-p') === p;
     o.hidden = !p; b.setAttribute('data-p', p || '');
-    b.innerHTML = p === 'auto' ? autoHtml() : p === 'new' ? newHtml() : p === 'starts' ? sheetStarts() : p === 'stats' ? statsHtml() : '';
+    b.innerHTML = p === 'auto' ? autoHtml() : p === 'new' ? newHtml() : p === 'starts' ? sheetStarts() : p === 'stats' ? statsHtml() : p === 'detail' && st.sel >= 0 ? detailHtml() : '';
     b.scrollTop = same ? top : 0;
     if (p) { b.setAttribute('aria-label', b.querySelector('h2') ? b.querySelector('h2').textContent : 'Details'); if (!same) { b.focus(); } }
   }
@@ -1708,7 +1720,7 @@
       else if (a === 'undo') { undo(); }
       else if (s) { st.sort = s; st.swn = 6; renderSheet(); }
       else if (a === 'back') { back(); } else if (a === 'up') { move(-1); } else if (a === 'down') { move(1); }
-      else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'more') { st.pop = 'stats'; st.sel = -1; st.prev = null; renderAll(); }
+      else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'detail') { st.pop = 'detail'; renderAll(); } else if (a === 'more') { st.pop = 'stats'; st.sel = -1; st.prev = null; renderAll(); }
       else if (a === 'order') { applyOrder(); }
       else if (a === 'pm') { st.pm = !st.pm; renderSheet(); }
       else if (a === 'plp' || a === 'plg1' || a === 'plg2') { st.pm = false; renderSheet(); if (needName()) { return; } if (a === 'plp') { playerSheet(); } else { lightGuide(a === 'plg1' ? 1 : 2); } }
