@@ -165,15 +165,6 @@
     g.sd = Math.sqrt(g.rels.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / g.rels.length);
     return g;
   }
-  function objective(goal, g) {
-    if (goal === 'easier') { return -g.rel; }
-    if (goal === 'harder') { return g.rel; }
-    if (goal === 'birdies') { return g.bird; }
-    if (goal === 'faster') { return -(g.exp + 0.5 * g.par4); }
-    if (goal === 'walk') { return -g.walk; }
-    if (goal === 'safe') { return -(g.cross + g.walk * 0.001); }
-    return -(g.sd + 0.5 * Math.abs(g.front - g.back));
-  }
   var GOALS = [['easier', 'Easier', 'Lowest expected score'], ['harder', 'Harder', 'Highest expected score'], ['birdies', 'More birdies', 'Most birdie chances'], ['faster', 'Faster rounds', 'Fewest strokes, shortest holes'], ['balance', 'Even difficulty', 'Front and back nine matched'], ['walk', 'Less walking', 'Shortest total walk'], ['safe', 'No overlaps', 'Fewest crossing fairways']];
   function guideText(id, par) {
     var h = H[id]; if (composed(h)) { return pairName(h) + (par !== 3 ? ' (par ' + par + ')' : ''); }
@@ -185,9 +176,9 @@
   function bestOrder() {
     var n = 18, base = st.slots, gs = [], i, j, k, c, b, bc = 1e9, best = null, it, perm, imp, cost;
     for (i = 0; i < n; i++) { gs.push(H[base[i].id].geo); if (!gs[i]) { return null; } }
-    var S = [], C = [];
-    for (i = 0; i < n; i++) { S.push(walk(GEO.park, gs[i].p)); C.push([]); for (j = 0; j < n; j++) { C[i].push(i === j ? 0 : walk(gs[i].b, gs[j].p)); } }
-    function tot(p) { var t = S[p[0]], q; for (q = 1; q < n; q++) { t += C[p[q - 1]][p[q]]; } return t; }
+    var S = [], C = [], K = [];
+    for (i = 0; i < n; i++) { S.push(legCost(walk(GEO.park, gs[i].p))); C.push([]); K.push([]); for (j = 0; j < n; j++) { C[i].push(i === j ? 0 : walk(gs[i].b, gs[j].p)); K[i].push(sect(H[base[i].id]) === sect(H[base[j].id]) ? 0 : 0.7); } }
+    function tot(p) { var t = S[p[0]] + legCost(walk(gs[p[n - 1]].b, GEO.park)), q; for (q = 1; q < n; q++) { t += legCost(C[p[q - 1]][p[q]]) + K[p[q - 1]][p[q]]; } return t; }
     var seed = 7; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
     for (it = 0; it < 60; it++) {
       perm = []; for (i = 0; i < n; i++) { perm.push(i); }
@@ -208,50 +199,103 @@
     }
     return { perm: best, cost: bc };
   }
-  var bldCache = null;
-  function penalty(g) { return g.dup * 4 + g.cross * 2 + g.walk * 0.04 + g.untested * 3; }
-  function buildLayout(goal) {
-    var cand = pool.filter(function (p) { return p.n >= 8 && p.par && !isRet(p) && (!GEO || p.geo); }), cur = st.slots.slice(), cg = grade(cur),
-        cs = objective(goal, cg) - penalty(cg), best = cur.slice(), bs = cs, it, T, i, j, p, tr, tg, ts, used, k, N = 30000, seed = 11;
-    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
-    if (!cand.length) { return null; }
-    for (it = 0; it < N; it++) {
-      T = 0.6 * (1 - it / N) + 0.005; tr = cur.slice();
-      if (rnd() < 0.7) {
-        i = Math.floor(rnd() * 18); if (st.lock[i]) { continue; } p = cand[Math.floor(rnd() * cand.length)]; used = false;
-        for (k = 0; k < 18; k++) { if (tr[k].id === p.id) { used = true; } }
-        if (used) { continue; }
-        tr[i] = { id: p.id, par: p.par };
-      } else {
-        i = Math.floor(rnd() * 18); j = Math.floor(rnd() * 18); if (i === j || st.lock[i] || st.lock[j]) { continue; }
-        k = tr[i]; tr[i] = tr[j]; tr[j] = k;
-      }
-      tg = grade(tr); ts = objective(goal, tg) - penalty(tg);
-      if (ts >= cs || rnd() < Math.exp((ts - cs) / T)) { cur = tr; cs = ts; if (cs > bs) { bs = cs; best = cur.slice(); } }
-    }
+  /* ---- Routing: short basket-to-pad walks, one section of the course at a time ---- */
+  var LEG = 0.8, SECT = [[-40, 10], [-155, 35], [-215, -90], [-65, -100]], XC = {};
+  /* Positions 2 to 5 are down the hill (unsafe in the dark): never suggested, always selectable. Basket 5 is in use. */
+  function avoid(h) { return /^pad:[a-z]+-[2-5]$/.test(canon(h.pad)) || /^pad:[a-z]+-[2-5]$/.test(h.pad) || /^bsk:[2-4](-tall)?$/.test(canon(h.bsk)) || /^bsk:[2-4](-tall)?$/.test(h.bsk); }
+  function sect(h) {
+    var o = ll(GEO.park), p = ll(h.geo.p), q = ll(h.geo.b), x = (p[0] + q[0]) / 2 - o[0], y = (p[1] + q[1]) / 2 - o[1], i, d, best = 0, bd = 1e12;
+    for (i = 0; i < SECT.length; i++) { d = Math.pow(x - SECT[i][0], 2) + Math.pow(y - SECT[i][1], 2); if (d < bd) { bd = d; best = i; } }
     return best;
   }
-  function suggest(goal) {
-    var out = [], base = objective(goal, grade(st.slots)), i, j, p, g, trial, nb, pb;
+  function crosses(a, b) { var k = a.geo.p + a.geo.b + '>' + b.geo.p + b.geo.b; if (XC[k] === undefined) { XC[k] = geoStats([{ id: a.id }, { id: b.id }]).cross; } return XC[k]; }
+  function legCost(w) { return w + 4 * Math.max(0, w - LEG); }
+  function revisits(slots) {
+    var seen = {}, last = -1, n = 0, i, h, z;
+    for (i = 0; i < slots.length; i++) {
+      h = slots[i] && H[slots[i].id]; if (!h || !h.geo) { continue; }
+      z = sect(h); if (z !== last) { if (seen[z] && !(z === 0 && i >= 15)) { n++; } seen[z] = 1; last = z; }
+    }
+    return n;
+  }
+  /* How a hole sits in position i, judged against what comes before and after it. */
+  function fit(p, i, slots) {
+    var r = { i: 0, o: 0, x: 0, c: 0, ok: true }, j, h, from = null, to = null, cur = slots[i] && H[slots[i].id], ci = 0, co = 0, tr = slots.slice();
+    if (!p.geo || !GEO) { r.c = 1e6; r.ok = false; return r; }
+    if (i === 0) { from = GEO.park; } else { for (j = i - 1; j >= 0; j--) { h = slots[j] && H[slots[j].id]; if (h && h.geo) { from = h.geo.b; break; } } if (!from) { from = null; } }
+    if (i === 17) { to = GEO.park; } else { h = slots[i + 1] && H[slots[i + 1].id]; if (h && h.geo) { to = h.geo.p; } }
+    r.i = from ? walk(from, p.geo.p) : 0; r.o = to ? walk(p.geo.b, to) : 0; r.out = !!to;
+    if (cur && cur.geo) { ci = from ? walk(from, cur.geo.p) : 0; co = to ? walk(cur.geo.b, to) : 0; }
+    r.ok = r.i <= Math.max(1.2, ci) && r.o <= Math.max(1.2, co);
+    for (j = Math.max(0, i - 2); j <= Math.min(17, i + 2); j++) { h = j !== i && slots[j] && H[slots[j].id]; if (h && h.geo) { r.x += j < i ? crosses(h, p) : crosses(p, h); } }
+    tr[i] = { id: p.id, par: p.par };
+    r.c = legCost(r.i) + legCost(r.o) + 2.5 * revisits(tr) + 1.2 * r.x + (tested(p) ? 0 : 0.8);
+    return r;
+  }
+  function goalCost(goal, p, mean) {
+    var rel = exp(p, p.par) - p.par;
+    if (goal === 'easier') { return 3 * rel; }
+    if (goal === 'harder') { return -3 * rel; }
+    if (goal === 'birdies') { return -3 * bird(p); }
+    if (goal === 'faster') { return 1.5 * (exp(p, p.par) + 0.5 * (p.par >= 4 ? 1 : 0)) + p.geo.d / 150; }
+    if (goal === 'balance') { return 7 * Math.abs(rel - mean); }
+    return 0;
+  }
+  function buildLayout(goal) {
+    if (!GEO) { return null; }
+    var cand = pool.filter(function (p) { return p.geo && p.par && p.n >= 8 && !p.syn && !isRet(p) && !isDup(p) && !avoid(p) && p.id.indexOf('unresolved') < 0 && p.id.indexOf('temp') < 0; });
+    var mean = 0, k, tries = [[1.1, 1], [1.4, 1], [1.4, 2], [1.8, 2], [2.6, 2], [99, 3]], t, res;
+    for (k = 0; k < cand.length; k++) { mean += (exp(cand[k], cand[k].par) - cand[k].par) / cand.length; }
+    for (t = 0; t < tries.length; t++) { res = route(goal, cand, mean, tries[t][0], tries[t][1]); if (res) { return res; } }
+    return null;
+  }
+  function route(goal, cand, mean, cap, padMax) {
+    var WIDTH = 260, beam = [{ s: [], b: {}, p: {}, u: {}, c: 0, z: -1, seen: 0, par4: 0, f: 0, nb: 0 }], i, j, k, s, p, next, locked, lockB = {}, lockI = {}, leg, home, z, c, back, x, pad, bsk, per, out, h, nb, w;
+    for (i = 0; i < 18; i++) { if (st.lock[i] && st.slots[i]) { h = H[st.slots[i].id]; lockB[canon(h.bsk)] = i; lockI[h.id] = i; } }
     for (i = 0; i < 18; i++) {
-      for (j = 0; j < pool.length; j++) {
-        p = pool[j];
-        if (p.n < 12 || isRet(p) || inLayout(p.id, i)) { continue; }
-        nb = i < 17 ? H[st.slots[i + 1].id].bsk : null; pb = i > 0 ? H[st.slots[i - 1].id].bsk : null;
-        if (p.bsk === nb || p.bsk === pb) { continue; }
-        trial = st.slots.slice(); trial[i] = { id: p.id, par: p.par };
-        g = objective(goal, grade(trial)) - base;
-        if (g > 0.001) { out.push({ i: i, to: p.id, gain: g }); }
+      locked = st.lock[i] && st.slots[i] ? H[st.slots[i].id] : null; next = [];
+      nb = i < 17 && st.lock[i + 1] && st.slots[i + 1] ? H[st.slots[i + 1].id] : null;
+      for (j = 0; j < beam.length; j++) {
+        s = beam[j];
+        for (k = 0; k < (locked ? 1 : cand.length); k++) {
+          p = locked || cand[k]; pad = canon(p.pad); bsk = canon(p.bsk);
+          if (!locked && (s.u[p.id] || s.b[bsk] || lockB[bsk] !== undefined || lockI[p.id] !== undefined || (s.p[pad] || 0) >= padMax)) { continue; }
+          leg = 0; c = 0; z = s.z; x = 0; back = 0;
+          if (p.geo) {
+            h = i ? H[s.s[i - 1].id] : null;
+            leg = i === 0 ? walk(GEO.park, p.geo.p) : (h.geo ? walk(h.geo.b, p.geo.p) : 0);
+            if (!locked && leg > (i === 0 ? Math.max(cap, 1.5) : cap)) { continue; }
+            if (!locked && nb && nb.geo && walk(p.geo.b, nb.geo.p) > cap) { continue; }
+            home = walk(p.geo.b, GEO.park);
+            if (!locked && i === 17 && home > Math.max(cap, 1.5)) { continue; }
+            z = sect(p); if (z !== s.z && (s.seen & (1 << z)) && !(z === 0 && i >= 15)) { back = 1; }
+            if (back && !locked && s.nb >= (cap < 99 ? 1 : 18)) { continue; }
+            for (w = Math.max(0, i - 2); w < i; w++) { h = H[s.s[w].id]; if (h.geo) { x += crosses(h, p); } }
+            c = legCost(leg) * (goal === 'walk' ? 6 : 1) + 8 * back + x * (goal === 'safe' ? 12 : goal === 'walk' ? 0.4 : 1.8) + (z !== s.z ? 1.2 : 0);
+            if (i >= 15) { c += home * (i - 14) * 0.5; }
+          }
+          c += goalCost(goal, p.geo ? p : { geo: { d: 0 }, par: p.par, n: p.n, avg: p.avg }, mean) + (tested(p) ? 0 : 1.5) + (s.p[pad] ? 2 : 0) + (p.par >= 4 && s.par4 >= 3 ? 1.5 : 0);
+          per = exp(p, st.lock[i] ? st.slots[i].par : p.par) - (st.lock[i] ? st.slots[i].par : p.par);
+          out = s.c + c;
+          if (goal === 'balance' && i === 17) { out += 4 * Math.abs(s.f - (s.r + per - s.f)); }
+          next.push({ from: s, p: p, c: out, z: z, per: per, nb: s.nb + back });
+        }
+      }
+      if (!next.length) { return null; }
+      next.sort(function (a, b) { return a.c - b.c; });
+      beam = []; var count = {};
+      for (j = 0; j < next.length && beam.length < WIDTH; j++) {
+        x = next[j]; s = x.from; p = x.p; k = p.id + '|' + x.z + '|' + x.nb;
+        count[k] = (count[k] || 0) + 1; if (count[k] > 12) { continue; }
+        var o = { s: s.s.concat([{ id: p.id, par: locked ? st.slots[i].par : p.par }]), b: Object.create(s.b), p: Object.create(s.p), u: Object.create(s.u), c: x.c, z: x.z, seen: s.seen | (x.z >= 0 ? 1 << x.z : 0), par4: s.par4 + (p.par >= 4 ? 1 : 0), r: (s.r || 0) + x.per, f: i < 9 ? (s.f || 0) + x.per : s.f, nb: x.nb };
+        o.b[canon(p.bsk)] = 1; o.p[canon(p.pad)] = (s.p[canon(p.pad)] || 0) + 1; o.u[p.id] = 1; beam.push(o);
       }
     }
-    out.sort(function (a, b) { return b.gain - a.gain; });
-    var seen = {}, seenTo = {}, res = [];
-    for (i = 0; i < out.length && res.length < 10; i++) { if (!seen[out[i].i] && !seenTo[out[i].to]) { seen[out[i].i] = 1; seenTo[out[i].to] = 1; res.push(out[i]); } }
-    return res;
+    return beam[0].s;
   }
   var RP = null, PST = {}, POS = null, RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
   var map = null, L = window.L, layers = { all: null, route: null, ghost: null, hov: null, pins: null, marks: null, me: null, tgt: null, xs: null }, MAPOK = false;
-  function short(id) { return composed(H[id]) ? pairName(H[id]) : H[id].label.replace(/\s*\(.*\)\s*$/, ''); }
+  function short(id) { return composed(H[id]) ? pairName(H[id]) : nf(H[id].label.replace(/\s*\(.*\)\s*$/, '')); }
   function ftOf(p) { return p.geo ? (p.geo.pf === 'a' || p.geo.bf === 'a' ? 'approx ' : '') + Math.round(p.geo.d * 3.28084 / 5) * 5 : '-'; }
   function rank(rel) { var r = 1, i; for (i = 0; i < histRel.length; i++) { if (histRel[i] < rel) { r++; } } return r; }
   function snap() { hist.push(JSON.stringify(st.slots)); if (hist.length > 50) { hist.shift(); } st.note = null; }
@@ -375,8 +419,12 @@
 
   function mxy(a) { return [a[1] * 111320 * Math.cos(33.698 * Math.PI / 180), a[0] * 111320]; }
   function mdist(a, b) { var u = mxy(a), v = mxy(b); return Math.sqrt(Math.pow(u[0] - v[0], 2) + Math.pow(u[1] - v[1], 2)); }
-  function tname(id) { if (MG.nm[id]) { return MG.nm[id]; } var n = id.replace(/^(pad|bsk):/, '').replace(/^new-/, '').replace(/-/g, ' '); return n.charAt(0).toUpperCase() + n.slice(1); }
-  function tlabel(id) { var k = id.indexOf('pad:') === 0 ? 'Pad ' : id.indexOf('bsk:') === 0 ? 'Basket ' : ''; return k + (MG.nm[id] || id.replace(/^(pad|bsk):/, '').replace(/-/g, ' ')); }
+  function nf(s) { return String(s).replace(/\b(main|short|long) (\d+)\b/gi, function (m, k, n) { return n + ' ' + k.toLowerCase(); }); }
+  function tname(id) { if (MG.nm[id]) { return nf(MG.nm[id]); } var n = id.replace(/^(pad|bsk):/, '').replace(/^new-/, '').replace(/-/g, ' '); return nf(n.charAt(0).toUpperCase() + n.slice(1)); }
+  /* Numbered spots in numerical order, then practice baskets, then named spots. */
+  function spotKey(id) { var n = tname(id), m = /^(\d+)(?: (main|short|long|tall))?/.exec(n), p = /^practice (\d+)/i.exec(n); if (m) { return [0, +m[1], { main: 0, short: 1, long: 2, tall: 3 }[m[2]] || 0, n]; } return p ? [1, +p[1], 0, n] : [2, 0, 0, n.toLowerCase()]; }
+  function bySpot(a, b) { var x = spotKey(a.id), y = spotKey(b.id), i; for (i = 0; i < 4; i++) { if (x[i] !== y[i]) { return x[i] < y[i] ? -1 : 1; } } return 0; }
+  function tlabel(id) { var k = id.indexOf('pad:') === 0 ? 'Pad ' : id.indexOf('bsk:') === 0 ? 'Basket ' : ''; return k + nf(MG.nm[id] || id.replace(/^(pad|bsk):/, '').replace(/-/g, ' ')); }
   function composed(h) { return !!(h.syn || canon(h.pad) !== h.pad || canon(h.bsk) !== h.bsk || MG.nm[h.pad] || MG.nm[h.bsk]); }
   function pairName(h) { var bn = tname(canon(h.bsk)); return tname(canon(h.pad)) + ' to ' + (/^\d+$/.test(bn) ? 'Basket ' : '') + bn; }
   function sb(method, url, body, cb) {
@@ -619,7 +667,7 @@
     var id = t.id, h = '', r = refs(id), others, o, x, al = Object.keys(MG.m).filter(function (k) { return canon(k) === id; });
     if (!t.ret) {
       h += '<div class="sub">Title</div><div class="tools-bar"><input id="rn" type="text" aria-label="Title" value="' + esc(st.rn === undefined ? tname(id) : st.rn) + '" autocomplete="off"><button type="button" data-a="rename">Rename</button></div>';
-      others = targets().filter(function (q) { return q.id !== id && q.id.slice(0, 4) === id.slice(0, 4) && !q.ret; }).sort(function (a, b) { return tname(a.id) < tname(b.id) ? -1 : 1; });
+      others = targets().filter(function (q) { return q.id !== id && q.id.slice(0, 4) === id.slice(0, 4) && !q.ret; }).sort(bySpot);
       var here = tpos(t);
       h += '<div class="sub">Merge</div><div class="fld one"><select id="mw" aria-label="Merge with">' + opt('', 'Merge with', !st.mw);
       others.forEach(function (q) { var p = tpos(q); h += opt(q.id, tname(q.id) + (here && p ? ' · ' + Math.round(mdist(here, p) * 3.28084) + ' ft' : ''), st.mw === q.id); });
@@ -809,7 +857,7 @@
     function add(x) { if (!x || seen[x] || MG.m[x] || MG.rt[x] || x.indexOf('unresolved') >= 0 || x.indexOf('temp') >= 0 || x.indexOf('pad:') !== 0) { return; } seen[x] = 1; k = posKey(x); if (k) { out.push({ id: x, w: walk(lk, k) }); } }
     for (i = 0; i < pool.length; i++) { add(canon(pool[i].pad)); }
     for (pid in pins) { if (pins.hasOwnProperty(pid)) { add(pid); } }
-    out.sort(function (a, b) { return a.w - b.w; });
+    out.sort(bySpot);
     return out;
   }
   function bskList(padId) {
@@ -823,7 +871,7 @@
     }
     for (i = 0; i < pool.length; i++) { add(canon(pool[i].bsk)); }
     for (pid in pins) { if (pins.hasOwnProperty(pid)) { add(pid); } }
-    pair.sort(function (a, b) { return a.d - b.d; }); rest.sort(function (a, b) { return a.d - b.d; });
+    pair.sort(bySpot); rest.sort(bySpot);
     return { pair: pair, rest: rest };
   }
   function selHole() {
@@ -835,23 +883,18 @@
     return h;
   }
   function defPar(h) { return h.geo && !h.syn ? h.par : h.geo && h.geo.d * 3.28084 > 350 ? 4 : 3; }
-  function flow(id, par) {
-    var c = dc(-1, st.bi, { id: id, par: par }), gs = geoStats(c.s), g = H[id].geo, n = c.pos;
-    return { i: gs.legs[n], o: n < c.s.length - 1 ? gs.legs[n + 1] : 0, x: (gs.hit[n] || []).length, e: g && st.bi >= 15 ? walk(g.b, GEO.park) : 0 };
-  }
   function suggestNext() {
     var d = D(), ub = usedB(), used = {}, out = [], i, p, fl, c, par4 = 0, pv = null, pv2 = null, j;
     for (i = 0; i < 18; i++) { if (d[i] && i !== st.bi) { used[d[i].id] = 1; if (d[i].par >= 4) { par4++; } } }
     for (j = st.bi - 1; j >= 0; j--) { if (d[j]) { if (!pv) { pv = d[j]; } else if (!pv2) { pv2 = d[j]; } } }
     for (i = 0; i < pool.length; i++) {
-      p = pool[i]; if (!p.geo || used[p.id] || ub[canon(p.bsk)] || p.syn || isDup(p)) { continue; }
-      fl = flow(p.id, p.par);
-      c = fl.i + fl.o * 0.7 + 2 * fl.x + (st.bi >= 15 ? fl.e * (st.bi >= 16 ? 1 : 0.4) : 0);
+      p = pool[i]; if (!p.geo || used[p.id] || ub[canon(p.bsk)] || p.syn || isDup(p) || isRet(p) || avoid(p)) { continue; }
+      fl = fit(p, st.bi, d);
+      c = fl.c + (st.bi === 15 || st.bi === 16 ? walk(p.geo.b, GEO.park) * (st.bi - 14) * 0.3 : 0);
       if (pv && pv2 && pv.par === p.par && pv2.par === p.par) { c += 0.8; }
       if (p.par >= 4 && par4 >= 3) { c += 1.5; }
       if (pv && holeRel(pv) > 0.1 && exp(p, p.par) - p.par > 0.1) { c += 0.6; }
       if (USE[p.id] && USE[p.id].last === 0) { c += 0.5; }
-      if (!tested(p)) { c += 0.7; }
       if (pv && pv.par !== p.par) { c -= 0.2; }
       if (!USE[p.id]) { c -= 0.2; }
       out.push({ p: p, c: c, fl: fl, pv: pv });
@@ -916,7 +959,7 @@
       if (b.pad) {
         bl = bskList(b.pad);
         if (bl.pair.length) { h += '<optgroup label="Played from this pad">'; for (i = 0; i < bl.pair.length; i++) { h += opt(bl.pair[i].id, tname(bl.pair[i].id) + ' · ' + Math.round(bl.pair[i].d / 5) * 5 + ' ft', b.bsk === bl.pair[i].id); } h += '</optgroup>'; }
-        h += '<optgroup label="Other baskets by distance">'; for (i = 0; i < bl.rest.length; i++) { h += opt(bl.rest[i].id, tname(bl.rest[i].id) + ' · ' + Math.round(bl.rest[i].d / 5) * 5 + ' ft', b.bsk === bl.rest[i].id); } h += '</optgroup>';
+        h += '<optgroup label="Other baskets">'; for (i = 0; i < bl.rest.length; i++) { h += opt(bl.rest[i].id, tname(bl.rest[i].id) + ' · ' + Math.round(bl.rest[i].d / 5) * 5 + ' ft', b.bsk === bl.rest[i].id); } h += '</optgroup>';
       }
       h += '</select><button type="button" data-a="newbsk">New basket</button></div>';
       sh = selHole();
@@ -924,7 +967,7 @@
         h += '<div class="sub">Par</div><div class="chips">';
         for (i = 3; i <= 5; i++) { h += '<button type="button" data-bpar="' + i + '" aria-pressed="' + (b.par === i) + '">Par ' + i + '</button>'; }
         h += '</div><div class="list">';
-        fl = sh.geo ? flow(sh.id, b.par) : null;
+        fl = sh.geo ? fit(sh, st.bi, d) : null;
         h += holeRow(sh.id, b.par, { use: true, extra: sh.syn ? 'New combination \u00b7 no history' : '' }) + '</div>';
         if (fl) { h += '<div class="facts"><span>Walk in ' + f(fl.i, 1) + ' min</span>' + (fl.o ? '<span>Walk out ' + f(fl.o, 1) + ' min</span>' : '') + '<span class="' + (fl.x ? 'pos' : '') + '">' + fl.x + ' overlap' + (fl.x === 1 ? '' : 's') + '</span></div>'; }
         h += '<div class="tools-bar"><button type="button" class="pri" data-a="dadd">' + (cur ? 'Replace hole ' : 'Set as hole ') + (st.bi + 1) + '</button>' + (cur ? '<button type="button" data-a="drm">Clear hole</button>' : '') + '</div>';
@@ -933,7 +976,7 @@
     var sg0 = st.cr || st.bt !== 'sug' ? [] : suggestNext();
     if (!st.cr && st.bt === 'sug') { h += '<div class="list">';
     for (i = 0; i < sg0.length; i++) {
-      h += holeRow(sg0[i].p.id, sg0[i].p.par, { use: true, attr: 'data-sg="' + esc(sg0[i].p.id) + '"', extra: sg0[i].tags.map(function (t) { return '<span class="tg' + (t === 'Best fit' ? ' top' : '') + '">' + t + '</span>'; }).join('') + 'Walk in ' + f(sg0[i].fl.i, 1) + ' min' + (sg0[i].fl.x ? ' · <span class="ox"><i>X</i>' + sg0[i].fl.x + ' overlap' + (sg0[i].fl.x > 1 ? 's' : '') + '</span>' : '') });
+      h += holeRow(sg0[i].p.id, sg0[i].p.par, { use: true, attr: 'data-sg="' + esc(sg0[i].p.id) + '"', extra: sg0[i].tags.map(function (t) { return '<span class="tg' + (t === 'Best fit' ? ' top' : '') + '">' + t + '</span>'; }).join('') + walkTxt(sg0[i].fl) + (sg0[i].fl.x ? ' · <span class="ox"><i>X</i>' + sg0[i].fl.x + ' overlap' + (sg0[i].fl.x > 1 ? 's' : '') + '</span>' : '') });
     }
     h += '</div>';
       if (cur) { h += '<div class="tools-bar"><button type="button" data-a="drm">Clear hole</button></div>'; } }
@@ -1254,7 +1297,7 @@
   function endSel(kind, val, label, domId) {
     var here = tpos(tgtObj(kind === 'pad:' ? st.ep.bsk : st.ep.pad) || { id: '', holes: [] }), a, h;
     a = targets().filter(function (t) { return t.id.indexOf(kind) === 0 && (!t.ret || t.id === val); }).map(function (t) { var p = tpos(t); return { id: t.id, d: here && p ? mdist(here, p) * 3.28084 : null }; });
-    a.sort(function (x, y) { return (x.d === null ? 1e9 : x.d) - (y.d === null ? 1e9 : y.d) || (x.id < y.id ? -1 : 1); });
+    a.sort(bySpot);
     h = '<label class="end"><span>' + label + '</span><select id="' + domId + '">';
     a.forEach(function (x) { h += opt(x.id, tname(x.id) + (x.d === null ? '' : ' · ' + Math.round(x.d) + ' ft'), x.id === val); });
     return h + '</select></label>';
@@ -1296,7 +1339,7 @@
       h += '<div class="list swl">';
       for (i = 0; i < n; i++) {
         p = list[i];
-        h += holeRow(p.id, p.par, { use: true, attr: 'data-sw="' + esc(p.id) + '" aria-pressed="' + !!(ph && ph.id === p.id) + '"', extra: FT[p.id] && FT[p.id].x ? '<span class="ox"><i>X</i>' + FT[p.id].x + (FT[p.id].x > 1 ? ' overlaps' : ' overlap') + '</span>' : '' });
+        h += holeRow(p.id, p.par, { use: true, attr: 'data-sw="' + esc(p.id) + '" aria-pressed="' + !!(ph && ph.id === p.id) + '"', extra: FT[p.id] ? (alsoOn(p).length ? 'Basket also on hole ' + alsoOn(p).join(', ') + ' \u00b7 ' : '') + walkTxt(FT[p.id]) + (FT[p.id].x ? ' \u00b7 <span class="ox"><i>X</i>' + FT[p.id].x + (FT[p.id].x > 1 ? ' overlaps' : ' overlap') + '</span>' : '') : '' });
       }
       if (!list.length) { h += '<div class="empty">No matches</div>'; }
       h += '</div>';
@@ -1305,22 +1348,25 @@
     if (ph) { h += previewHtml(ph); }
     return h;
   }
+  function alsoOn(p) { var o = [], i, b = canon(p.bsk); for (i = 0; i < 18; i++) { if (i !== st.sel && canon(H[st.slots[i].id].bsk) === b) { o.push(i + 1); } } return o; }
   function swapList() {
-    var cur = st.slots[st.sel], ch = H[cur.id], FT = {};
-    var list = pool.filter(function (p) { return !isRet(p) && (st.all || tested(p)) && !inLayout(p.id, st.sel) && p.id !== cur.id && (!st.q || p.label.toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
-    list.forEach(function (p) {
-      var tr = st.slots.slice(), gs; tr[st.sel] = { id: p.id, par: p.par };
-      if (!p.geo) { FT[p.id] = null; return; }
-      gs = geoStats(tr); FT[p.id] = { i: gs.legs[st.sel], o: st.sel < 17 ? gs.legs[st.sel + 1] : 0, x: (gs.hit[st.sel] || []).length };
-      FT[p.id].c = FT[p.id].i + FT[p.id].o + 2 * FT[p.id].x + (tested(p) ? 0 : 0.5);
-    });
+    var cur = st.slots[st.sel], FT = {};
+    var q = st.q.toLowerCase();
+    /* Suggestions leave out the down-the-hill spots; search finds everything. A basket already in the layout ranks lower. */
+    var list = pool.filter(function (p) { return !isRet(p) && (st.all || tested(p) || q) && !inLayout(p.id, st.sel) && p.id !== cur.id && (q ? (short(p.id) + ' ' + p.label).toLowerCase().indexOf(q) >= 0 : !avoid(p)); });
+    list.forEach(function (p) { var r = p.geo ? fit(p, st.sel, st.slots) : null; if (r && alsoOn(p).length) { r.c += 1.5; } FT[p.id] = r; });
     list.sort(function (a, b) {
-      if (st.sort === 'fit') { if (!FT[a.id] || !FT[b.id]) { return (FT[a.id] ? 0 : 1) - (FT[b.id] ? 0 : 1); } return FT[a.id].c - FT[b.id].c; }
+      var x = FT[a.id], y = FT[b.id];
+      if (!x || !y) { return (x ? 0 : 1) - (y ? 0 : 1); }
+      if (st.sort === 'fit') { return x.c - y.c; }
+      if (x.ok !== y.ok) { return x.ok ? -1 : 1; }
+      if (!x.ok) { return x.c - y.c; }
       if (st.sort === 'bird') { return (b.bird || 0) - (a.bird || 0); }
       var u = exp(a, a.par) - a.par, w = exp(b, b.par) - b.par; return st.sort === 'hard' ? w - u : u - w;
     });
     list.FT = FT; return list;
   }
+  function walkTxt(r) { return 'Walk ' + f(r.i, 1) + ' in' + (r.out ? ', ' + f(r.o, 1) + ' out' : '') + ' min'; }
   function swPreview(id) {
     var o = H[id], p; if (!o || st.sel < 0) { return; }
     st.ep = { pad: canon(o.pad), bsk: canon(o.bsk) }; p = preview(); st.hover = p ? p.id : null; renderAll();
