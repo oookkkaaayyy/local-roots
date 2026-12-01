@@ -259,7 +259,7 @@
   function inLayout(id, except) { for (var i = 0; i < 18; i++) { if (i !== except && st.slots[i].id === id) { return true; } } return false; }
   function loadBase(d) { st.base = d; st.slots = seq[d].map(function (s) { return { id: s.id, par: s.par }; }); baseGrade = grade(st.slots); st.sel = -1; st.view = 'route'; st.prev = null; st.lock = {}; st.note = null; hist = []; save(); }
   function ll2(k) { var n = GEO.nodes[k]; return [n[0], n[1]]; }
-  function relColor(r, ok) { if (!ok) { return '#9a9a9a'; } return r < -0.15 ? '#8fcf8f' : r < 0.15 ? '#e9d39b' : '#e2a066'; }
+  function relColor(r, ok) { return window.HoleMap.relColor(r, ok); }
   function holeRel(s) { var h = H[s.id]; return exp(h, s.par) - s.par; }
   function setCollapsed(c) { document.body.setAttribute('data-sheet', c ? 'min' : 'open'); if (map) { setTimeout(function () { map.invalidateSize(); }, 60); } }
   function rpRec(d, k) { var r = RP && RP.rounds && RP.rounds[d]; return r ? r[String(k + 1)] || null : null; }
@@ -300,26 +300,16 @@
       p = ll2(G[i].p); b = ll2(G[i].b);
       var col = o.ghost ? '#c9b4f0' : relColor(holeRel(slots[i]), tested(h)), sel = !o.ghost && i === st.sel, dim = !o.ghost && st.sel >= 0 && st.sel < slots.length && !sel;
       if (sel) { L.polyline([ll2(prevB), p], { color: '#f4e9d6', weight: 2, opacity: 0.85, dashArray: '2 6', interactive: false }).addTo(group); }
-      if (!o.ghost && !dim) { L.polyline([p, b], { color: sel ? '#f4e9d6' : '#1d1812', weight: sel ? 11 : 7, opacity: 0.9, lineCap: 'round', interactive: false }).addTo(group); }
-      var ln = L.polyline([p, b], { color: col, weight: sel ? 6 : 4, opacity: dim ? 0.3 : 0.95, dashArray: o.ghost ? '8 6' : null, lineCap: 'round' }).addTo(group);
-      if (!o.ghost) { (function (k) { ln.on('click', function () { pick(k); }); })(i); }
-      if (!sel) {
-        var cm = L.marker(b, { icon: L.divIcon({ className: 'pin cup' + (dim ? ' dim' : ''), html: '<span style="border-color:' + col + '"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false, interactive: !o.ghost }).addTo(group);
-        if (!o.ghost) { (function (k) { cm.on('click', function () { pick(k); }); })(i); }
-      }
       var gn = grp[G[i].p], fa = 2 * Math.PI * gi[i] / gn - Math.PI / 2, fx = gn > 1 && !sel ? Math.round(Math.cos(fa) * (gn > 3 ? 26 : 19)) : 0, fy = gn > 1 && !sel ? Math.round(Math.sin(fa) * (gn > 3 ? 26 : 19)) : 0;
-      var ic = L.divIcon({ className: 'pin pad' + (sel ? ' sel' : '') + (dim ? ' dim' : '') + (o.ghost ? ' gh' : ''), html: '<span style="background:' + col + '">' + (o.nums ? o.nums[i] : i + 1) + '</span>', iconSize: [28, 28], iconAnchor: [14 - fx, 14 - fy] });
-      var m = L.marker(p, { icon: ic, keyboard: false, draggable: !!sel, zIndexOffset: sel ? 1000 : 0 }).addTo(group);
-      if (!o.ghost) { (function (k) { m.on('click', function () { pick(k); }); })(i); }
-      if (sel) {
-        (function (hh) {
-          m.bindTooltip('Drag to move pad', { direction: 'top', offset: [0, -14] });
-          m.on('dragend', function (ev) { var q = ev.target.getLatLng(); setTimeout(function () { movePoint(hh.pad, q.lat, q.lng); }, 0); });
-          var bm = L.marker(b, { icon: L.divIcon({ className: 'pin cup sel', html: '<span style="border-color:' + col + '">' + (i + 1) + '</span>', iconSize: [32, 32], iconAnchor: [16, 16] }), draggable: true, keyboard: false, zIndexOffset: 1100 }).addTo(group);
-          bm.bindTooltip('Drag to move basket', { direction: 'top', offset: [0, -14] });
-          bm.on('dragend', function (ev) { var q = ev.target.getLatLng(); setTimeout(function () { movePoint(hh.bsk, q.lat, q.lng); }, 0); });
-        })(h);
-      }
+      /* shared hole drawing; editing is the layer added here (select, drag pad and basket) */
+      (function (k, hh, isSel) {
+        var m = window.HoleMap.hole(group, { p: p, b: b, col: col, n: o.nums ? o.nums[k] : k + 1 }, {
+          sel: isSel, dim: dim, ghost: o.ghost, dx: fx, dy: fy, hit: st.view !== 'pins', on: o.ghost ? null : function () { pick(k); },
+          dragPad: isSel ? function (la, lo) { movePoint(hh.pad, la, lo); } : null,
+          dragCup: isSel ? function (la, lo) { movePoint(hh.bsk, la, lo); } : null
+        });
+        if (isSel) { m.pad.bindTooltip('Drag to move pad', { direction: 'top', offset: [0, -14] }); m.cup.bindTooltip('Drag to move basket', { direction: 'top', offset: [0, -14] }); }
+      })(i, h, sel);
       prevB = G[i].b;
     }
   }
@@ -345,8 +335,7 @@
   }
   function initMap() {
     if (!L || !GEO) { return; }
-    map = L.map('map', { zoomControl: true, attributionControl: true, maxZoom: 20, zoomSnap: 0.5 }); attachMapX();
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 19, maxZoom: 20, attribution: 'Esri' }).addTo(map);
+    map = window.HoleMap.base('map', { zoomControl: true, attributionControl: true }); attachMapX();
     layers.all = L.layerGroup().addTo(map); layers.route = L.layerGroup().addTo(map); layers.ghost = L.layerGroup().addTo(map); layers.hov = L.layerGroup().addTo(map); layers.xs = L.layerGroup().addTo(map); layers.pins = L.layerGroup().addTo(map); layers.marks = L.layerGroup().addTo(map); layers.tgt = L.layerGroup().addTo(map); layers.me = L.layerGroup().addTo(map);
     var k, kp = []; for (k in GEO.nodes) { if (GEO.nodes.hasOwnProperty(k)) { kp.push(ll2(k)); } }
     map.fitBounds(L.latLngBounds(kp), { padding: [20, 20], animate: false });
@@ -491,8 +480,8 @@
   function drawMe() {
     if (!map || !me) { return; }
     layers.me.clearLayers();
-    L.circle([me.lat, me.lon], { radius: me.acc, color: '#7fb2ff', weight: 1, fillColor: '#7fb2ff', fillOpacity: 0.12, interactive: false }).addTo(layers.me);
-    L.circleMarker([me.lat, me.lon], { radius: 7, color: '#1d1812', weight: 2, fillColor: '#7fb2ff', fillOpacity: 1, interactive: false }).addTo(layers.me);
+    L.circle([me.lat, me.lon], { radius: me.acc, color: '#5fd4c4', weight: 1, opacity: 0.7, fillColor: '#5fd4c4', fillOpacity: 0.12, interactive: false }).addTo(layers.me);
+    L.marker([me.lat, me.lon], { icon: L.divIcon({ className: 'mx-me', html: '<b></b><span></span>', iconSize: [34, 34], iconAnchor: [17, 17] }), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(layers.me);
   }
   function drawUnused() {
     var used = {}, i, h;
@@ -580,9 +569,9 @@
   function sgShow() { if (!layers.sg && map) { layers.sg = L.layerGroup().addTo(map); } if (layers.sg) { layers.sg.clearLayers(); if (st.view === 'pins' && st.pf === 'sugg') { SG.filter(function (q) { return q.status === SGF; }).forEach(function (g) { L.circleMarker([g.lat, g.lon], { radius: 7, color: '#1d1812', weight: 2, fillColor: '#e9a8d4', fillOpacity: 0.95 }).addTo(layers.sg); if (g.lat2 != null) { L.polyline([[g.lat, g.lon], [g.lat2, g.lon2]], { color: '#e9a8d4', weight: 3, dashArray: '6 6' }).addTo(layers.sg); } }); } } }
   setTimeout(function () { sgLoad(); }, 1500);
   function pinsHtml() {
-    var h = sheetHead('Locations', st.tgt ? true : false, 'List'), i, a, t, pos, d, label;
+    var h = sheetHead('Spots', st.tgt ? true : false, 'List'), i, a, t, pos, d, label;
     if (st.pf === 'dup' && !st.tgt) { return dupHtml(); }
-    if (!st.tgt) { h += '<div class="chips"><button type="button" data-pf="need" aria-pressed="' + (st.pf === 'need') + '">Needs location</button><button type="button" data-pf="all" aria-pressed="' + (st.pf === 'all') + '">All</button><button type="button" data-pf="marks" aria-pressed="' + (st.pf === 'marks') + '">Trees and OB</button><button type="button" data-pf="dup" aria-pressed="' + (st.pf === 'dup') + '">Merge ' + (reviewPairs('pad:').length + reviewPairs('bsk:').length) + '</button><button type="button" data-pf="ret" aria-pressed="' + (st.pf === 'ret') + '">Retired ' + targets().filter(function (x) { return x.ret; }).length + '</button><button type="button" data-pf="new" aria-pressed="' + (st.pf === 'new') + '">Add new</button><button type="button" data-pf="sugg" aria-pressed="' + (st.pf === 'sugg') + '">Suggestions ' + SG.filter(function (g) { return g.status === 'new'; }).length + '</button></div>'; }
+    if (!st.tgt) { h += '<div class="chips"><button type="button" data-pf="need" aria-pressed="' + (st.pf === 'need') + '">Unplaced</button><button type="button" data-pf="all" aria-pressed="' + (st.pf === 'all') + '">All</button><button type="button" data-pf="marks" aria-pressed="' + (st.pf === 'marks') + '">Trees and OB</button><button type="button" data-pf="dup" aria-pressed="' + (st.pf === 'dup') + '">Duplicates ' + (reviewPairs('pad:').length + reviewPairs('bsk:').length) + '</button><button type="button" data-pf="ret" aria-pressed="' + (st.pf === 'ret') + '">Retired ' + targets().filter(function (x) { return x.ret; }).length + '</button><button type="button" data-pf="new" aria-pressed="' + (st.pf === 'new') + '">Add new</button><button type="button" data-pf="sugg" aria-pressed="' + (st.pf === 'sugg') + '">Suggestions ' + SG.filter(function (g) { return g.status === 'new'; }).length + '</button></div>'; }
     if (st.pf === 'sugg' && !st.tgt) { return suggHtml(h); }
     if (st.tgt) {
       t = tgtObj(st.tgt); pos = t ? tpos(t) : null;
@@ -596,7 +585,7 @@
       if (st.nn == null || st.nnA) { st.nn = autoName(st.nk === 'bsk' ? 'bsk' : 'pad'); st.nnA = true; }
       var nid, nl = [];
       h += '<div class="chips"><button type="button" data-nk="pad" aria-pressed="' + (st.nk !== 'bsk') + '">Pad</button><button type="button" data-nk="bsk" aria-pressed="' + (st.nk === 'bsk') + '">Basket</button></div>';
-      h += '<div class="tools-bar"><input id="nn" type="text" placeholder="Name" aria-label="Point name" value="' + esc(st.nn || '') + '" autocomplete="off"></div>';
+      h += '<div class="tools-bar"><input id="nn" type="text" placeholder="Spot title" aria-label="Spot title" value="' + esc(st.nn || '') + '" autocomplete="off"></div>';
       h += '<div class="tools-bar"><button type="button" class="pri" data-a="place"' + (st.nn ? '' : ' disabled') + '>Place at crosshair</button><button type="button" data-a="here"' + (me && st.nn ? '' : ' disabled') + '>My location</button></div><div class="list">';
       for (nid in pins) { if (pins.hasOwnProperty(nid) && nid.indexOf(':new-') > 0) { nl.push(nid); } }
       for (i = 0; i < nl.length; i++) { h += '<div class="row"><span class="l">' + esc(tlabel(nl[i].replace(':new-', ':'))) + '</span><span class="v">' + pins[nl[i]][0].toFixed(5) + ', ' + pins[nl[i]][1].toFixed(5) + '</span><span class="v"></span><span class="v"></span></div>'; }
@@ -629,7 +618,7 @@
   function manageHtml(t) {
     var id = t.id, h = '', r = refs(id), others, o, x, al = Object.keys(MG.m).filter(function (k) { return canon(k) === id; });
     if (!t.ret) {
-      h += '<div class="sub">Name</div><div class="tools-bar"><input id="rn" type="text" aria-label="Name" value="' + esc(st.rn === undefined ? tname(id) : st.rn) + '" autocomplete="off"><button type="button" data-a="rename">Rename</button></div>';
+      h += '<div class="sub">Title</div><div class="tools-bar"><input id="rn" type="text" aria-label="Title" value="' + esc(st.rn === undefined ? tname(id) : st.rn) + '" autocomplete="off"><button type="button" data-a="rename">Rename</button></div>';
       others = targets().filter(function (q) { return q.id !== id && q.id.slice(0, 4) === id.slice(0, 4) && !q.ret; }).sort(function (a, b) { return tname(a.id) < tname(b.id) ? -1 : 1; });
       var here = tpos(t);
       h += '<div class="sub">Merge</div><div class="fld one"><select id="mw" aria-label="Merge with">' + opt('', 'Merge with', !st.mw);
@@ -906,10 +895,10 @@
     var d = D(), n = cnt(), c = dc(-1, -1, null), g = n ? grade(c.s) : null, h = sheetHead('New layout', false), i, b = st.bp, sh, pl, bl, fl, cur = d[st.bi];
     h += '<div class="ttl"><b>' + n + ' of 18 holes set</b><span><span id="cloud">' + (st.cloud === 'saved' ? 'Saved to cloud' : st.cloud === 'offline' ? 'Offline, saved on this device' : st.cloud === 'saving' ? 'Saving' : '') + '</span></span></div>';
     h += stripHtml();
-    if (n) { h += '<div class="cards">' + statCell('Vs par', sg(g.rel, 1), 'holes set', '') + statCell('Walk', f(g.walk, 0) + ' min', 'holes set', '') + statCell('Overlaps', g.cross, 'crossing fairways', g.cross ? 'pos' : '') + statCell('Par', g.par, n + ' holes', '') + '</div>'; }
+    if (n) { h += '<div class="cards">' + statCell('Score', sg(g.rel, 1), 'holes set', '') + statCell('Walk', f(g.walk, 0) + ' min', 'holes set', '') + statCell('Overlaps', g.cross, 'crossing fairways', g.cross ? 'pos' : '') + statCell('Par', g.par, n + ' holes', '') + '</div>'; }
     h += '<div class="card"><div class="ttl"><b>Hole ' + (st.bi + 1) + (cur ? ': ' + esc(short(cur.id)) : '') + '</b><span>' + (cur ? 'Set' : 'Empty') + '</span></div>';
     if (st.cr) {
-      h += '<div class="sub">New ' + (st.cr.k === 'pad' ? 'pad' : 'basket') + '</div><div class="tools-bar"><input id="cn" type="text" placeholder="Name" aria-label="Name" value="' + esc(st.cr.name) + '" autocomplete="off"></div>';
+      h += '<div class="sub">New ' + (st.cr.k === 'pad' ? 'pad' : 'basket') + '</div><div class="tools-bar"><input id="cn" type="text" placeholder="Spot title" aria-label="Spot title" value="' + esc(st.cr.name) + '" autocomplete="off"></div>';
       h += '<div class="tools-bar"><button type="button" class="pri" data-a="crok"' + (st.cr.name ? '' : ' disabled') + '>Confirm crosshair location</button><button type="button" data-a="crme"' + (me && st.cr.name ? '' : ' disabled') + '>My location</button><button type="button" data-a="crx">Cancel</button></div>';
     } else {
       pl = padList();
@@ -997,7 +986,7 @@
     var h, i, d, r, lay = enc.layouts || {}, sl;
     if (st.hd) {
       sl = seq[st.hd]; var g = grade(sl), rr = RD[st.hd];
-      h = sheetHead(st.hd, true, 'History');
+      h = sheetHead(fmtD(st.hd), true, 'History');
       h += '<div class="sub">' + esc((lay[st.hd] || {}).name || '') + '</div>';
       h += '<div class="cards">' + (rr ? statCell('Team avg', sg(rr.avg_rel, 1), 'to par, actual', '') + statCell('Best team', sg(rr.best_rel, 0), 'to par', '') + statCell('Teams', rr.teams, 'played', '') : statCell('Results', 'None yet', 'not scored', 'pos')) + statCell('Expected', sg(g.rel, 1), 'to par, model', '') + '</div>';
       h += '<div class="list">';
@@ -1020,7 +1009,7 @@
   function dsub(d, unit) { return d === null ? 'same as start' : sg(d, 1) + (unit || '') + ' vs start'; }
   function scoreHtml(g, b) {
     var n = histRel.length + 1, h = '<div class="cards">' + statCell('Vs par', sg(g.rel, 1), dsub(dd(g.rel, b.rel)), cl(dd(g.rel, b.rel) || 0)) + statCell('Walk', f(g.walk, 0) + ' min', dsub(dd(g.walk, b.walk), ' min'), '') +
-      statCell('Overlaps', g.cross, 'crossing fairways', g.cross ? 'pos' : '') + statCell('Difficulty', rank(g.rel) + ' of ' + n, '1 = easiest layout', '') + '</div>';
+      statCell('Overlaps', g.cross, 'crossing fairways', g.cross ? 'pos' : '') + statCell('Rank', rank(g.rel) + ' of ' + n, '1 = easiest', '') + '</div>';
     if (st.more) {
       h += '<div class="cards">' + statCell('Expected score', f(g.exp, 1), 'team strokes', '') + statCell('Birdie chances', f(g.bird, 1), 'per round', '') + statCell('Front 9', sg(g.front, 1), 'to par', '') + statCell('Back 9', sg(g.back, 1), 'to par', '') +
         statCell('Hard holes', g.hard, '15%+ bogeys', '') + statCell('Par', g.par, 'total', '') + statCell('Untested', g.untested, 'few rounds played', g.untested ? 'pos' : '') + statCell('Throw', Math.round(g.ft / 10) * 10, 'feet total', '') + '</div>';
@@ -1220,9 +1209,10 @@
   }
   function printBar() {
     var ic = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-    return '<input id="ptt" type="text" maxlength="40" placeholder="Layout name (required)" required value="' + esc(st.pt || '') + '" aria-label="Layout name"><button type="button" class="ib" data-a="pm" aria-label="Print" aria-expanded="' + (!!st.pm) + '">' + ic + '</button>' + (st.pm ? '<div class="pm"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>' : '');
+    return '<label class="nmf"><span>Layout title</span><input id="ptt" type="text" maxlength="40" placeholder="Required" required value="' + esc(st.pt || '') + '" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"></label><button type="button" class="ib pb" data-a="pm" aria-label="Print" aria-expanded="' + (!!st.pm) + '">' + ic + '<span>Print</span></button>' + (st.pm ? '<div class="pm"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>' : '');
   }
   function routeHtml() {
+    if (!st.slots || !st.slots[17]) { return ''; } /* saved state can answer before the course data has loaded */
     var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), h = '', i, s;
     if (st.note) { h += '<div class="note"><span>' + esc(st.note.t) + '</span><strong class="' + cl(st.note.d) + '">' + sg(st.note.d, 1) + ' to par</strong><button type="button" data-a="undo">Undo</button></div>'; }
     h += '<div class="rbar"><button type="button" class="pri" data-a="newl">' + (cnt() ? 'Continue ' + cnt() + '/18' : 'New layout') + '</button>' + printBar() + '</div>';
@@ -1331,10 +1321,34 @@
     if (st.focusQ) { var q = $('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } st.focusQ = false; }
   }
   function renderBase() {
-    var h = '<option value="">New blank layout</option>', i;
-    for (i = 0; i < dates.length; i++) { h += '<option value="' + dates[i] + '"' + (dates[i] === st.base ? ' selected' : '') + '>From ' + dates[i] + '</option>'; }
+    var h = '<option value="">Blank layout</option>', i;
+    for (i = 0; i < dates.length; i++) { h += '<option value="' + dates[i] + '"' + (dates[i] === st.base ? ' selected' : '') + '>Start: ' + fmtD(dates[i]) + '</option>'; }
     $('base').innerHTML = h;
   }
+  /* Typing on a phone: size the page to what the keyboard leaves visible and keep the field in view. */
+  function keyboardFit() {
+    var vv = window.visualViewport, b = document.body, field = null, timer = 0;
+    if (!(window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 700px)').matches)) { return; }
+    function isText(e) { return e && e.tagName === 'INPUT' && (e.type === 'text' || e.type === 'search'); }
+    var full = 0, wide = 0;
+    function height() { return vv ? vv.height : window.innerHeight; }
+    function measure() { if (window.innerWidth !== wide) { wide = window.innerWidth; full = 0; } if (!field) { full = Math.max(window.innerHeight, height()); } }
+    function fit() {
+      measure();
+      if (!field) { return; }
+      if (full - height() < 150) { b.removeAttribute('data-kb'); b.style.top = b.style.height = b.style.bottom = ''; return; }
+      b.setAttribute('data-kb', '1');
+      if (vv) { b.style.top = vv.offsetTop + 'px'; b.style.height = vv.height + 'px'; b.style.bottom = 'auto'; }
+      setTimeout(function () { var f = document.activeElement; if (isText(f)) { f.scrollIntoView({ block: 'center' }); window.scrollTo(0, 0); } }, 60);
+    }
+    function off() { field = null; b.removeAttribute('data-kb'); b.style.top = b.style.height = b.style.bottom = ''; window.scrollTo(0, 0); if (map) { setTimeout(function () { map.invalidateSize(); }, 80); } }
+    document.addEventListener('focusin', function (e) { if (!isText(e.target) || !e.target.closest('#sheet')) { return; } clearTimeout(timer); field = e.target; fit(); setTimeout(fit, 350); });
+    document.addEventListener('focusout', function () { clearTimeout(timer); timer = setTimeout(function () { var f = document.activeElement; if (!isText(f)) { off(); } }, 250); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && isText(e.target)) { e.target.blur(); } });
+    measure(); window.addEventListener('resize', fit);
+    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  }
+  keyboardFit();
   function renderAll() { renderSheet(); drawAll(); drawMap(); drawPins(); sgShow(); $('undo').disabled = !hist.length; shellSync(); if (FULL && FE) { fsFollowSoon(); } }
   function pick(i) { st.sel = st.sel === i ? -1 : i; st.view = 'route'; st.ep = null; st.xp = false; st.hover = null; st.focus = st.sel >= 0; setCollapsed(false); renderAll();   showInline(); }
   function showInline() { var sh = $('sheet'), r = sh.querySelector('[aria-expanded="true"][data-i]'), a, b, p; if (!r) { return; } a = sh.getBoundingClientRect(); b = r.getBoundingClientRect(); p = r.nextElementSibling.getBoundingClientRect(); if (b.top < a.top || p.top + 110 > a.bottom) { sh.scrollTop += b.top - a.top - 4; } }
@@ -1345,7 +1359,7 @@
       var before = grade(st.slots).rel, r = buildLayout(goal), lab = goal, k;
       for (k = 0; k < GOALS.length; k++) { if (GOALS[k][0] === goal) { lab = GOALS[k][1]; } }
       st.busy = null;
-      if (r) { snap(); st.slots = r.slice(); st.note = { t: 'Auto: ' + lab, d: grade(r).rel - before }; st.view = 'route'; st.sel = -1; st.fit = true; save(); }
+      if (r) { snap(); st.slots = r.slice(); st.note = { t: 'Auto build: ' + lab, d: grade(r).rel - before }; st.view = 'route'; st.sel = -1; st.fit = true; save(); }
       renderAll();
     }, 40);
   }

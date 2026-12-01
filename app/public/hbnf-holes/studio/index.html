@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HBNF Layouts"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="/hbnf-holes/studio/vendor/leaflet.css">
 <link rel="stylesheet" href="/hbnf-holes/shell.css">
+<link rel="stylesheet" href="https://round.hbnightflyers.com/holemap.css?v=17">
+<style>.hbnf-studio{--text:var(--ink)}</style>
 <style>
 @font-face{font-family:Cabin;src:url('/fonts/cabin-latin-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Cabin;src:url('/fonts/cabin-latin-700.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -148,19 +150,13 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .inl{border:1px solid #c9b4f0;border-radius:10px;padding:8px;margin:0 0 4px;min-width:0}.hbnf-studio .ends{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:8px}.hbnf-studio .end{min-width:0}.hbnf-studio .end span{display:block;color:var(--muted);font-size:.8rem;margin-bottom:3px}.hbnf-studio .end select,.hbnf-studio .fld.one select{width:100%}.hbnf-studio .fld.one{grid-template-columns:minmax(0,1fr)}
 .hbnf-studio .hr.nobdg{grid-template-columns:minmax(0,1fr) auto 14px}
 .hbnf-studio .pin.bk span{border-radius:6px;width:auto;min-width:26px;height:26px;padding:0 6px;background:#f4e9d6;border-color:#1d1812;font-size:12px;cursor:move}
-.hbnf-studio .pin.sel span{cursor:move}
+.hbnf-studio .hmp-pin.sel span{cursor:move}
 .leaflet-tooltip{background:#292119;color:#f4e9d6;border:1px solid #5a4a38;font:400 13px Cabin,Arial,sans-serif;box-shadow:none}
 .leaflet-tooltip-top:before{border-top-color:#5a4a38}
 .hbnf-studio .pin{background:none;border:0}
 .hbnf-studio .pin span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #1d1812;color:#1d1812;font:700 13px Cabin,Arial,sans-serif;box-shadow:0 0 0 1px #0008}
 .hbnf-studio .pin.sel span{width:34px;height:34px;margin:-3px;border-color:#f4e9d6;font-size:15px}
-.hbnf-studio .pin.gh span{border-style:dashed;border-color:#c9b4f0}
 .hbnf-studio .pin.park span{background:#f4e9d6}
-.hbnf-studio .pin.pad span{width:24px;height:24px;margin:2px;border-radius:5px;font-size:13px}
-.hbnf-studio .pin.pad.sel span{width:32px;height:32px;margin:-2px;font-size:15px}
-.hbnf-studio .pin.cup span{width:18px;height:18px;border-width:4px;background:#f4e9d6}
-.hbnf-studio .pin.cup.sel span{width:32px;height:32px;border-width:5px;font-size:13px}
-.hbnf-studio .pin.dim{opacity:.4}
 .hbnf-studio .pin.mk.xo span{width:16px;height:16px;border-width:1px;border-radius:3px;font-size:11px}
 .hbnf-studio .pin.un span{width:16px;height:16px;margin:5px;background:#1d181299;border:2px dashed #f4e9d6}
 .hbnf-studio .pin.upad span{border-radius:3px}
@@ -172,16 +168,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
 .hbnf-studio .leaflet-container{font-family:Cabin,Arial,sans-serif;background:#1d1812}
 .hbnf-studio [hidden]{display:none!important}
-.hbnf-studio .mx-me{background:none;border:0}
-.hbnf-studio .mx-me b{position:absolute;left:7px;top:7px;width:20px;height:20px;border-radius:50%;background:#5fd4c4;border:3px solid #1d1812;box-shadow:0 0 0 2px #f4e9d6,0 0 8px #000a}
-.hbnf-studio .mx-menu{position:absolute;z-index:960;min-width:11em;background:rgba(24,22,18,.96);border:1px solid var(--line);border-radius:.8em;padding:.35em;box-shadow:0 4px 18px #000a}
-.hbnf-studio .mx-t{white-space:pre-line;text-align:center;font-size:.8em;color:var(--muted);padding:.3em .4em .4em}
-.hbnf-studio .mx-b{display:block;width:100%;min-height:2.6em;margin:.2em 0 0;border-radius:.6em;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:.9em}
-.hbnf-studio .mx-b.go{background:#dccfb6;color:#1d1812;border-color:#dccfb6}
-.hbnf-studio .mx-b.mx-x{color:var(--muted)}
-.hbnf-studio .mx-pick{position:absolute;z-index:960;left:50%;bottom:3.6em;transform:translateX(-50%);background:rgba(24,22,18,.96);border:1px solid var(--line);border-radius:1.4em;padding:.3em .4em .3em 1em;font-size:.85em;white-space:nowrap}
-.hbnf-studio .mx-pick .mx-b{display:inline-block;width:auto;min-height:2em;margin:0 0 0 .6em;padding:0 .9em;border-radius:1em}
-.hbnf-studio .mx-toast{position:absolute;z-index:970;left:50%;bottom:3.4em;transform:translateX(-50%);background:rgba(24,22,18,.96);border:1px solid var(--line);border-radius:1.2em;padding:.4em 1.1em;font-size:.9em}
 /* v42 map shell: shared map look (round, bullseye, expand), collapsing map, full screen */
 .hbnf-studio .mctl{position:absolute;z-index:900;display:flex;flex-direction:column;gap:8px}
 .hbnf-studio .mctl.tr{right:10px;top:10px}
@@ -319,6 +305,13 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .facts.dl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 8px;font-size:.85rem;color:var(--muted)}
 .hbnf-studio .facts.dl b{color:var(--ink)}
 .hbnf-studio .facts.dl b.pos{color:#e9d39b}
+.hbnf-studio .rbar{flex-wrap:wrap}.hbnf-studio .rbar .nmf{order:-1}.hbnf-studio .rbar .nmf{flex:1 0 100%;display:flex;flex-direction:column;gap:4px;min-width:0}.hbnf-studio .rbar .nmf span{font-size:.82rem;color:var(--muted)}.hbnf-studio .rbar .nmf input{flex:none;width:100%;box-sizing:border-box;font-size:16px;min-height:48px}
+.hbnf-studio .rbar .pri{flex:1 1 0}.hbnf-studio .rbar .ib.pb{flex:1 1 0;width:auto;gap:8px}
+.hbnf-studio input[type=text],.hbnf-studio input[type=search]{font-size:16px}
+/* keyboard open: the page fits the visible area and the field being typed in stays on screen */
+body.hbnf-studio[data-kb="1"] .bar,body.hbnf-studio[data-kb="1"] .mapwrap,body.hbnf-studio[data-kb="1"] .panel .tabs{display:none}
+body.hbnf-studio[data-kb="1"] .panel{flex:1 1 auto;height:auto;max-height:none;min-height:0}
+body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;padding-top:12px}
 </style>
 <script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));d.firstChild.style.height=d.lastChild.style.height='1px';document.documentElement.appendChild(d);var ok=d.scrollHeight===3;document.documentElement.removeChild(d);if(!ok){document.documentElement.className+=' nogap';}}catch(e){}})();</script>
 </head>
@@ -340,10 +333,11 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 <div id="tchip" class="tchip" hidden><svg viewBox="0 0 22 22" width="20" height="20" aria-hidden="true"><circle cx="11" cy="8.5" r="7" fill="#2f5d3a" stroke="#f4e9d6" stroke-width="1.2"/><rect x="9.6" y="14" width="2.8" height="6" fill="#5a4330"/></svg><span class="sp"></span><button type="button" data-t="add">Add</button><button type="button" id="tdel" data-t="del" disabled>Delete</button><button type="button" data-t="done">Done</button></div>
 <div id="help" class="mhelp" hidden role="dialog" aria-label="Map help"><div><b>Hold map</b><span>Suggest a pad, basket or fix</span></div><div><b>Hold pin</b><span>Report wrong spot or throw</span></div></div>
 <div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fse" class="fb fe" aria-pressed="false">Edit</button><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
- <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="pinsBtn" aria-pressed="false">Locations</button><button type="button" id="histBtn" aria-pressed="false">History</button></div><div id="sheet"></div></div>
+ <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">My layout</button><button type="button" id="auto" aria-pressed="false">Auto build</button><button type="button" id="pinsBtn" aria-pressed="false">Spots</button><button type="button" id="histBtn" aria-pressed="false">History</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
-<script src="/hbnf-holes/studio/vendor/mapx.js?v=3" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=63"></script>
+<script src="https://round.hbnightflyers.com/holemap.js?v=16"></script>
+<script src="https://round.hbnightflyers.com/mapx.js?v=4" async></script>
+<script src="/hbnf-holes/studio/studio.js?v=66"></script>
 </body>
 </html>
