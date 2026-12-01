@@ -1270,12 +1270,18 @@
   function actBtn(a, label, path, extra) { return '<button type="button" data-a="' + a + '"' + (extra || '') + '><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em>' + label + '</em></span></button>'; }
   function printBar() {
     return '<label class="nmf"><span>Layout name</span><input id="ptt" type="text" maxlength="40" placeholder="' + esc(histTitle() || 'Name this layout') + '" value="' + esc(st.pt || '') + '" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"></label><div class="actbar">' +
-      actBtn('newl', cnt() ? 'Draft ' + cnt() + '/18' : 'New', "M12 5v14M5 12h14") + actBtn('auto', 'Auto build', "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z", ' id="auto"') + actBtn('starts', 'Start holes', "M6 21V4M6 4h12l-3 4 3 4H6") + actBtn('pm', 'Print', "M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z", ' aria-label="Print" aria-expanded="' + (!!st.pm) + '"') + '</div>' +
+      actBtn('auto', 'Auto build', "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z", ' id="auto" class="pri"') + actBtn('newl', cnt() ? 'Draft ' + cnt() + '/18' : 'New', "M12 5v14M5 12h14") + actBtn('starts', 'Start holes', "M6 21V4M6 4h12l-3 4 3 4H6") + actBtn('pm', 'Print', "M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z", ' aria-label="Print" aria-expanded="' + (!!st.pm) + '"') + '</div>' +
       (st.pm ? '<div class="pm"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights \u00b7 1 person</button><button type="button" data-a="plg2">Lights \u00b7 2 people</button></div>' : '');
   }
   function routeHtml() {
     if (!st.slots || !st.slots[17]) { return ''; } /* saved state can answer before the course data has loaded */
     var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), h = '', i, s;
+    if (st.sel >= 0) {
+      s = st.slots[st.sel];
+      return '<div class="list" role="list"><div class="hd"><button type="button" class="bk" data-a="hback" aria-label="Back to layout">Done</button><h2>' + (st.it === 'edit' ? 'Edit' : 'Swap') + ' hole ' + (st.sel + 1) + '</h2><span class="stp"><button type="button" data-a="hprev" aria-label="Previous hole"' + (st.sel === 0 ? ' disabled' : '') + '>&lsaquo;</button><button type="button" data-a="hnext" aria-label="Next hole"' + (st.sel === 17 ? ' disabled' : '') + '>&rsaquo;</button></span></div>' +
+        holeRow(s.id, s.par, { n: st.sel + 1, attr: 'data-i="' + st.sel + '" aria-expanded="true"', extra: (cg.hit[st.sel] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[st.sel].join(', ') + '</span>' : '') + (st.lock[st.sel] ? (cg.hit[st.sel] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') }) +
+        '<div class="inl" role="group" aria-label="Hole ' + (st.sel + 1) + '">' + inlineHtml() + '</div></div>';
+    }
     h += '<div class="rbar">' + printBar() + '</div>';
     if (st.note) { h += '<div class="note"><span>' + esc(st.note.t) + '</span><strong class="' + cl(st.note.d) + '">' + sg(st.note.d, 1) + ' to par</strong><button type="button" data-a="undo">Undo</button></div>'; }
     h += scoreHtml(g) + '<div class="list" role="list">';
@@ -1317,13 +1323,13 @@
     h += '<span>Length <b>' + (ph.geo ? ftOf(ph) + ' ft' : '-') + '</b></span><span>To par <b>' + sg(exp(ph, cur.par) - cur.par, 2) + '</b></span><span>Difficulty <b class="' + cl(b.rel - a.rel) + '">' + sg(b.rel - a.rel, 2) + '</b></span><span>Walk <b>' + (ph.geo ? sg(b.walk - a.walk, 1) + ' min' : '-') + '</b></span><span>Overlaps <b' + (b.cross > a.cross ? ' class="pos"' : '') + '>' + (ph.geo ? String(b.cross) : '-') + '</b></span>';
     return h + '</div><div class="tools-bar apb"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div></div>';
   }
-  function applyPair() { var h = preview(); if (!h) { return; } snap(); keepHole(h); st.slots[st.sel] = { id: h.id, par: st.slots[st.sel].par }; st.hover = null; st.ep = null; save(); st.focus = true; renderAll(); }
+  function applyPair() { var h = preview(), i0 = st.sel, b0; if (!h) { return; } b0 = grade(st.slots).rel; snap(); keepHole(h); st.slots[i0] = { id: h.id, par: st.slots[i0].par }; st.hover = null; st.ep = null; st.note = { t: 'Hole ' + (i0 + 1) + ': ' + short(h.id), d: grade(st.slots).rel - b0 }; st.flash = i0; st.sel = -1; st.pop = null; save(); renderAll(); }
   function segBtn(attr, on, label) { return '<button type="button" ' + attr + ' aria-pressed="' + !!on + '">' + label + '</button>'; }
   function inlineHtml() {
     var cur = st.slots[st.sel], ch = H[cur.id], cgs = geoStats(st.slots), i, h = '', m = marksOn(ch), key = st.sel + '|' + cur.id + '|' + canon(ch.pad) + '|' + canon(ch.bsk), ph;
     if (!st.ep || st.epKey !== key) { st.ep = { pad: canon(ch.pad), bsk: canon(ch.bsk) }; st.epKey = key; }
     h += '<div class="ends">' + endSel('pad:', st.ep.pad, 'Pad', 'ipad') + endSel('bsk:', st.ep.bsk, 'Basket', 'ibsk') + '</div>';
-    ph = preview();
+    ph = preview(); if (ph) { h += previewHtml(ph); }
     var u = USE[cur.id], pst = PST[cur.id] && PST[cur.id].pos, pk, pr = [], ap = ch.ap, info = [f(cgs.legs[st.sel], 1) + ' min walk in', u ? 'Used ' + usedTxt(cur.id) + ', last ' + fmtD(u.dates[0]) + (u.last === 0 ? '' : ' (' + u.last + (u.last === 1 ? ' round ago)' : ' rounds ago)')) : '<span class="pos">Never played</span>'];
     if (!ch.geo) { info.push('Not mapped'); }
     if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); pr.forEach(function (k) { info.push('Target ' + esc(k) + (k === PST[cur.id].cur ? ' (current)' : '') + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2)); }); if (ap) { info.push('Estimate ' + f(ap.ne, 0) + ' weighted scores, ' + Math.round(ap.same * 100) + '% at current target'); } }
@@ -1346,7 +1352,6 @@
       h += '</div>';
       if (list.length > n) { h += '<button type="button" class="wide" data-a="swmore">Show more</button>'; }
     }
-    if (ph) { h += previewHtml(ph); }
     return h;
   }
   function alsoOn(p) { var o = [], i, b = canon(p.bsk); for (i = 0; i < 18; i++) { if (i !== st.sel && Math.abs(i - st.sel) < GAP && canon(H[st.slots[i].id].bsk) === b) { o.push(i + 1); } } return o; }
@@ -1370,7 +1375,7 @@
   function walkTxt(r) { return 'Walk ' + f(r.i, 1) + ' in' + (r.out ? ', ' + f(r.o, 1) + ' out' : '') + ' min'; }
   function swPreview(id) {
     var o = H[id], p; if (!o || st.sel < 0) { return; }
-    st.ep = { pad: canon(o.pad), bsk: canon(o.bsk) }; p = preview(); st.hover = p ? p.id : null; renderAll();
+    st.ep = { pad: canon(o.pad), bsk: canon(o.bsk) }; p = preview(); st.hover = p ? p.id : null; renderAll(); $('sheet').scrollTop = 0;
   }
   function autoHtml() {
     var h = popHead('Auto build'), i, lk = [];
@@ -1384,8 +1389,10 @@
     renderPop();
     var vk = st.view + '|' + st.tgt + '|' + st.pf + '|' + st.tk + '|' + cnt() + '|' + st.bi + '|' + (st.cr ? st.cr.k : '') + '|' + st.bt;
     $('sheet').innerHTML = h;
+    document.body.setAttribute('data-mode', st.view === 'route' && st.sel >= 0 ? 'hole' : 'layout');
     if (vk !== st.vk) { st.vk = vk; $('sheet').scrollTop = 0; }
     $('layoutTab').setAttribute('aria-pressed', st.view !== 'pins' && st.view !== 'hist'); $('pinsBtn').setAttribute('aria-pressed', st.view === 'pins'); $('histBtn').setAttribute('aria-pressed', st.view === 'hist');
+    if (st.flash !== undefined && st.flash !== null) { var fr = $('sheet').querySelector('[data-i="' + st.flash + '"]'); st.flash = null; if (fr) { fr.className += ' flash'; var sh0 = $('sheet'); sh0.scrollTop += fr.getBoundingClientRect().top - sh0.getBoundingClientRect().top - 90; } }
     if (st.focusL) { var lq = $('lq'); if (lq) { lq.focus(); lq.setSelectionRange(lq.value.length, lq.value.length); } st.focusL = false; }
     if (st.focusQ) { var q = $('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } st.focusQ = false; }
   }
@@ -1431,7 +1438,7 @@
   })();
   function renderAll() { renderSheet(); drawAll(); drawMap(); drawPins(); sgShow(); $('undo').disabled = !hist.length; shellSync(); if (FULL && FE) { fsFollowSoon(); } }
   function pick(i) { st.sel = st.sel === i ? -1 : i; st.it = 'swap'; st.swn = 6; st.q = ''; st.view = 'route'; st.pop = null; st.ep = null; st.xp = false; st.hover = null; st.focus = st.sel >= 0; setCollapsed(false); renderAll();   showInline(); }
-  function showInline() { var sh = $('sheet'), r = sh.querySelector('[aria-expanded="true"][data-i]'); if (r) { sh.scrollTop += r.getBoundingClientRect().top - sh.getBoundingClientRect().top - 4; } }
+  function showInline() { $('sheet').scrollTop = 0; }
   function replaceWith(id) { snap(); st.slots[st.sel] = { id: id, par: H[id].par }; st.hover = null; save(); st.focus = true; renderAll(); }
   function runAuto(goal) {
     st.busy = goal; renderSheet();
@@ -1652,6 +1659,9 @@
       if (aa === 'rename' && st.tgt) { var nv = String(st.rn === undefined ? tname(st.tgt) : st.rn).replace(/^\s+|\s+$/g, '').slice(0, 40); if (nv) { mgSet('nm', st.tgt, nv); st.rn = undefined; saveMG(); } renderAll(); return; }
       if (aa === 'retire' && st.tgt) { var rr = refs(st.tgt); if (!rr.cur.length && !rr.draft.length) { mgSet('rt', st.tgt, 1); saveMG(); } renderAll(); return; }
       if (aa === 'restore' && st.tgt) { mgSet('rt', st.tgt, null); saveMG(); renderAll(); return; }
+      if (aa === 'hback') { st.sel = -1; st.ep = null; st.hover = null; st.flash = null; renderAll(); return; }
+      if (aa === 'hprev' && st.sel > 0) { pick(st.sel - 1); return; }
+      if (aa === 'hnext' && st.sel < 17) { pick(st.sel + 1); return; }
       if (aa === 'iapply') { applyPair(); return; }
       if (aa === 'icancel') { st.ep = null; st.hover = null; renderAll(); return; }
       if (aa === 'xp') { st.xp = !st.xp; renderAll(); return; }

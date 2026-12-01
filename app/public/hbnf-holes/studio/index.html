@@ -346,6 +346,55 @@ body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;
 .hbnf-studio .popb .ph{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
 .hbnf-studio .popb .ph h2{margin:0}
 .hbnf-studio .pfs{display:block;width:100%;min-height:44px;margin:0 0 8px;-webkit-appearance:none;appearance:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:700 .95rem Cabin,Arial,sans-serif;padding:0 32px 0 10px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9cebb'/%3E%3C/svg%3E") no-repeat right 12px center}
+
+/* v78 guided hole editor and hierarchy */
+.hbnf-studio .hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;background:#3b3350;border:1px solid #c9b4f0;border-radius:10px;padding:4px 6px;margin:0 0 8px}
+.hbnf-studio .hd h2{flex:1 1 auto;margin:0;text-align:center;font-size:1rem;min-width:0}
+.hbnf-studio .hd .bk{flex:none;min-height:44px;background:transparent;border-color:transparent;color:#e9ddff}
+.hbnf-studio .hd .stp{flex:none;display:flex}
+.hbnf-studio .hd .stp button{min-width:44px;min-height:44px;padding:0;margin-left:6px;font-size:1.3rem;background:#4a4062;border-color:#c9b4f0}
+.hbnf-studio .hd .stp button[disabled]{opacity:.45}
+.hbnf-studio .hd + .hr{border-color:#c9b4f0}
+.hbnf-studio .inl{background:#2b2437;border:2px solid #c9b4f0}
+.hbnf-studio .actbar{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}
+.hbnf-studio .actbar button{background:transparent;border-color:transparent;color:var(--muted)}
+.hbnf-studio .actbar button.pri{background:#55603f;border-color:var(--accent);color:var(--ink)}
+.hbnf-studio .actbar button[aria-expanded="true"]{background:#4b5038;border-color:var(--accent);color:var(--ink)}
+.hbnf-studio .chips.scr button{background:transparent;border-color:transparent;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);font-weight:600}
+.hbnf-studio .chips.scr button[aria-pressed="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--accent)}
+.hbnf-studio .apb button.pri{flex:2 1 0;min-height:48px;font-size:1rem}
+.hbnf-studio .apb button{flex:1 1 0}
+.hbnf-studio .note{position:sticky;top:0;z-index:4;background:#2f3a2a;border-color:var(--accent)}
+.hbnf-studio .hr.flash{animation:lrflash 2.2s ease-out}
+@keyframes lrflash{0%{background:#6b5a8c;border-color:#e9ddff}100%{background:#3a3024}}
+/* Guidance: one primary action, quiet secondary actions, flat lists, and a clearly separate hole-editing mode */
+.hbnf-studio .actbar{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px}
+.hbnf-studio .actbar button.pri{grid-column:1/-1;min-height:54px;font-size:1rem;background:#55603f;border-color:var(--accent)}
+.hbnf-studio .actbar button.pri svg{display:inline-block;vertical-align:middle;margin:0 8px 0 0}.hbnf-studio .actbar button.pri em{display:inline;font-size:1rem;vertical-align:middle}
+.hbnf-studio .actbar button:not(.pri){min-height:44px;padding:0 2px}
+.hbnf-studio .actbar button:not(.pri) svg{display:inline-block;vertical-align:middle;margin:0 5px 0 0;width:18px;height:18px}.hbnf-studio .actbar button:not(.pri) em{display:inline;vertical-align:middle}
+.hbnf-studio .nmf input{background:transparent;border-width:0 0 1px;border-radius:0;padding-left:0}
+body[data-mode="layout"] .hbnf-studio .list .hr,.hbnf-studio[data-mode="layout"] .list .hr{background:transparent;border-width:0 0 1px;border-color:#6d735433;border-radius:0}
+.hbnf-studio .list .hr.flash{animation:lrflash2 2.4s ease-out}
+@keyframes lrflash2{0%{background:#6b5a8c}100%{background:transparent}}
+.hbnf-studio .note{background:#2f3a2a;border:2px solid var(--accent);border-radius:10px;padding:10px 12px;font-weight:700}
+.hbnf-studio[data-mode="hole"] .panel{border-color:#c9b4f0;box-shadow:0 0 0 2px #c9b4f0}
+.hbnf-studio[data-mode="hole"] #sheet{background:#241d2f}
+
+.hbnf-studio[data-mode="hole"] .hd{background:#5a4a7e;border:0;border-radius:10px}
+.hbnf-studio[data-mode="hole"] .hd h2{font-size:1.1rem}
+.hbnf-studio[data-mode="hole"] .hd .bk{background:#e9ddff;border-color:#e9ddff;color:#241d2f}
+.hbnf-studio[data-mode="hole"] .hd .stp button{background:transparent;border-color:#e9ddff}
+.hbnf-studio[data-mode="hole"] .inl{background:transparent;border:0;padding:4px 0 0}
+.hbnf-studio[data-mode="hole"] .list>.hr{background:transparent;border-width:0 0 1px;border-color:#c9b4f055;border-radius:0}
+.hbnf-studio[data-mode="hole"] .inl .hr{background:transparent;border-width:0 0 1px;border-color:#c9b4f033;border-radius:0}
+.hbnf-studio[data-mode="hole"] .inl .hr[aria-pressed="true"]{background:#453a52}
+.hbnf-studio[data-mode="hole"] .seg.tb button{background:transparent;border-width:0 0 3px;border-radius:0;border-color:transparent;color:var(--muted)}
+.hbnf-studio[data-mode="hole"] .seg.tb button[aria-pressed="true"]{border-color:#c9b4f0;color:var(--ink);background:transparent}
+.hbnf-studio[data-mode="hole"] .apb button.pri{min-height:52px;font-size:1rem}
+
+.hbnf-studio .pv{position:static;box-shadow:none;margin:0 0 8px;background:#33284a}
+.hbnf-studio .pv{padding:8px 10px}.hbnf-studio .pv .facts.dl span{margin-right:10px}
 </style>
 <script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));d.firstChild.style.height=d.lastChild.style.height='1px';document.documentElement.appendChild(d);var ok=d.scrollHeight===3;document.documentElement.removeChild(d);if(!ok){document.documentElement.className+=' nogap';}}catch(e){}})();</script>
 </head>
@@ -371,6 +420,6 @@ body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="https://round.hbnightflyers.com/holemap.js?v=16"></script>
 <script src="https://round.hbnightflyers.com/mapx.js?v=4" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=77"></script>
+<script src="/hbnf-holes/studio/studio.js?v=80"></script>
 </body>
 </html>
