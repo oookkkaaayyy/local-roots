@@ -218,6 +218,8 @@
     }
     return n;
   }
+  /* Holes from the last round or two rank lower, unless they are staples played in most rounds. */
+  function stale(p) { var u = USE[p.id]; if (!u || !dates.length || u.n / dates.length >= 0.6) { return 0; } return u.last === 0 ? 9 : u.last === 1 ? 2 : 0; }
   /* How a hole sits in position i, judged against what comes before and after it. */
   function fit(p, i, slots) {
     var r = { i: 0, o: 0, x: 0, c: 0, ok: true }, j, h, from = null, to = null, cur = slots[i] && H[slots[i].id], ci = 0, co = 0, tr = slots.slice();
@@ -229,7 +231,7 @@
     r.ok = r.i <= Math.max(1.2, ci) && r.o <= Math.max(1.2, co);
     for (j = Math.max(0, i - 2); j <= Math.min(17, i + 2); j++) { h = j !== i && slots[j] && H[slots[j].id]; if (h && h.geo) { r.x += j < i ? crosses(h, p) : crosses(p, h); } }
     tr[i] = { id: p.id, par: p.par };
-    r.c = legCost(r.i) + legCost(r.o) + 2.5 * revisits(tr) + 1.2 * r.x + (tested(p) ? 0 : 0.8);
+    r.c = legCost(r.i) + legCost(r.o) + 2.5 * revisits(tr) + 1.2 * r.x + (tested(p) ? 0 : 0.8) + stale(p);
     return r;
   }
   function goalCost(goal, p, mean) {
@@ -274,7 +276,7 @@
             c = legCost(leg) * (goal === 'walk' ? 6 : 1) + 8 * back + x * (goal === 'safe' ? 12 : goal === 'walk' ? 0.4 : 1.8) + (z !== s.z ? 1.2 : 0);
             if (i >= 15) { c += home * (i - 14) * 0.5; }
           }
-          c += goalCost(goal, p.geo ? p : { geo: { d: 0 }, par: p.par, n: p.n, avg: p.avg }, mean) + (tested(p) ? 0 : 1.5) + (s.p[pad] ? 2 : 0) + (p.par >= 4 && s.par4 >= 3 ? 1.5 : 0);
+          c += goalCost(goal, p.geo ? p : { geo: { d: 0 }, par: p.par, n: p.n, avg: p.avg }, mean) + (tested(p) ? 0 : 1.5) + stale(p) + (s.p[pad] ? 2 : 0) + (p.par >= 4 && s.par4 >= 3 ? 1.5 : 0);
           per = exp(p, st.lock[i] ? st.slots[i].par : p.par) - (st.lock[i] ? st.slots[i].par : p.par);
           out = s.c + c;
           if (goal === 'balance' && i === 17) { out += 4 * Math.abs(s.f - (s.r + per - s.f)); }
@@ -894,7 +896,6 @@
       if (pv && pv2 && pv.par === p.par && pv2.par === p.par) { c += 0.8; }
       if (p.par >= 4 && par4 >= 3) { c += 1.5; }
       if (pv && holeRel(pv) > 0.1 && exp(p, p.par) - p.par > 0.1) { c += 0.6; }
-      if (USE[p.id] && USE[p.id].last === 0) { c += 0.5; }
       if (pv && pv.par !== p.par) { c -= 0.2; }
       if (!USE[p.id]) { c -= 0.2; }
       out.push({ p: p, c: c, fl: fl, pv: pv });
