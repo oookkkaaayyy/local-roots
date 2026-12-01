@@ -78,18 +78,10 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .rt b{font-size:1rem;font-variant-numeric:tabular-nums}
 .hbnf-studio .rt small{font-size:.72rem;color:var(--muted)}
 .hbnf-studio .chev{color:var(--muted);font-size:1.3rem}
-.hbnf-studio .cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.hbnf-studio .cell .sb{display:block;font-size:.72rem;color:var(--muted);text-transform:none;white-space:normal;overflow:visible}
-.hbnf-studio .cell strong{display:block}
 .hbnf-studio .row.pk{grid-template-columns:minmax(0,1fr) auto auto auto auto auto}
 .hbnf-studio .row.hl{grid-template-columns:minmax(0,1fr) auto auto auto auto}
 .hbnf-studio .neg{color:var(--accent);font-weight:700}
 .hbnf-studio .pos{color:var(--warn);font-weight:700}
-.hbnf-studio .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
-.hbnf-studio .cell{border:1px solid #6d735477;border-radius:8px;padding:4px 6px;min-width:0}
-.hbnf-studio .cell small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:0}
-.hbnf-studio .cell strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
-.hbnf-studio .cell em{font-style:normal;font-size:.75rem;margin-left:4px;font-variant-numeric:tabular-nums}
 .hbnf-studio .pl{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;margin:2px 4px 0 0}.hbnf-studio .pl.p{background:#6b3a1f;color:#f1d9b8}.hbnf-studio .pl.k{border:1px solid #6d5f48;color:#b8a888}.hbnf-studio .tools-bar.prt input{flex:1 1 130px}.hbnf-studio .tools-bar.prt input[aria-invalid=true]{border-color:#e2a066}
 .hbnf-studio .more{width:100%;margin-bottom:8px}
 .hbnf-studio .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;width:100%;text-align:left;font-weight:400;padding:6px 10px}
@@ -125,7 +117,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .tools-bar button,.hbnf-studio .chips button{min-height:44px;padding-top:8px;padding-bottom:8px}
 .hbnf-studio .sub{margin:14px 0 6px}
 .hbnf-studio .facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px;line-height:1.4}
-.hbnf-studio .cell{padding:8px 6px}.hbnf-studio .cell strong{margin:2px 0}
 .hbnf-studio .dupq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hbnf-studio .dupq>div{background:#2a2218;border:1px solid #4a3f2e;border-radius:10px;padding:10px;min-width:0}.hbnf-studio .dupq b{display:block;font-size:16px;overflow-wrap:break-word}.hbnf-studio .dupq span{display:block;color:#b8a888;font-size:13px;margin-top:4px}
 .hbnf-studio .dupu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:#b8a888;font-size:14px}.hbnf-studio .dupu button{min-height:44px;padding:0 14px}
 .hbnf-studio .dupb{display:grid;gap:8px;margin-top:10px}.hbnf-studio .dupb button{min-height:56px;font-size:17px;overflow-wrap:break-word;padding:8px 12px}
@@ -222,7 +213,6 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio[data-mapc="1"]:not([data-full="1"]) .leaflet-control-zoom{display:none}
 .hbnf-studio .tabs{flex-wrap:nowrap;gap:4px;padding:6px}
 .hbnf-studio .tabs button{flex:1 1 0;min-width:0;padding:0 2px;font-size:.8rem}
-.hbnf-studio .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .nogap .hbnf-studio .bar>*{margin:0 8px 8px 0}
 .nogap .hbnf-studio .mbtns>*+*{margin-top:8px}
@@ -298,12 +288,6 @@ body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;
 .hbnf-studio .actbar svg{display:block;margin:0 auto 4px}
 .hbnf-studio .actbar em{display:block;font-style:normal;font-size:.76rem;line-height:1.2}
 .hbnf-studio .pm{display:grid;gap:6px;margin:0 0 10px;padding:8px;border:1px solid var(--line);border-radius:10px}
-.hbnf-studio .sum{display:block;width:100%;margin:0 0 10px;padding:7px 10px;min-height:52px;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent}
-.hbnf-studio .sumi{display:flex;align-items:center;justify-content:space-between}
-.hbnf-studio .sumi>span{display:block;min-width:0;padding-right:6px}
-.hbnf-studio .sumi small{display:block;font-weight:400;font-size:.72rem;color:var(--muted);white-space:nowrap}
-.hbnf-studio .sumi b{display:block;font-size:1.05rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hbnf-studio .sumi .chev{flex:none;padding:0}
 .hbnf-studio .hr{display:block;width:100%;padding:9px 10px;min-height:56px;height:auto;text-align:left}
 .hbnf-studio .hri{display:grid;grid-template-columns:32px minmax(0,1fr) auto 12px;grid-column-gap:10px;column-gap:10px;align-items:center}
 .hbnf-studio .hri.nobdg{grid-template-columns:minmax(0,1fr) auto 12px}
@@ -345,8 +329,23 @@ body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;
 .hbnf-studio .tabs{padding:0 8px 7px}.hbnf-studio .tabs button+button{margin-left:6px}
 .hbnf-studio .mlay .lr{flex:none}.hbnf-studio .mlay .lr+.lr{margin-top:6px}
 @media(max-width:760px){.hbnf-studio .mlay{position:fixed;left:8px;right:8px;bottom:8px;top:auto;max-width:none;max-height:80vh;overflow:auto;z-index:3600}}
-.hbnf-studio .cell small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
-@media (max-width:760px){.hbnf-studio .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hbnf-studio .sline{display:block;width:100%;min-height:44px;margin:0 0 6px;padding:6px 2px;border:0;border-radius:0;background:transparent;color:var(--muted);font:400 .85rem/1.35 Cabin,Arial,sans-serif;text-align:left}
+.hbnf-studio div.sline{min-height:0}
+.hbnf-studio .slm{color:var(--accent);font-weight:700;white-space:nowrap;margin-left:6px}
+.hbnf-studio .cards{margin:0 0 8px}
+.hbnf-studio .cell{position:relative;min-height:44px;padding:7px 116px 7px 2px;border-bottom:1px solid #6d735455}
+.hbnf-studio .cell:last-child{border-bottom:0}
+.hbnf-studio .cell small{display:block;font-size:.9rem;line-height:1.25;color:var(--ink)}
+.hbnf-studio .cell small.sb{font-size:.75rem;color:var(--muted)}
+.hbnf-studio .cell strong{position:absolute;right:2px;top:7px;max-width:110px;text-align:right;font-size:.95rem;font-variant-numeric:tabular-nums}
+.hbnf-studio .hmeta{margin:6px 0 8px;font-size:.78rem;line-height:1.45;color:var(--muted)}
+.hbnf-studio .hmeta span{display:inline-block;margin-right:12px}
+.hbnf-studio .dlg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:3500;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.hbnf-studio .dlg[hidden]{display:none}
+.hbnf-studio .popb{width:100%;max-width:420px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#2c241b;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 40px #000c;outline:0}
+.hbnf-studio .popb .ph{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.hbnf-studio .popb .ph h2{margin:0}
+.hbnf-studio .pfs{display:block;width:100%;min-height:44px;margin:0 0 8px;-webkit-appearance:none;appearance:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:700 .95rem Cabin,Arial,sans-serif;padding:0 32px 0 10px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9cebb'/%3E%3C/svg%3E") no-repeat right 12px center}
 </style>
 <script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));d.firstChild.style.height=d.lastChild.style.height='1px';document.documentElement.appendChild(d);var ok=d.scrollHeight===3;document.documentElement.removeChild(d);if(!ok){document.documentElement.className+=' nogap';}}catch(e){}})();</script>
 </head>
@@ -365,12 +364,13 @@ body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;
 <div class="mctl br"><button type="button" id="fit" class="mc" aria-label="Fit course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="loc" class="mc" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="lay" class="mlay" hidden role="dialog" aria-label="Map layers"><button type="button" class="lr" data-l="unused" aria-pressed="false"><span class="lri"><i class="kun"></i><span>Unused spots</span><em class="sw"></em></span></button><button type="button" class="lr" data-l="alts" aria-pressed="false"><span class="lri"><i class="kalt"></i><span>Other basket positions</span><em class="sw"></em></span></button><button type="button" class="lr" data-l="trees" aria-pressed="true"><span class="lri"><svg viewBox="0 0 22 22" width="16" height="16" aria-hidden="true"><circle cx="11" cy="8.5" r="7" fill="#2f5d3a" stroke="#f4e9d6" stroke-width="1.2"/><rect x="9.6" y="14" width="2.8" height="6" fill="#5a4330"/></svg><span>Trees</span><em class="sw"></em></span></button><button type="button" class="lr" id="treed"><span class="lri"><span>Edit trees</span></span></button><div class="mkey"><span><i class="kpad"></i>Pad</span><span><i class="kcup"></i>Basket</span><span><i class="x">X</i>Overlap</span></div><div class="mhint"><span><b>Hold map</b> Suggest a pad, basket or fix</span><span><b>Hold marker</b> Report wrong spot or throw</span></div></div>
 <div id="tchip" class="tchip" hidden><svg viewBox="0 0 22 22" width="20" height="20" aria-hidden="true"><circle cx="11" cy="8.5" r="7" fill="#2f5d3a" stroke="#f4e9d6" stroke-width="1.2"/><rect x="9.6" y="14" width="2.8" height="6" fill="#5a4330"/></svg><span class="sp"></span><button type="button" data-t="add">Add</button><button type="button" id="tdel" data-t="del" disabled>Delete</button><button type="button" data-t="done">Done</button></div>
+<div id="pop" class="dlg" hidden><div id="popb" class="popb" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fse" class="fb fe" aria-pressed="false">Edit</button><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
  <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="histBtn" aria-pressed="false">History</button><button type="button" id="pinsBtn" aria-pressed="false">Course</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="https://round.hbnightflyers.com/holemap.js?v=16"></script>
 <script src="https://round.hbnightflyers.com/mapx.js?v=4" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=68"></script>
+<script src="/hbnf-holes/studio/studio.js?v=73"></script>
 </body>
 </html>
