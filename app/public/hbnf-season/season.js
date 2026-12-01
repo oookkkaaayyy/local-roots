@@ -20,21 +20,29 @@
  function rank(rows){var last=null,pos=0;rows.forEach(function(r,i){if(last===null||r.key!==last){pos=i+1;last=r.key}r.pos=pos;r.tie=rows.filter(function(x){return x.key===r.key}).length>1});return rows}
  // Season Jan 1 to Dec 31. Each dated round credits both partners with the team to-par.
  // Trophy: lowest average to par per round among players with rounds >= 40% of the season rounds (at least 3).
+ var BASE_AFTER='2026-06-20';
  function build(g){
-  var hist=g.trophyHistory||{},weeks=g.weeks||{},del=g.deletedWeeks||{},rounds=[],live=null;
-  Object.keys(hist).forEach(function(d){if(d.indexOf(SEASON)!==0||del[d])return;
-   (hist[d]||[]).forEach(function(t){rounds.push({d:d,rel:Number(t.rel),raw:Number(t.raw),names:(t.partners||[]).map(function(n){return alias(g,n)})})})});
-  Object.keys(weeks).forEach(function(d){
-   if(d.indexOf(SEASON)!==0||hist[d]||del[d])return;
-   var w=weeks[d],ps=(w.players||[]).filter(function(p){return!p.removed&&played(p).length>0});
-   var isLive=d===g.activeWeek&&!w.scoresLocked;
-   ps.forEach(function(p){var r=weekRel(w,p);
-    var names=members(p).map(function(n){return alias(g,n)}).filter(function(n){return!isTest(n)});
+  var hist=g.trophyHistory||{},weeks=g.weeks||{},del=g.deletedWeeks||{},rounds=[],live=null,dates={};
+  Object.keys(hist).forEach(function(d){dates[d]=1});Object.keys(weeks).forEach(function(d){dates[d]=1});
+  // Mirrors the round building of the hbnightflyers.com home page: history wins for dates up to BASE_AFTER or when the week has no scores; UDisc relative score is preferred; any team with a hole scored counts.
+  Object.keys(dates).sort().forEach(function(d){
+   if(d.indexOf(SEASON)!==0||del[d])return;
+   var w=weeks[d]||null,hp=((w&&w.scorecardText)||{}).holePars||{},wt=[];
+   var isLive=!!w&&d===g.activeWeek&&!w.scoresLocked;
+   if(w)(w.players||[]).forEach(function(p){
+    if(p.removed)return;var sc=p.scores||[],tot=0,par=0,n=0;
+    for(var j=0;j<18;j++){var v=parseInt(sc[j],10);if(isNaN(v))continue;var pr=parseInt(hp[j+1],10);if(isNaN(pr))pr=3;tot+=v;par+=pr;n++}
+    if(!n)return;
+    var ur=null;try{((((w.udiscSync||{}).latest||{}).rows)||[]).forEach(function(q){if(ur===null&&q.glowTeamId&&q.glowTeamId===p.id&&typeof q.relativeScore==='number')ur=q.relativeScore})}catch(e){}
+    var names=members(p).map(function(x){return alias(g,x)}).filter(function(x){return!isTest(x)});
     if(!names.length)return;
-    if(isLive){if(!live)live={};names.forEach(function(n){live[n]=r.rel});if(r.h<18)return}
-    else if(r.h<18)return;
-    rounds.push({d:d,rel:r.rel,raw:total(p),names:names,prov:isLive});
+    wt.push({rel:ur===null?tot-par:ur,raw:tot,names:names});
    });
+   var h=hist[d],useHist=h&&h.length&&(d<=BASE_AFTER||!wt.length),teams;
+   if(useHist)teams=h.map(function(t){return{rel:Number(t.rel),raw:Number(t.raw),names:(t.partners||[]).map(function(x){return alias(g,x)})}});else teams=wt;
+   if(!teams.length)return;
+   teams.forEach(function(t){rounds.push({d:d,rel:t.rel,raw:t.raw,names:t.names,prov:!useHist&&isLive});
+    if(!useHist&&isLive){if(!live)live={};t.names.forEach(function(n){live[n]=t.rel})}});
   });
   var tp={};
   rounds.forEach(function(r){r.names.forEach(function(n){if(isTest(n))return;var t=tp[n]||(tp[n]={n:n,r:0,rel:0});t.r++;t.rel+=r.rel})});
