@@ -112,7 +112,7 @@
     return n && h.avg !== null && h.avg !== undefined ? (n * h.avg + K * pr) / (n + K) : pr;
   }
   function bird(h) { var n = h.n || 0; return n ? (n * (h.bird || 0) + K * BPRIOR) / (n + K) : BPRIOR; }
-  function dupBsk(slots) { var m = {}, d = 0, i; for (i = 0; i < slots.length; i++) { var b = canon(H[slots[i].id].bsk); if (m[b]) { d++; } m[b] = 1; } return d; }
+  function dupBsk(slots) { var m = {}, d = 0, i; for (i = 0; i < slots.length; i++) { var b = canon(H[slots[i].id].bsk); if (m[b] !== undefined && i - m[b] < 4) { d++; } m[b] = i; } return d; }
   function ll(k) { var n = GEO.nodes[k], la = n[0] * Math.PI / 180; return [n[1] * 111320 * Math.cos(33.698 * Math.PI / 180), n[0] * 111320]; }
   function walk(a, b) {
     if (!GEO || !a || !b) { return 0; }
@@ -200,7 +200,7 @@
     return { perm: best, cost: bc };
   }
   /* ---- Routing: short basket-to-pad walks, one section of the course at a time ---- */
-  var LEG = 0.8, SECT = [[-40, 10], [-155, 35], [-215, -90], [-65, -100]], XC = {};
+  var GAP = 4, LEG = 0.8, SECT = [[-40, 10], [-155, 35], [-215, -90], [-65, -100]], XC = {};
   /* Positions 2 to 5 are down the hill (unsafe in the dark): never suggested, always selectable. Basket 5 is in use. */
   function avoid(h) { return /^pad:[a-z]+-[2-5]$/.test(canon(h.pad)) || /^pad:[a-z]+-[2-5]$/.test(h.pad) || /^bsk:[2-4](-tall)?$/.test(canon(h.bsk)) || /^bsk:[2-4](-tall)?$/.test(h.bsk); }
   function sect(h) {
@@ -251,7 +251,7 @@
   }
   function route(goal, cand, mean, cap, padMax) {
     var WIDTH = 260, beam = [{ s: [], b: {}, p: {}, u: {}, c: 0, z: -1, seen: 0, par4: 0, f: 0, nb: 0 }], i, j, k, s, p, next, locked, lockB = {}, lockI = {}, leg, home, z, c, back, x, pad, bsk, per, out, h, nb, w;
-    for (i = 0; i < 18; i++) { if (st.lock[i] && st.slots[i]) { h = H[st.slots[i].id]; lockB[canon(h.bsk)] = i; lockI[h.id] = i; } }
+    for (i = 0; i < 18; i++) { if (st.lock[i] && st.slots[i]) { h = H[st.slots[i].id]; (lockB[canon(h.bsk)] = lockB[canon(h.bsk)] || []).push(i); lockI[h.id] = i; } }
     for (i = 0; i < 18; i++) {
       locked = st.lock[i] && st.slots[i] ? H[st.slots[i].id] : null; next = [];
       nb = i < 17 && st.lock[i + 1] && st.slots[i + 1] ? H[st.slots[i + 1].id] : null;
@@ -259,7 +259,7 @@
         s = beam[j];
         for (k = 0; k < (locked ? 1 : cand.length); k++) {
           p = locked || cand[k]; pad = canon(p.pad); bsk = canon(p.bsk);
-          if (!locked && (s.u[p.id] || s.b[bsk] || lockB[bsk] !== undefined || lockI[p.id] !== undefined || (s.p[pad] || 0) >= padMax)) { continue; }
+          if (!locked && (s.u[p.id] || (s.b[bsk] !== undefined && i - s.b[bsk] < GAP) || (lockB[bsk] && lockB[bsk].some(function (q) { return Math.abs(q - i) < GAP; })) || lockI[p.id] !== undefined || (s.p[pad] || 0) >= padMax)) { continue; }
           leg = 0; c = 0; z = s.z; x = 0; back = 0;
           if (p.geo) {
             h = i ? H[s.s[i - 1].id] : null;
@@ -288,7 +288,7 @@
         x = next[j]; s = x.from; p = x.p; k = p.id + '|' + x.z + '|' + x.nb;
         count[k] = (count[k] || 0) + 1; if (count[k] > 12) { continue; }
         var o = { s: s.s.concat([{ id: p.id, par: locked ? st.slots[i].par : p.par }]), b: Object.create(s.b), p: Object.create(s.p), u: Object.create(s.u), c: x.c, z: x.z, seen: s.seen | (x.z >= 0 ? 1 << x.z : 0), par4: s.par4 + (p.par >= 4 ? 1 : 0), r: (s.r || 0) + x.per, f: i < 9 ? (s.f || 0) + x.per : s.f, nb: x.nb };
-        o.b[canon(p.bsk)] = 1; o.p[canon(p.pad)] = (s.p[canon(p.pad)] || 0) + 1; o.u[p.id] = 1; beam.push(o);
+        o.b[canon(p.bsk)] = i; o.p[canon(p.pad)] = (s.p[canon(p.pad)] || 0) + 1; o.u[p.id] = 1; beam.push(o);
       }
     }
     return beam[0].s;
@@ -1348,7 +1348,7 @@
     if (ph) { h += previewHtml(ph); }
     return h;
   }
-  function alsoOn(p) { var o = [], i, b = canon(p.bsk); for (i = 0; i < 18; i++) { if (i !== st.sel && canon(H[st.slots[i].id].bsk) === b) { o.push(i + 1); } } return o; }
+  function alsoOn(p) { var o = [], i, b = canon(p.bsk); for (i = 0; i < 18; i++) { if (i !== st.sel && Math.abs(i - st.sel) < GAP && canon(H[st.slots[i].id].bsk) === b) { o.push(i + 1); } } return o; }
   function swapList() {
     var cur = st.slots[st.sel], FT = {};
     var q = st.q.toLowerCase();
