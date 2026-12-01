@@ -302,6 +302,8 @@
   function rank(rel) { var r = 1, i; for (i = 0; i < histRel.length; i++) { if (histRel[i] < rel) { r++; } } return r; }
   function snap() { hist.push(JSON.stringify(st.slots)); if (hist.length > 50) { hist.shift(); } st.note = null; }
   function undo() { if (hist.length) { st.slots = JSON.parse(hist.pop()); st.note = null; save(); renderAll(); } }
+  function dupOf(i) { var id = st.slots[i].id, j; for (j = 0; j < 18; j++) { if (j !== i && st.slots[j].id === id) { return j; } } return -1; }
+  function dupTag(i) { var j = dupOf(i); return j < 0 ? '' : '<span class="dupw">Same as hole ' + (j + 1) + '</span> '; }
   function inLayout(id, except) { for (var i = 0; i < 18; i++) { if (i !== except && st.slots[i].id === id) { return true; } } return false; }
   function loadBase(d) { st.base = d; st.slots = seq[d].map(function (s) { return { id: s.id, par: s.par }; }); baseGrade = grade(st.slots); st.sel = -1; st.view = 'route'; st.pop = null; st.prev = null; st.lock = {}; st.note = null; hist = []; save(); }
   function ll2(k) { var n = GEO.nodes[k]; return [n[0], n[1]]; }
@@ -1030,7 +1032,7 @@
     var h = H[id], ok = tested(h), col = relColor(exp(h, par) - par, ok), tag = o.attr ? 'button' : 'div', ex = o.extra || '', badge = o.n !== undefined;
     var len = o.ft ? o.ft + ' ft' : h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? '~' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'No map';
     var score = ok || !h.geo ? '<span class="rt"><b class="' + (ok ? cl(h.rel) : '') + '">' + (ok ? sg(h.rel, 2) : '-') + '</b><small>' + (ok ? 'avg' : 'new') + '</small></span>' : '<span class="rt"><b class="' + cl(exp(h, par) - par) + '">' + sg(exp(h, par) - par, 2) + '</b><small>new</small></span>';
-    return '<' + tag + (o.attr ? ' type="button" ' + o.attr : '') + ' class="hr"><span class="hri' + (badge ? '' : ' nobdg') + (o.attr ? '' : ' nochev') + '">' + (badge ? '<span class="bdg" style="background:' + col + '">' + o.n + '</span>' : '') +
+    return '<' + tag + (o.attr ? ' type="button" ' + o.attr : '') + ' class="hr"><span class="hri' + (badge ? '' : ' nobdg') + (o.attr ? '' : ' nochev') + '">' + (badge ? '<span class="bdg" style="color:' + col + '">' + o.n + '</span>' : '') +
       '<span class="mid"><b>' + (badge ? '' : '<i class="dot" style="background:' + col + '"></i>') + esc(short(id)) + '</b><small class="met">Par ' + par + ' \u00b7 ' + len + '</small>' + (o.use ? '<small>' + useLbl(id) + '</small>' : '') + (ex ? '<small>' + ex + '</small>' : '') + '</span>' + score + (o.attr ? '<span class="chev" aria-hidden="true">&rsaquo;</span>' : '') + '</span></' + tag + '>';
   }
   function navRow(attr, title, sub, right, dot) {
@@ -1279,7 +1281,8 @@
     if (st.sel >= 0) {
       s = st.slots[st.sel];
       return '<div class="list" role="list"><div class="hd"><button type="button" class="bk" data-a="hback" aria-label="Back to layout">Done</button><h2>' + (st.it === 'edit' ? 'Edit' : 'Swap') + ' hole ' + (st.sel + 1) + '</h2><span class="stp"><button type="button" data-a="hprev" aria-label="Previous hole"' + (st.sel === 0 ? ' disabled' : '') + '>&lsaquo;</button><button type="button" data-a="hnext" aria-label="Next hole"' + (st.sel === 17 ? ' disabled' : '') + '>&rsaquo;</button></span></div>' +
-        holeRow(s.id, s.par, { n: st.sel + 1, attr: 'data-i="' + st.sel + '" aria-expanded="true"', extra: (cg.hit[st.sel] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[st.sel].join(', ') + '</span>' : '') + (st.lock[st.sel] ? (cg.hit[st.sel] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') }) +
+        holeRow(s.id, s.par, { n: st.sel + 1, attr: 'data-i="' + st.sel + '" aria-expanded="true"', extra: dupTag(st.sel) + (cg.hit[st.sel] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[st.sel].join(', ') + '</span>' : '') + (st.lock[st.sel] ? (cg.hit[st.sel] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') }) +
+        (dupOf(st.sel) >= 0 ? '<div class="dupb"><b>Same as hole ' + (dupOf(st.sel) + 1) + '</b><span>Pick a different hole ' + (st.sel + 1) + ' below, or change hole ' + (dupOf(st.sel) + 1) + ' instead.</span><button type="button" data-a="dupgo">Change hole ' + (dupOf(st.sel) + 1) + '</button></div>' : '') +
         '<div class="inl" role="group" aria-label="Hole ' + (st.sel + 1) + '">' + inlineHtml() + '</div></div>';
     }
     h += '<div class="rbar">' + printBar() + '</div>';
@@ -1287,7 +1290,7 @@
     h += scoreHtml(g) + '<div class="list" role="list">';
     for (i = 0; i < 18; i++) {
       s = st.slots[i];
-      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', extra: (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') });
+      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', extra: dupTag(i) + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') });
       if (st.sel === i) { h += '<div class="inl" role="group" aria-label="Hole ' + (i + 1) + '">' + inlineHtml() + '</div>'; }
     }
     return h + '</div>';
@@ -1313,13 +1316,14 @@
     var cur = st.slots[st.sel], tr = st.slots.slice(), a = grade(st.slots), b, i, dp = [], db = [], flags = [], o;
     tr[st.sel] = { id: ph.id, par: cur.par }; b = grade(tr);
     for (i = 0; i < 18; i++) { if (i !== st.sel) { o = H[st.slots[i].id]; if (canon(o.pad) === st.ep.pad) { dp.push(i + 1); } if (canon(o.bsk) === st.ep.bsk) { db.push(i + 1); } } }
+    for (i = 0; i < 18; i++) { if (i !== st.sel && st.slots[i].id === ph.id) { flags.unshift('Same as hole ' + (i + 1) + '. Next, pick a new hole ' + (i + 1) + '.'); break; } }
     if (db.length) { flags.push('Basket also on hole ' + db.join(', ')); }
     if (dp.length) { flags.push('Pad also on hole ' + dp.join(', ')); }
-    var h = '<div class="pv"><div class="ttl"><b>' + esc(short(ph.id)) + '</b></div><div class="facts">' + flags.map(function (x) { return '<span class="pos">' + x + '</span>'; }).join('') + '</div><div class="facts dl">';
+    var h = '<div class="pv"><div class="ttl"><b>' + esc(short(ph.id)) + '</b></div><div class="tools-bar apb"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div><div class="facts">' + flags.map(function (x) { return '<span class="pos">' + x + '</span>'; }).join('') + '</div><div class="facts dl">';
     h += '<span>Length <b>' + (ph.geo ? ftOf(ph) + ' ft' : '-') + '</b></span><span>To par <b>' + sg(exp(ph, cur.par) - cur.par, 2) + '</b></span><span>Difficulty <b class="' + cl(b.rel - a.rel) + '">' + sg(b.rel - a.rel, 2) + '</b></span><span>Walk <b>' + (ph.geo ? sg(b.walk - a.walk, 1) + ' min' : '-') + '</b></span><span>Overlaps <b' + (b.cross > a.cross ? ' class="pos"' : '') + '>' + (ph.geo ? String(b.cross) : '-') + '</b></span>';
-    return h + '</div><div class="tools-bar apb"><button type="button" class="pri" data-a="iapply"' + (isRet(ph) ? ' disabled' : '') + '>Apply</button><button type="button" data-a="icancel">Cancel</button></div></div>';
+    return h + '</div></div>';
   }
-  function applyPair() { var h = preview(), i0 = st.sel, b0; if (!h) { return; } b0 = grade(st.slots).rel; snap(); keepHole(h); st.slots[i0] = { id: h.id, par: st.slots[i0].par }; st.hover = null; st.ep = null; st.note = { t: 'Hole ' + (i0 + 1) + ': ' + short(h.id), d: grade(st.slots).rel - b0 }; st.flash = i0; st.sel = -1; st.pop = null; save(); renderAll(); }
+  function applyPair() { var h = preview(), i0 = st.sel, b0; if (!h) { return; } b0 = grade(st.slots).rel; snap(); keepHole(h); st.slots[i0] = { id: h.id, par: st.slots[i0].par }; st.hover = null; st.ep = null; st.note = { t: 'Hole ' + (i0 + 1) + ': ' + short(h.id), d: grade(st.slots).rel - b0 }; st.flash = i0; st.sel = -1; st.pop = null; var dj = dupOf(i0); if (dj >= 0) { st.sel = dj; st.it = 'swap'; st.swn = 6; st.q = ''; st.ep = null; st.flash = null; setCollapsed(false); } save(); renderAll(); $('sheet').scrollTop = 0; }
   function segBtn(attr, on, label) { return '<button type="button" ' + attr + ' aria-pressed="' + !!on + '">' + label + '</button>'; }
   function inlineHtml() {
     var cur = st.slots[st.sel], ch = H[cur.id], cgs = geoStats(st.slots), i, h = '', m = marksOn(ch), key = st.sel + '|' + cur.id + '|' + canon(ch.pad) + '|' + canon(ch.bsk), ph;
@@ -1625,6 +1629,7 @@
       if (e.target.id === 'ptt') { st.pt = e.target.value; e.target.removeAttribute('aria-invalid'); save2Local(); return; }
       if (e.target.id === 'lq') { st.lq = e.target.value; st.focusL = true; renderSheet(); return; }
       if (e.target.id === 'q') { st.q = e.target.value; st.focusQ = true; renderSheet(); } });
+    $('sheet').addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('button')) { e.preventDefault(); } });
     $('sheet').addEventListener('change', function (e) {
       var t = e.target, h0;
       if (t.id === 'ipad' || t.id === 'ibsk') { st.ep[t.id === 'ipad' ? 'pad' : 'bsk'] = t.value; h0 = preview(); st.hover = h0 ? h0.id : null; renderAll(); return; }
@@ -1714,7 +1719,7 @@
       else if (a === 'undo') { undo(); }
       else if (s) { st.sort = s; st.swn = 6; renderSheet(); }
       else if (a === 'back') { back(); } else if (a === 'up') { move(-1); } else if (a === 'down') { move(1); }
-      else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'detail') { st.pop = 'detail'; renderAll(); } else if (a === 'more') { st.pop = 'stats'; st.sel = -1; st.prev = null; renderAll(); }
+      else if (a === 'all') { st.all = !st.all; renderSheet(); } else if (a === 'dupgo') { var dg = dupOf(st.sel); if (dg >= 0) { pick(dg); } } else if (a === 'detail') { st.pop = 'detail'; renderAll(); } else if (a === 'more') { st.pop = 'stats'; st.sel = -1; st.prev = null; renderAll(); }
       else if (a === 'order') { applyOrder(); }
       else if (a === 'pm') { st.pm = !st.pm; renderSheet(); }
       else if (a === 'plp' || a === 'plg1' || a === 'plg2') { st.pm = false; renderSheet(); if (needName()) { return; } if (a === 'plp') { playerSheet(); } else { lightGuide(a === 'plg1' ? 1 : 2); } }
