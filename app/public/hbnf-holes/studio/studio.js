@@ -1212,6 +1212,7 @@
     return '<label class="nmf"><span>Layout title</span><input id="ptt" type="text" maxlength="40" placeholder="Required" required value="' + esc(st.pt || '') + '" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"></label><button type="button" class="ib pb" data-a="pm" aria-label="Print" aria-expanded="' + (!!st.pm) + '">' + ic + '<span>Print</span></button>' + (st.pm ? '<div class="pm"><button type="button" data-a="plp">Players\' sheet</button><button type="button" data-a="plg1">Lights · 1 person</button><button type="button" data-a="plg2">Lights · 2 people</button></div>' : '');
   }
   function routeHtml() {
+    if (!st.slots || !st.slots[17]) { return ''; } /* saved state can answer before the course data has loaded */
     var g = grade(st.slots), b = baseGrade || g, cg = geoStats(st.slots), h = '', i, s;
     if (st.note) { h += '<div class="note"><span>' + esc(st.note.t) + '</span><strong class="' + cl(st.note.d) + '">' + sg(st.note.d, 1) + ' to par</strong><button type="button" data-a="undo">Undo</button></div>'; }
     h += '<div class="rbar"><button type="button" class="pri" data-a="newl">' + (cnt() ? 'Continue ' + cnt() + '/18' : 'New layout') + '</button>' + printBar() + '</div>';
