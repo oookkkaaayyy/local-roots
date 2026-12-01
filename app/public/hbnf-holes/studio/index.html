@@ -305,6 +305,13 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .facts.dl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 8px;font-size:.85rem;color:var(--muted)}
 .hbnf-studio .facts.dl b{color:var(--ink)}
 .hbnf-studio .facts.dl b.pos{color:#e9d39b}
+.hbnf-studio .rbar{flex-wrap:wrap}.hbnf-studio .rbar .nmf{order:-1}.hbnf-studio .rbar .nmf{flex:1 0 100%;display:flex;flex-direction:column;gap:4px;min-width:0}.hbnf-studio .rbar .nmf span{font-size:.82rem;color:var(--muted)}.hbnf-studio .rbar .nmf input{flex:none;width:100%;box-sizing:border-box;font-size:16px;min-height:48px}
+.hbnf-studio .rbar .pri{flex:1 1 0}.hbnf-studio .rbar .ib.pb{flex:1 1 0;width:auto;gap:8px}
+.hbnf-studio input[type=text],.hbnf-studio input[type=search]{font-size:16px}
+/* keyboard open: the page fits the visible area and the field being typed in stays on screen */
+body.hbnf-studio[data-kb="1"] .bar,body.hbnf-studio[data-kb="1"] .mapwrap,body.hbnf-studio[data-kb="1"] .panel .tabs{display:none}
+body.hbnf-studio[data-kb="1"] .panel{flex:1 1 auto;height:auto;max-height:none;min-height:0}
+body.hbnf-studio[data-kb="1"] #sheet{flex:1 1 auto;min-height:0;overflow-y:auto;padding-top:12px}
 </style>
 <script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));d.firstChild.style.height=d.lastChild.style.height='1px';document.documentElement.appendChild(d);var ok=d.scrollHeight===3;document.documentElement.removeChild(d);if(!ok){document.documentElement.className+=' nogap';}}catch(e){}})();</script>
 </head>
@@ -326,11 +333,11 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 <div id="tchip" class="tchip" hidden><svg viewBox="0 0 22 22" width="20" height="20" aria-hidden="true"><circle cx="11" cy="8.5" r="7" fill="#2f5d3a" stroke="#f4e9d6" stroke-width="1.2"/><rect x="9.6" y="14" width="2.8" height="6" fill="#5a4330"/></svg><span class="sp"></span><button type="button" data-t="add">Add</button><button type="button" id="tdel" data-t="del" disabled>Delete</button><button type="button" data-t="done">Done</button></div>
 <div id="help" class="mhelp" hidden role="dialog" aria-label="Map help"><div><b>Hold map</b><span>Suggest a pad, basket or fix</span></div><div><b>Hold pin</b><span>Report wrong spot or throw</span></div></div>
 <div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fse" class="fb fe" aria-pressed="false">Edit</button><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
- <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="pinsBtn" aria-pressed="false">Locations</button><button type="button" id="histBtn" aria-pressed="false">History</button></div><div id="sheet"></div></div>
+ <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">My layout</button><button type="button" id="auto" aria-pressed="false">Auto build</button><button type="button" id="pinsBtn" aria-pressed="false">Spots</button><button type="button" id="histBtn" aria-pressed="false">History</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="https://round.hbnightflyers.com/holemap.js?v=16"></script>
 <script src="https://round.hbnightflyers.com/mapx.js?v=4" async></script>
-<script src="/hbnf-holes/studio/studio.js?v=64"></script>
+<script src="/hbnf-holes/studio/studio.js?v=65"></script>
 </body>
 </html>
