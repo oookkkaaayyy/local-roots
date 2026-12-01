@@ -1280,7 +1280,7 @@
     if (!st.ep || st.epKey !== key) { st.ep = { pad: canon(ch.pad), bsk: canon(ch.bsk) }; st.epKey = key; }
     h += '<div class="ends">' + endSel('pad:', st.ep.pad, 'Pad', 'ipad') + endSel('bsk:', st.ep.bsk, 'Basket', 'ibsk') + '</div>';
     ph = preview();
-    var u = USE[cur.id], pst = PST[cur.id] && PST[cur.id].pos, pk, pr = [], ap = ch.ap, info = [f(cgs.legs[st.sel], 1) + ' min walk in', u ? 'Used ' + usedTxt(cur.id) + ', last ' + fmtD(u.dates[0]) + (u.last === 0 ? '' : ' (' + u.last + ' rounds ago)') : '<span class="pos">Never played</span>'];
+    var u = USE[cur.id], pst = PST[cur.id] && PST[cur.id].pos, pk, pr = [], ap = ch.ap, info = [f(cgs.legs[st.sel], 1) + ' min walk in', u ? 'Used ' + usedTxt(cur.id) + ', last ' + fmtD(u.dates[0]) + (u.last === 0 ? '' : ' (' + u.last + (u.last === 1 ? ' round ago)' : ' rounds ago)')) : '<span class="pos">Never played</span>'];
     if (!ch.geo) { info.push('Not mapped'); }
     if (pst) { for (pk in pst) { if (pst.hasOwnProperty(pk)) { pr.push(pk); } } pr.sort(); pr.forEach(function (k) { info.push('Target ' + esc(k) + (k === PST[cur.id].cur ? ' (current)' : '') + ': ' + pst[k][0] + ' scores, avg ' + f(pst[k][1], 2)); }); if (ap) { info.push('Estimate ' + f(ap.ne, 0) + ' weighted scores, ' + Math.round(ap.same * 100) + '% at current target'); } }
     if (m.tree) { info.push('Trees on line ' + m.tree); } if (m.ob) { info.push('OB on line ' + m.ob); } if (m.overlap) { info.push('Marked overlaps ' + m.overlap); }
