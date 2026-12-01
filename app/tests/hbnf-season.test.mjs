@@ -15,16 +15,16 @@ const g = {
   },
   weeks: {},
 };
-test('only 2026 rounds count and qualifiers need one third of season rounds', () => {
+test('only 2026 rounds count and qualifiers need 40% of season rounds, at least 3', () => {
   const b = S.build(g);
   assert.equal(b.dates.length, 3);
-  assert.equal(b.min, 1);
+  assert.equal(b.min, 3);
   assert.equal(b.rows.find((r) => r.n === 'A').r, 3);
 });
 test('trophy ranks by average to par per round, not total', () => {
   const b = S.build({ ...g, trophyHistory: { ...g.trophyHistory, '2026-02-03': hist(0, 'B'), '2026-02-10': hist(0, 'B'), '2026-02-17': hist(0, 'B') } });
   const q = b.rows.filter((r) => r.q);
-  assert.equal(b.min, 2);
+  assert.equal(b.min, 3);
   assert.deepEqual(q.map((r) => r.n), ['A', 'B']);
   assert.ok(q[0].avg < q[1].avg);
   const c = b.rows.find((r) => r.n === 'C');
@@ -34,7 +34,7 @@ test('trophy ranks by average to par per round, not total', () => {
 test('most rounds is a separate award', () => {
   const a = S.awards(S.build(g), g);
   assert.equal(a.find((x) => x.label === 'Most rounds').names[0], 'A');
-  assert.equal(a.find((x) => x.label === 'Trophy').names[0], 'C');
+  assert.equal(a.find((x) => x.label === 'Trophy').names[0], 'A');
 });
 test('page is explanation free, read only and uses external scripts', () => {
   assert.doesNotMatch(html, /—/);
