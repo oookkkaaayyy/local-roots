@@ -16,10 +16,10 @@
   return{rel:rel,h:h};
  }
  function fmt(n){return n===null||n===undefined||isNaN(n)?'-':(n>0?'+'+n:n<0?'-'+Math.abs(n):'E')}
- function fmt1(n){if(n===null||isNaN(n))return '-';var v=Math.round(n*10)/10;return v>0?'+'+v.toFixed(1):v<0?'-'+Math.abs(v).toFixed(1):'E'}
+ function fmt1(n){if(n===null||isNaN(n))return '-';var v=Math.round(n*100)/100;return v>0?'+'+v.toFixed(2):v<0?'\u2212'+Math.abs(v).toFixed(2):'E'}
  function rank(rows){var last=null,pos=0;rows.forEach(function(r,i){if(last===null||r.key!==last){pos=i+1;last=r.key}r.pos=pos;r.tie=rows.filter(function(x){return x.key===r.key}).length>1});return rows}
  // Season Jan 1 to Dec 31. Each dated round credits both partners with the team to-par.
- // Trophy: lowest average to par per round among players with rounds >= one third of the season rounds.
+ // Trophy: lowest average to par per round among players with rounds >= 40% of the season rounds (at least 3).
  function build(g){
   var hist=g.trophyHistory||{},weeks=g.weeks||{},del=g.deletedWeeks||{},rounds=[],live=null;
   Object.keys(hist).forEach(function(d){if(d.indexOf(SEASON)!==0||del[d])return;
@@ -39,7 +39,7 @@
   var tp={};
   rounds.forEach(function(r){r.names.forEach(function(n){if(isTest(n))return;var t=tp[n]||(tp[n]={n:n,r:0,rel:0});t.r++;t.rel+=r.rel})});
   var dates={};rounds.forEach(function(r){dates[r.d]=1});
-  var nDates=Object.keys(dates).length,min=Math.max(1,Math.ceil(nDates/3));
+  var nDates=Object.keys(dates).length,min=Math.max(3,Math.ceil(nDates*2/5));
   var rows=Object.keys(tp).map(function(n){var t=tp[n];t.avg=t.rel/t.r;t.q=t.r>=min;return t});
   rows.sort(function(a,b){return(b.q-a.q)||a.avg-b.avg||b.r-a.r||a.n.localeCompare(b.n)});
   var qual=rows.filter(function(r){return r.q});
