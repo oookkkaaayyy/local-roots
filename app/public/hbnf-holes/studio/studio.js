@@ -259,7 +259,7 @@
   function inLayout(id, except) { for (var i = 0; i < 18; i++) { if (i !== except && st.slots[i].id === id) { return true; } } return false; }
   function loadBase(d) { st.base = d; st.slots = seq[d].map(function (s) { return { id: s.id, par: s.par }; }); baseGrade = grade(st.slots); st.sel = -1; st.view = 'route'; st.prev = null; st.lock = {}; st.note = null; hist = []; save(); }
   function ll2(k) { var n = GEO.nodes[k]; return [n[0], n[1]]; }
-  function relColor(r, ok) { if (!ok) { return '#9a9a9a'; } return r < -0.15 ? '#8fcf8f' : r < 0.15 ? '#e9d39b' : '#e2a066'; }
+  function relColor(r, ok) { return window.HoleMap.relColor(r, ok); }
   function holeRel(s) { var h = H[s.id]; return exp(h, s.par) - s.par; }
   function setCollapsed(c) { document.body.setAttribute('data-sheet', c ? 'min' : 'open'); if (map) { setTimeout(function () { map.invalidateSize(); }, 60); } }
   function rpRec(d, k) { var r = RP && RP.rounds && RP.rounds[d]; return r ? r[String(k + 1)] || null : null; }
@@ -300,26 +300,16 @@
       p = ll2(G[i].p); b = ll2(G[i].b);
       var col = o.ghost ? '#c9b4f0' : relColor(holeRel(slots[i]), tested(h)), sel = !o.ghost && i === st.sel, dim = !o.ghost && st.sel >= 0 && st.sel < slots.length && !sel;
       if (sel) { L.polyline([ll2(prevB), p], { color: '#f4e9d6', weight: 2, opacity: 0.85, dashArray: '2 6', interactive: false }).addTo(group); }
-      if (!o.ghost && !dim) { L.polyline([p, b], { color: sel ? '#f4e9d6' : '#1d1812', weight: sel ? 11 : 7, opacity: 0.9, lineCap: 'round', interactive: false }).addTo(group); }
-      var ln = L.polyline([p, b], { color: col, weight: sel ? 6 : 4, opacity: dim ? 0.3 : 0.95, dashArray: o.ghost ? '8 6' : null, lineCap: 'round' }).addTo(group);
-      if (!o.ghost) { (function (k) { ln.on('click', function () { pick(k); }); })(i); }
-      if (!sel) {
-        var cm = L.marker(b, { icon: L.divIcon({ className: 'pin cup' + (dim ? ' dim' : ''), html: '<span style="border-color:' + col + '"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false, interactive: !o.ghost }).addTo(group);
-        if (!o.ghost) { (function (k) { cm.on('click', function () { pick(k); }); })(i); }
-      }
       var gn = grp[G[i].p], fa = 2 * Math.PI * gi[i] / gn - Math.PI / 2, fx = gn > 1 && !sel ? Math.round(Math.cos(fa) * (gn > 3 ? 26 : 19)) : 0, fy = gn > 1 && !sel ? Math.round(Math.sin(fa) * (gn > 3 ? 26 : 19)) : 0;
-      var ic = L.divIcon({ className: 'pin pad' + (sel ? ' sel' : '') + (dim ? ' dim' : '') + (o.ghost ? ' gh' : ''), html: '<span style="background:' + col + '">' + (o.nums ? o.nums[i] : i + 1) + '</span>', iconSize: [28, 28], iconAnchor: [14 - fx, 14 - fy] });
-      var m = L.marker(p, { icon: ic, keyboard: false, draggable: !!sel, zIndexOffset: sel ? 1000 : 0 }).addTo(group);
-      if (!o.ghost) { (function (k) { m.on('click', function () { pick(k); }); })(i); }
-      if (sel) {
-        (function (hh) {
-          m.bindTooltip('Drag to move pad', { direction: 'top', offset: [0, -14] });
-          m.on('dragend', function (ev) { var q = ev.target.getLatLng(); setTimeout(function () { movePoint(hh.pad, q.lat, q.lng); }, 0); });
-          var bm = L.marker(b, { icon: L.divIcon({ className: 'pin cup sel', html: '<span style="border-color:' + col + '">' + (i + 1) + '</span>', iconSize: [32, 32], iconAnchor: [16, 16] }), draggable: true, keyboard: false, zIndexOffset: 1100 }).addTo(group);
-          bm.bindTooltip('Drag to move basket', { direction: 'top', offset: [0, -14] });
-          bm.on('dragend', function (ev) { var q = ev.target.getLatLng(); setTimeout(function () { movePoint(hh.bsk, q.lat, q.lng); }, 0); });
-        })(h);
-      }
+      /* shared hole drawing; editing is the layer added here (select, drag pad and basket) */
+      (function (k, hh, isSel) {
+        var m = window.HoleMap.hole(group, { p: p, b: b, col: col, n: o.nums ? o.nums[k] : k + 1 }, {
+          sel: isSel, dim: dim, ghost: o.ghost, dx: fx, dy: fy, hit: st.view !== 'pins', on: o.ghost ? null : function () { pick(k); },
+          dragPad: isSel ? function (la, lo) { movePoint(hh.pad, la, lo); } : null,
+          dragCup: isSel ? function (la, lo) { movePoint(hh.bsk, la, lo); } : null
+        });
+        if (isSel) { m.pad.bindTooltip('Drag to move pad', { direction: 'top', offset: [0, -14] }); m.cup.bindTooltip('Drag to move basket', { direction: 'top', offset: [0, -14] }); }
+      })(i, h, sel);
       prevB = G[i].b;
     }
   }
@@ -345,8 +335,7 @@
   }
   function initMap() {
     if (!L || !GEO) { return; }
-    map = L.map('map', { zoomControl: true, attributionControl: true, maxZoom: 20, zoomSnap: 0.5 }); attachMapX();
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 19, maxZoom: 20, attribution: 'Esri' }).addTo(map);
+    map = window.HoleMap.base('map', { zoomControl: true, attributionControl: true }); attachMapX();
     layers.all = L.layerGroup().addTo(map); layers.route = L.layerGroup().addTo(map); layers.ghost = L.layerGroup().addTo(map); layers.hov = L.layerGroup().addTo(map); layers.xs = L.layerGroup().addTo(map); layers.pins = L.layerGroup().addTo(map); layers.marks = L.layerGroup().addTo(map); layers.tgt = L.layerGroup().addTo(map); layers.me = L.layerGroup().addTo(map);
     var k, kp = []; for (k in GEO.nodes) { if (GEO.nodes.hasOwnProperty(k)) { kp.push(ll2(k)); } }
     map.fitBounds(L.latLngBounds(kp), { padding: [20, 20], animate: false });
@@ -491,8 +480,8 @@
   function drawMe() {
     if (!map || !me) { return; }
     layers.me.clearLayers();
-    L.circle([me.lat, me.lon], { radius: me.acc, color: '#7fb2ff', weight: 1, fillColor: '#7fb2ff', fillOpacity: 0.12, interactive: false }).addTo(layers.me);
-    L.circleMarker([me.lat, me.lon], { radius: 7, color: '#1d1812', weight: 2, fillColor: '#7fb2ff', fillOpacity: 1, interactive: false }).addTo(layers.me);
+    L.circle([me.lat, me.lon], { radius: me.acc, color: '#5fd4c4', weight: 1, opacity: 0.7, fillColor: '#5fd4c4', fillOpacity: 0.12, interactive: false }).addTo(layers.me);
+    L.marker([me.lat, me.lon], { icon: L.divIcon({ className: 'mx-me', html: '<b></b><span></span>', iconSize: [34, 34], iconAnchor: [17, 17] }), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(layers.me);
   }
   function drawUnused() {
     var used = {}, i, h;
