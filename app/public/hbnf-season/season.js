@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- var BASE='https://phcpbvuqibyarpfrftgx.supabase.co',KEY='sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC';
+ var BASE='https://hbnightflyers.com/_sb',KEY='sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC';
  var SEASON='2026';
  function played(p){return(p.scores||[]).filter(function(s){return s!==''&&s!=null&&!isNaN(Number(s))})}
  function total(p){return played(p).reduce(function(a,s){return a+Number(s)},0)}
