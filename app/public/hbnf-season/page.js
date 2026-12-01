@@ -36,7 +36,7 @@
  function renderTrophy(b){
   $('trophyRounds').textContent=b.dates.length+' rounds | min '+b.min;
   $('trophyBody').innerHTML=b.rows.map(function(r){
-   return'<tr class="'+(r.q?'':'dim')+'"><td class="pos">'+pos(r)+'</td><td>'+esc(r.n)+'</td><td class="n">'+r.r+'</td><td class="n">'+S.fmt1(r.avg)+'</td><td class="n">'+S.fmt(r.rel)+'</td><td class="n">'+S.fmt(r.live)+'</td></tr>'}).join('')||'<tr><td colspan="6">-</td></tr>';
+   return'<tr class="'+(r.q?'':'dim')+'"><td class="pos">'+pos(r)+'</td><td>'+esc(r.n)+'</td><td class="n">'+(r.q?r.r:r.r+'/'+b.min)+'</td><td class="n">'+S.fmt1(r.avg)+'</td><td class="n">'+S.fmt(r.rel)+'</td><td class="n">'+S.fmt(r.live)+'</td></tr>'}).join('')||'<tr><td colspan="6">-</td></tr>';
  }
  function renderFinals(b){
   var f=S.finals(b);
