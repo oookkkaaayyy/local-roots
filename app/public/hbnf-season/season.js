@@ -20,40 +20,18 @@
  function rank(rows){var last=null,pos=0;rows.forEach(function(r,i){if(last===null||r.key!==last){pos=i+1;last=r.key}r.pos=pos;r.tie=rows.filter(function(x){return x.key===r.key}).length>1});return rows}
  // Season Jan 1 to Dec 31. Each dated round credits both partners with the team to-par.
  // Trophy: lowest average to par per round among players with rounds >= 40% of the season rounds (at least 3).
- var BASE_AFTER='2026-06-20';
+ // Standings math lives in the shared HBSeason module (hbnightflyers.com/profile/hbseason.js). Nothing is recomputed here.
  function build(g){
-  var hist=g.trophyHistory||{},weeks=g.weeks||{},del=g.deletedWeeks||{},rounds=[],live=null,dates={};
-  Object.keys(hist).forEach(function(d){dates[d]=1});Object.keys(weeks).forEach(function(d){dates[d]=1});
-  // Mirrors the round building of the hbnightflyers.com home page: history wins for dates up to BASE_AFTER or when the week has no scores; UDisc relative score is preferred; any team with a hole scored counts.
-  Object.keys(dates).sort().forEach(function(d){
-   if(d.indexOf(SEASON)!==0||del[d])return;
-   var w=weeks[d]||null,hp=((w&&w.scorecardText)||{}).holePars||{},wt=[];
-   var isLive=!!w&&d===g.activeWeek&&!w.scoresLocked;
-   if(w)(w.players||[]).forEach(function(p){
-    if(p.removed)return;var sc=p.scores||[],tot=0,par=0,n=0;
-    for(var j=0;j<18;j++){var v=parseInt(sc[j],10);if(isNaN(v))continue;var pr=parseInt(hp[j+1],10);if(isNaN(pr))pr=3;tot+=v;par+=pr;n++}
-    if(!n)return;
-    var ur=null;try{((((w.udiscSync||{}).latest||{}).rows)||[]).forEach(function(q){if(ur===null&&q.glowTeamId&&q.glowTeamId===p.id&&typeof q.relativeScore==='number')ur=q.relativeScore})}catch(e){}
-    var names=members(p).map(function(x){return alias(g,x)}).filter(function(x){return!isTest(x)});
-    if(!names.length)return;
-    wt.push({rel:ur===null?tot-par:ur,raw:tot,names:names});
-   });
-   var h=hist[d],useHist=h&&h.length&&(d<=BASE_AFTER||!wt.length),teams;
-   if(useHist)teams=h.map(function(t){return{rel:Number(t.rel),raw:Number(t.raw),names:(t.partners||[]).map(function(x){return alias(g,x)})}});else teams=wt;
-   if(!teams.length)return;
-   teams.forEach(function(t){rounds.push({d:d,rel:t.rel,raw:t.raw,names:t.names,prov:!useHist&&isLive});
-    if(!useHist&&isLive){if(!live)live={};t.names.forEach(function(n){live[n]=t.rel})}});
-  });
-  var tp={};
-  rounds.forEach(function(r){r.names.forEach(function(n){if(isTest(n))return;var t=tp[n]||(tp[n]={n:n,r:0,rel:0});t.r++;t.rel+=r.rel})});
-  var dates={};rounds.forEach(function(r){dates[r.d]=1});
-  var nDates=Object.keys(dates).length,min=Math.max(3,Math.ceil(nDates*2/5));
-  var rows=Object.keys(tp).map(function(n){var t=tp[n];t.avg=t.rel/t.r;t.q=t.r>=min;return t});
-  rows.sort(function(a,b){return(b.q-a.q)||a.avg-b.avg||b.r-a.r||a.n.localeCompare(b.n)});
-  var qual=rows.filter(function(r){return r.q});
-  qual.forEach(function(r){r.key=String(Math.round(r.avg*1000))});rank(qual);
-  rows.forEach(function(r){if(!r.q){r.pos=null;r.tie=false}r.live=live&&live[r.n]!==undefined?live[r.n]:null});
-  return{rows:rows,rounds:rounds,dates:Object.keys(dates).sort(),min:min,live:live};
+  var HB=root.HBSeason;
+  if(!HB)return{rows:[],rounds:[],dates:[],min:3,live:null,list:[],off:true};
+  var rs=HB.rounds(g),list=HB.season(rs),rounds=[],live=null;
+  rs.forEach(function(r){r.teams.forEach(function(t){
+   rounds.push({d:r.date,rel:t.rel,raw:t.raw,names:t.names,prov:r.live});
+   if(r.live){if(!live)live={};t.names.forEach(function(n){live[n]=t.rel})}})});
+  var rows=list.map(function(p){
+   var tied=p.q&&list.filter(function(x){return x.q&&x.rank===p.rank}).length>1;
+   return{n:p.name,r:p.rds,rel:p.rel,avg:p.avg,q:p.q,pos:p.q?p.rank:null,tie:!!tied,live:live&&live[p.name]!==undefined?live[p.name]:null}});
+  return{rows:rows,rounds:rounds,dates:rs.map(function(r){return r.date}),min:HB.minRounds(rs.length),live:live,list:list};
  }
  function awards(b,g){
   var out=[],rows=b.rows,q=rows.filter(function(r){return r.q});
@@ -92,9 +70,8 @@
  // Finals: top 8 qualified by season average to par (all tied at 8th), one round on the first Tuesday after New Year.
  function finalsDate(year){var d=new Date(Date.UTC(Number(year)+1,0,2));while(d.getUTCDay()!==2)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
  function finals(b){
-  var q=b.rows.filter(function(r){return r.q});
-  var cut=q.length>8?q[7].avg:null;
-  var field=q.filter(function(r,i){return i<8||(cut!==null&&r.avg===cut)});
+  var HB=root.HBSeason,f=HB?HB.finals(b.list||[]):[];
+  var field=f.map(function(p){return b.rows.filter(function(r){return r.n===p.name})[0]}).filter(Boolean);
   return{date:finalsDate(SEASON),field:field};
  }
  var api={finals:finals,finalsDate:finalsDate,build:build,awards:awards,glowWins:glowWins,fmt:fmt,fmt1:fmt1,rank:rank,played:played,total:total,weekRel:weekRel,BASE:BASE,KEY:KEY};
