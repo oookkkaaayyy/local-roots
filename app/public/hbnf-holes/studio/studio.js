@@ -222,7 +222,6 @@
   /* Holes from the last round or two rank lower, unless they are staples played in most rounds. */
   var ER = {}, NORM = null, EXEMPT = { '1 main to Practice 3': 1, 'Path by 16 to Practice 1': 1, '10 short to Basket 7': 1 };
   function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1); t = Math.max(0, Math.min(1, t)); return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); }
-  function segX(a, b, c, d) { function o(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); } return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
   function earlyRisk(p) {
     if (ER[p.id]) { return ER[p.id]; }
     var r = { park: false, lat: 0 }, a, b, pk, k, h, c, d, n = 0;
@@ -1163,77 +1162,88 @@
     return best;
   }
   function secs(o, D) { return pathLen(o, D) / WALK + o.length * PLACE; }
-  /* Two people from the same start: split the one-person route, then move/swap lights while the slower person's time drops. */
-  function solveTwo(n, D) {
-    var all = []; for (var q = 1; q <= n; q++) { all.push(q); }
-    var r = solveSet(all, D), bestA = null, bestB = null, bc = 1e18, k, A, B, c;
-    for (k = 1; k < n; k++) { A = solveSet(r.slice(0, k), D); B = solveSet(r.slice(k), D); c = Math.max(secs(A, D), secs(B, D)); if (c < bc) { bc = c; bestA = A; bestB = B; } }
-    var imp = true, guard = 0, x, y, tA, tB;
-    while (imp && guard++ < 6) {
-      imp = false;
-      for (x = 0; x < bestA.length + bestB.length; x++) {
-        var fromA = x < bestA.length, node = fromA ? bestA[x] : bestB[x - bestA.length];
-        A = bestA.filter(function (v) { return v !== node; }); B = bestB.filter(function (v) { return v !== node; });
-        if (fromA) { B = B.concat([node]); } else { A = A.concat([node]); }
-        if (!A.length || !B.length) { continue; }
-        tA = solveSet(A, D); tB = solveSet(B, D); c = Math.max(secs(tA, D), secs(tB, D));
-        if (c < bc - 1) { bc = c; bestA = tA; bestB = tB; imp = true; }
+  /* Spots that must stay with one person: anything within NEAR m, and same-number pads or baskets within SAME m. */
+  var NEAR = 30, SAME = 55;
+  function lightGroups(known) {
+    var g = known.map(function (_, i) { return [i + 1]; }), again = true, i, j;
+    function num(p) { var m = /(\d+)/.exec(p.name); return m ? m[1] : null; }
+    function tie(a, b) { var x = known[a - 1], y = known[b - 1], d = mdist(x.pos, y.pos); return d <= NEAR || (x.kind === y.kind && d <= SAME && num(x) !== null && num(x) === num(y)); }
+    function span(a, b) { var u = a.concat(b), m = 0; u.forEach(function (p) { u.forEach(function (q) { m = Math.max(m, mdist(known[p - 1].pos, known[q - 1].pos)); }); }); return m; }
+    while (again) {
+      again = false;
+      for (i = 0; i < g.length && !again; i++) {
+        for (j = i + 1; j < g.length; j++) {
+          if (g[i].some(function (a) { return g[j].some(function (b) { return tie(a, b); }); }) && span(g[i], g[j]) <= SAME) { g[i] = g[i].concat(g[j]); g.splice(j, 1); again = true; break; }
+        }
       }
-      for (x = 0; x < bestA.length; x++) { for (y = 0; y < bestB.length; y++) {
-        A = bestA.slice(); B = bestB.slice(); var t = A[x]; A[x] = B[y]; B[y] = t;
-        tA = solveSet(A, D); tB = solveSet(B, D); c = Math.max(secs(tA, D), secs(tB, D));
-        if (c < bc - 1) { bc = c; bestA = tA; bestB = tB; imp = true; }
-      } }
     }
-    return secs(bestA, D) <= secs(bestB, D) ? [bestB, bestA] : [bestA, bestB];
+    return g;
+  }
+  /* Closed walk from the parking lot; walked in the direction whose first light is nearest the car. */
+  function walkRoute(set, D) { var o = solveSet(set, D); if (o.length > 1 && D[0][o[o.length - 1]] < D[0][o[0]]) { o.reverse(); } return o; }
+  /* Two people: cut the course with one straight line so their areas never interleave; take the cut that finishes soonest. */
+  function solveTwo(known, D) {
+    var xy = known.map(function (p) { return mxy(p.pos); }), groups = lightGroups(known), best = null, bc = 1e18, seen = {}, deg, k;
+    function mid(g, c, s) { return g.reduce(function (t, i) { return t + xy[i - 1][0] * c + xy[i - 1][1] * s; }, 0) / g.length; }
+    for (deg = 0; deg < 180; deg += 5) {
+      var c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+      var order = groups.slice().sort(function (a, b) { return mid(a, c, s) - mid(b, c, s); });
+      for (k = 1; k < order.length; k++) {
+        var A = [].concat.apply([], order.slice(0, k)), B = [].concat.apply([], order.slice(k));
+        var key = A.slice().sort().join(), alt = B.slice().sort().join();
+        if (seen[key] || seen[alt]) { continue; }
+        seen[key] = 1;
+        var ra = walkRoute(A, D), rb = walkRoute(B, D), ta = secs(ra, D), tb = secs(rb, D), cost = Math.max(ta, tb) + 0.35 * (ta + tb);
+        if (cost < bc) { bc = cost; best = ta >= tb ? [ra, rb] : [rb, ra]; }
+      }
+    }
+    return best || [walkRoute([].concat.apply([], groups), D), []];
   }
   function lightPlan() {
     var pts = lightPoints(st.slots), park = GEO && GEO.park && GEO.nodes[GEO.park] ? ll2(GEO.park) : null, known = [], unk = [];
     pts.forEach(function (p) { (p.pos && park ? known : unk).push(p); });
-    var P = [park || [33.698, -118.0075]].concat(known.map(function (p) { return p.pos; })), N = [GEO && GEO.park ? GEO.park : null].concat(known.map(function (p) { return PN[p.id] || null; })), D = mkDist(P, N), idx = known.map(function (_, i) { return i + 1; });
-    /* Play order: pads and baskets in the order the round first uses them. The optimised tour must beat it by 15% to replace it. */
-    var play = idx.slice().sort(function (a, b) { var x = known[a - 1], y = known[b - 1]; return (x.holes[0] - y.holes[0]) || ((x.kind === 'pad' ? 0 : 1) - (y.kind === 'pad' ? 0 : 1)); });
-    function better(a, b) { return secs(b, D) < secs(a, D) * 0.85 ? b : a; }
-    var one = better(play, solveSet(idx, D)), two = [one, []], bk, bc = 1e18, kk, c2;
-    if (known.length > 1) {
-      for (kk = 1; kk < play.length; kk++) { c2 = Math.max(secs(play.slice(0, kk), D), secs(play.slice(kk), D)); if (c2 < bc) { bc = c2; bk = kk; } }
-      two = [play.slice(0, bk), play.slice(bk)];
-      var opt = solveTwo(known.length, D);
-      if (Math.max(secs(opt[0], D), secs(opt[1], D)) < bc * 0.85) { two = opt; } else if (secs(two[0], D) < secs(two[1], D)) { two = [two[1], two[0]]; }
-    }
-    function mk(o) { var p = 0, legs = o.map(function (i) { var d = D[p][i] * 3.28084; p = i; return { pt: known[i - 1], ft: Math.round(d / 10) * 10 }; }); return { legs: legs.concat(unk.map(function (u) { return { pt: u, ft: null }; })), sec: secs(o, D), ft: Math.round(pathLen(o, D) * 3.28084 / 10) * 10 }; }
-    return { one: mk(one), two: [mk(two[0]), mk(two[1])], unk: unk.length };
+    var P = [park || [33.698, -118.0075]].concat(known.map(function (p) { return p.pos; })), N = [GEO && GEO.park ? GEO.park : null].concat(known.map(function (p) { return ppos(p.id) ? null : (PN[p.id] || null); })), D = mkDist(P, N), idx = known.map(function (_, i) { return i + 1; });
+    var one = walkRoute(idx, D), two = known.length > 1 ? solveTwo(known, D) : [one, []];
+    function mk(o, extra) { return { legs: o.map(function (i) { return { pt: known[i - 1] }; }).concat((extra || []).map(function (u) { return { pt: u }; })), sec: secs(o, D) }; }
+    return { one: mk(one, unk), two: [mk(two[0], unk), mk(two[1])], unk: unk.length };
   }
-  var PCSS = '@page{size:letter;margin:.35in}*{box-sizing:border-box}body{margin:0;font:11pt/1.25 -apple-system,Helvetica,Arial,sans-serif;color:#000;background:#fff}' +
-    'h1{font-size:15pt;margin:0 0 2pt}h2{font-size:12pt;margin:0 0 4pt}.sub{color:#444;font-size:9.5pt;margin:0 0 6pt}' +
-    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:7.8in;height:10.3in;page-break-after:always}' +
-    '.card{border:1px dashed #888;padding:.14in .2in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:5pt}' +
-    '.card table{width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1.1}.card th{font-size:8pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 2pt}' +
-    '.card td{padding:2.3pt 2pt;border-top:1px solid #bbb}.card td.n{font-weight:800;font-size:11pt;width:.3in}.card td.p{text-align:right;font-weight:800;width:.4in}.card td.ln{text-align:right;color:#333;width:.45in;font-size:9.5pt}.card th.r{text-align:right}.pc{display:inline-block;min-width:.22in;text-align:center;border:1.6px solid #000;border-radius:50%;padding:0 1pt;font-weight:800}.md{font-size:7.5pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:1px solid #000;border-radius:3pt;padding:0 3pt;margin-left:2pt;white-space:nowrap}' +
-    '.guide{width:7.8in}.cols{display:grid;grid-template-columns:1fr 1fr;gap:.2in}table.g{width:100%;border-collapse:collapse;font-size:10.5pt}table.g td{padding:3pt 4pt;border-bottom:1px solid #999;vertical-align:middle}' +
-    'tr.pad td{background:#e4e4e4;border-top:1.5px solid #000}tr.bsk td{background:#fff}' +
-    '.n{font-weight:700;width:.32in;color:#444}.bx{width:.25in;font-size:13pt}.tg{display:inline-block;font-size:8pt;font-weight:800;letter-spacing:.05em;padding:1pt 5pt;border-radius:3pt}' +
-    '.tg.pad{background:#000;color:#fff}.tg.bsk{border:1.5px solid #000;color:#000;background:#fff}' +
-    '.hs{text-align:right;white-space:nowrap}.hn{display:inline-block;min-width:.27in;text-align:center;font-weight:800;font-size:11pt;border:2px solid #000;border-radius:50%;padding:0 2pt;margin-left:3pt;background:#fff}' +
-    '.hb{font-size:9.5pt;color:#333;margin-left:5pt}.ft{color:#555;font-size:8.5pt;text-align:right;width:.7in;white-space:nowrap}.tot{font-weight:800;margin-top:5pt;font-size:10pt}.hd2{background:#000;color:#fff;padding:3pt 6pt;font-weight:800;font-size:10pt;margin:6pt 0 0}' +
-    '.start td{font-style:italic;color:#333;background:#fff}';
-  var XCSS = '.pg.two{display:grid;grid-template-columns:1fr 1fr;gap:.3in;width:7.8in}.pg.two .guide,.cols>.guide{min-width:0;width:auto}.pg.two .guide+.guide{border-left:1px dashed #888;padding-left:.15in}.pg.two .guide:first-child{padding-right:.1in}' +
-    'table.g{font-size:9.5pt}table.g td{padding:2.4pt 3pt}.bx{width:.2in;font-size:11pt}.ft{width:.5in;font-size:8pt}.tg{font-size:7pt;padding:1pt 4pt}.hn{min-width:.24in;font-size:9.5pt;margin-left:2pt}.guide h1,.pg>h1{font-size:12pt;margin:0 0 2pt}.cols{gap:.25in}.pg>.cols{width:7.8in}.tot{font-weight:800;font-size:10pt;margin:0 0 4pt}' +
-    '.sheet{height:10.2in}.sheet:last-child{page-break-after:auto}';
-  var SCSS = '@media screen{html{-webkit-text-size-adjust:100%}body{padding:0 12px 28px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));background:#fff}' +
+  var PCSS = '@page{size:letter;margin:.35in}*{box-sizing:border-box}body{margin:0;font:11pt/1.25 -apple-system,Helvetica,Arial,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    'h1{font-size:13pt;margin:0 0 4pt}' +
+    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:5.1in 5.1in;width:7.8in;height:10.2in;overflow:hidden}' +
+    '.card{border:1px dashed #888;padding:.12in .16in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;gap:8pt;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:3pt}' +
+    '.card table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt;line-height:1.1}.card th{font-size:7.5pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 3pt}' +
+    '.card td{padding:2.2pt 3pt;border-top:1px solid #bbb;overflow-wrap:anywhere}.card .c1{width:8%}.card .c4{width:12%}.card .c5{width:11%}.card td.n{font-weight:800;font-size:10.5pt}.card td.p,.card th.p{text-align:center;font-weight:800}.card td.ln,.card th.ln{text-align:right;padding-right:7pt}.card td.ln{color:#444;font-size:8.5pt}' +
+    '.pc{display:inline-block;min-width:.2in;text-align:center;border:1.5px solid #000;border-radius:50%;padding:0 1pt;font-weight:800}.md{font-size:7pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:1px solid #000;border-radius:3pt;padding:0 2pt;white-space:nowrap}' +
+    '.guide{min-width:0}.cols,.pg.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.22in;width:7.8in}' +
+    '.hd2{display:flex;justify-content:space-between;gap:6pt;align-items:baseline;border-bottom:2.5pt solid #000;padding:0 7pt 3pt;font-weight:800;font-size:11.5pt}.hd2 span{font-weight:600;font-size:9.5pt}' +
+    'table.g{width:100%;border-collapse:collapse;font-size:11.5pt;line-height:1.15}table.g tr{break-inside:avoid}table.g td{padding:5.5pt 3pt;border-bottom:1px solid #aaa;vertical-align:middle}' +
+    'table.g td.n{width:.34in;padding-left:7pt;font-size:9.5pt;color:#444;font-weight:700}table.g td.bx{width:.26in;font-size:14pt}table.g td.hs{width:1in;text-align:right;padding-right:8pt}' +
+    'tr.pad td{background:#ececec;border-bottom-color:#777}tr.pad td.n{border-left:6pt solid #000;padding-left:5pt;color:#000}tr.pad .nm{font-weight:800}tr.bsk td.n{border-left:6pt solid transparent;padding-left:5pt}tr.bsk .nm{padding-left:14pt;font-weight:500}' +
+    '.nm{display:block}.tg{display:inline-block;width:.5in;font-size:7pt;font-weight:800;letter-spacing:.05em;margin-right:4pt;vertical-align:1pt}.tg.pad{color:#000}.tg.bsk{color:#555}' +
+    '.hn{display:inline-block;min-width:.25in;text-align:center;font-weight:800;font-size:10pt;border:1.6px solid #000;border-radius:50%;padding:0 2pt;margin:1pt 0 1pt 3pt;background:#fff}' +
+    '.pg>h1{width:7.8in;padding:0 7pt}table.t1 td{padding-top:3.2pt;padding-bottom:3.2pt}table.t1 td.bx{font-size:11pt;line-height:1}table.t2{font-size:10pt}table.t2 td{padding-top:1pt;padding-bottom:1pt}table.t2 td.bx{font-size:10pt;line-height:1}table.t2 .hn{font-size:8.5pt;margin-top:0;margin-bottom:0}';
+  var SCSS = '@media screen{html{-webkit-text-size-adjust:100%}body{padding:0 12px 28px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}' +
     '.tb{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;margin:0 -12px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#292119}' +
-    '.tb a,.tb button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 18px;border:1px solid #6d7354;border-radius:8px;background:#3a3024;color:#f4ecdf;font:700 16px/1 -apple-system,Helvetica,Arial,sans-serif;text-decoration:none}.tb .sp{flex:1}.tb button.pri{background:#55603f;border-color:#8fcf8f}' +
-    '.pg.two{display:block;width:auto}.pg.two .guide+.guide{display:none}.pg.two .guide:first-child{padding:0}.guide,.cols,.pg>.cols{width:auto}.cols{grid-template-columns:1fr;gap:16px}' +
-    'h1,.guide h1,.pg>h1{font-size:clamp(17px,5vw,24px)}.tot{font-size:clamp(14px,4vw,18px)}table.g{font-size:clamp(14px,4vw,18px)}table.g td{padding:8px 6px}.tg{font-size:clamp(10px,2.8vw,13px)}.hn{min-width:28px;font-size:clamp(13px,3.6vw,17px)}.ft{font-size:clamp(11px,3vw,14px);width:auto}.bx{width:28px;font-size:20px}.hd2{font-size:clamp(14px,4vw,18px);padding:6px 8px}' +
-    '.sheet{display:block;width:auto;height:auto}.sheet .card+.card{display:none}.card{padding:10px 8px}.card h1{font-size:clamp(17px,5vw,24px)}.card table{font-size:clamp(12px,3.6vw,17px)}.card td{padding:7px 3px}.card th{font-size:clamp(10px,2.8vw,12px)}.card td.n{font-size:clamp(13px,3.8vw,18px)}.md{font-size:clamp(9px,2.5vw,12px)}}' +
+    '.tb button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 18px;border:1px solid #6d7354;border-radius:8px;background:#3a3024;color:#f4ecdf;font:700 16px/1 -apple-system,Helvetica,Arial,sans-serif;cursor:pointer}.tb .sp{flex:1}.tb button.pri{background:#55603f;border-color:#8fcf8f}' +
+    '.sheet{display:block;width:auto;height:auto;max-width:520px;margin:0 auto}.sheet .card+.card{display:none}.card{padding:10px 10px;border-style:solid}.card h1{font-size:19px}.card table{font-size:clamp(13px,3.7vw,16px)}.card td{padding:7px 3px}.card th{font-size:10px}.card td.n{font-size:clamp(13px,3.8vw,17px)}.card td.ln{font-size:12px}.card .md{font-size:9px}' +
+    '.cols,.pg.two{display:block;width:auto;max-width:640px;margin:0 auto}.pg.two .guide+.guide{display:none}.cols .guide+.guide{margin-top:20px}.pg>h1{width:auto;max-width:640px;margin:0 auto 8px}' +
+    'table.g{font-size:clamp(15px,4vw,18px)}table.g td{padding-top:9px;padding-bottom:9px}table.g td.n{font-size:13px;width:34px}table.g td.bx{width:28px;font-size:20px}table.g td.hs{width:86px}.tg{display:block;width:auto;font-size:10px}tr.bsk .tg{padding-left:0}.hn{min-width:28px;font-size:14px}.hd2{font-size:17px}.hd2 span{font-size:13px}}' +
     '@media print{.tb{display:none}}';
+  /* The document is shown in a same-origin frame; its buttons are wired from here because the page CSP blocks inline script. */
+  function closeDoc() { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); } }
   function printDoc(title, body) {
-    var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + esc(title) + '</title><style>' + PCSS + XCSS + SCSS + '</style></head><body><div class="tb"><a href="#" id="bk">Back</a><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '<script>document.getElementById("bk").onclick=function(e){e.preventDefault();parent.postMessage("hbnf-doc-close","*")};document.getElementById("pr").onclick=function(){window.print()}</script></body></html>';
-    var old = document.getElementById('docfr'); if (old) { old.parentNode.removeChild(old); }
-    var fr = document.createElement('iframe'); fr.id = 'docfr'; fr.setAttribute('title', title); fr.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:9999;background:#fff'; document.body.appendChild(fr);
+    var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + esc(title) + '</title><style>' + PCSS + SCSS + '</style></head><body><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</body></html>';
+    closeDoc();
+    var fr = document.createElement('iframe'); fr.id = 'docfr'; fr.setAttribute('title', title); fr.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:9999;background:#fff';
+    fr.onload = function () {
+      var d = fr.contentDocument, b = d && d.getElementById('bk'), p = d && d.getElementById('pr');
+      if (!b || !p) { return; }
+      b.onclick = closeDoc;
+      p.onclick = function () { var w = fr.contentWindow, ok = false; w.focus(); if (/iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) { try { ok = d.execCommand('print', false, null); } catch (e) { ok = false; } } if (!ok) { w.print(); } };
+    };
     fr.srcdoc = html;
+    document.body.appendChild(fr);
   }
-  window.addEventListener('message', function (e) { if (e.data === 'hbnf-doc-close') { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); } } });
   function typedName() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
   /* An unedited historical round needs no name: documents are titled by its date. */
   function histTitle() {
@@ -1261,30 +1271,24 @@
       h = H[st.slots[i].id]; pr = st.slots[i].par; ln = h.geo ? ftOf(h).replace('approx ', '~') : ''; md = holeMods(h);
       rows += '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tname(canon(h.pad))) + '</td><td>' + esc(bname(canon(h.bsk))) + md.map(function (x) { return ' <span class="md">' + esc(x) + '</span>'; }).join('') + '</td><td class="ln">' + ln + '</td><td class="p">' + (pr === 3 ? '3' : '<span class="pc">' + pr + '</span>') + '</td></tr>';
     }
-    c = '<div class="card"><h1><span>' + esc(t) + '</span><span>Par ' + g + '</span></h1><table><tr><th></th><th>Tee pad</th><th>Basket</th><th class="r">Ft</th><th class="r">Par</th></tr>' + rows + '</table></div>';
+    c = '<div class="card"><h1><span>' + esc(t) + '</span><span>Par ' + g + '</span></h1><table><colgroup><col class="c1"><col><col><col class="c4"><col class="c5"></colgroup><tr><th></th><th>Tee pad</th><th>Basket</th><th class="ln">Ft</th><th class="p">Par</th></tr>' + rows + '</table></div>';
     printDoc(t + ' layout', '<div class="sheet">' + c + c + c + c + '</div>');
   }
-  function guideRows(legs, startNo) {
+  function guideRows(legs) {
     var h = '', i, e, hs;
     for (i = 0; i < legs.length; i++) {
       e = legs[i].pt;
       hs = e.kind === 'pad' ? e.holes.map(function (n) { return '<span class="hn">' + n + '</span>'; }).join('') : '';
-      h += '<tr class="' + e.kind + '"><td class="n">' + (i + 1) + '</td><td class="bx">&#9744;</td><td><span class="tg ' + e.kind + '">' + (e.kind === 'pad' ? 'PAD' : 'BASKET') + '</span> ' + esc(e.name) + (e.pos ? '' : ' (no location)') + '</td><td class="ft">' + (legs[i].ft === null ? '' : '+' + legs[i].ft + ' ft') + '</td><td class="hs">' + hs + '</td></tr>';
+      h += '<tr class="' + e.kind + '"><td class="n">' + (i + 1) + '</td><td class="bx">&#9744;</td><td><span class="nm"><span class="tg ' + e.kind + '">' + (e.kind === 'pad' ? 'PAD' : 'BASKET') + '</span>' + esc(e.name) + (e.pos ? '' : ' (no location)') + '</span></td><td class="hs">' + hs + '</td></tr>';
     }
     return h;
   }
   function counts(legs) { var b = 0, p = 0; legs.forEach(function (l) { if (l.pt.kind === 'pad') { p++; } else { b++; } }); return b + ' baskets · ' + p + ' pads'; }
-  function mins(s) { return Math.round(s / 60) + ' min'; }
   function lightGuide(n) {
-    var t = ptitle(), pl = lightPlan(), body = '', hd = esc(t) + ' · Lights · ';
-    if (n === 1) {
-      var one = '<div class="guide"><h1>' + hd + '1 person</h1><div class="tot">' + counts(pl.one.legs) + '</div><table class="g">' + guideRows(pl.one.legs) + '</table></div>';
-      body = '<div class="pg two">' + one + one + '</div>';
-    } else {
-      body = '<div class="pg"><h1>' + hd + '2 people</h1><div class="cols">';
-      pl.two.forEach(function (x, i) { body += '<div class="guide"><div class="hd2">Person ' + (i + 1) + ' · ' + counts(x.legs) + '</div><table class="g">' + guideRows(x.legs) + '</table></div>'; });
-      body += '</div></div>';
-    }
+    var t = ptitle(), pl = lightPlan(), body, hd = esc(t) + ' · Lights · ';
+    function col(label, legs) { return '<div class="guide"><div class="hd2">' + label + '<span>' + counts(legs) + '</span></div><table class="g' + (legs.length > 30 ? ' t2' : legs.length > 22 ? ' t1' : '') + '">' + guideRows(legs) + '</table></div>'; }
+    if (n === 1) { var one = col(hd + '1 person', pl.one.legs); body = '<div class="pg two">' + one + one + '</div>'; }
+    else { body = '<div class="pg"><h1>' + hd + '2 people</h1><div class="cols">' + col('Person 1', pl.two[0].legs) + col('Person 2', pl.two[1].legs) + '</div></div>'; }
     printDoc(t + ' light guide', body);
   }
   function actBtn(a, label, path, extra) { return '<button type="button" data-a="' + a + '"' + (extra || '') + '><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em>' + label + '</em></span></button>'; }
