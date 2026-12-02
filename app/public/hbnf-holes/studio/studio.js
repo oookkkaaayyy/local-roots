@@ -202,7 +202,8 @@
   /* ---- Routing: short basket-to-pad walks, one section of the course at a time ---- */
   var GAP = 4, LEG = 0.8, SECT = [[-40, 10], [-155, 35], [-215, -90], [-65, -100]], XC = {};
   /* Positions 2 to 5 are down the hill (unsafe in the dark): never suggested, always selectable. Basket 5 is in use. */
-  function avoid(h) { return /^pad:[a-z]+-[2-5]$/.test(canon(h.pad)) || /^pad:[a-z]+-[2-5]$/.test(h.pad) || /^bsk:[2-4](-tall)?$/.test(canon(h.bsk)) || /^bsk:[2-4](-tall)?$/.test(h.bsk); }
+  function isNormal(h) { var m = /^(\d+) (main|short) to Basket (\d+)$/.exec(short(h.id)); return !!m && m[1] === m[3] && short(h.id) !== '9 short to Basket 9'; }
+  function avoid(h) { return isNormal(h) || /^pad:[a-z]+-[2-5]$/.test(canon(h.pad)) || /^pad:[a-z]+-[2-5]$/.test(h.pad) || /^bsk:[2-4](-tall)?$/.test(canon(h.bsk)) || /^bsk:[2-4](-tall)?$/.test(h.bsk); }
   function sect(h) {
     var o = ll(GEO.park), p = ll(h.geo.p), q = ll(h.geo.b), x = (p[0] + q[0]) / 2 - o[0], y = (p[1] + q[1]) / 2 - o[1], i, d, best = 0, bd = 1e12;
     for (i = 0; i < SECT.length; i++) { d = Math.pow(x - SECT[i][0], 2) + Math.pow(y - SECT[i][1], 2); if (d < bd) { bd = d; best = i; } }
@@ -228,9 +229,9 @@
     if (p.geo && GEO) {
       a = ll(p.geo.p); b = ll(p.geo.b); pk = ll(GEO.park);
       if (!EXEMPT[short(p.id)] && Math.hypot(a[0] - pk[0], a[1] - pk[1]) > 25 && segD(pk, a, b) <= 40) { r.park = true; }
-      if (!NORM) { NORM = []; for (k in H) { h = H[k]; if (h.geo && h.n >= 15 && dates.length && USE[k] && USE[k].n / dates.length >= 0.3) { NORM.push(h); } } }
+      if (!NORM) { NORM = []; for (k in H) { h = H[k]; if (h.geo && /^(\d+) (main|short) to Basket (\d+)$/.test(short(k)) && RegExp.$1 === RegExp.$3) { NORM.push(h); } } }
       for (k = 0; k < NORM.length; k++) { h = NORM[k]; if (h.geo.p === p.geo.p || h.geo.b === p.geo.b || h.geo.p === p.geo.b || h.geo.b === p.geo.p) { continue; } c = ll(h.geo.p); d = ll(h.geo.b); if (segX(a, b, c, d)) { n++; } }
-      if (Math.hypot(a[0] - pk[0], a[1] - pk[1]) <= 25 || (USE[p.id] && dates.length && USE[p.id].n / dates.length >= 0.6)) { n = 0; }
+      if (Math.hypot(a[0] - pk[0], a[1] - pk[1]) <= 25) { n = 0; }
       r.lat = n;
     }
     ER[p.id] = r; return r;
