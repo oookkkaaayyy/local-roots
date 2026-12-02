@@ -523,3 +523,10 @@ html .lr .event-view-switch .button{font-size:.82rem!important;padding-left:4px!
 html .lr .event-detail-heading,html .lr .event-heading-row{grid-template-columns:minmax(0,1fr)!important;min-width:0}
 html .lr .event-detail-heading>*,html .lr .event-heading-row>*{min-width:0;max-width:100%}
 html .lr .event-detail-heading h1,html .lr .event-detail-card h1{overflow-wrap:break-word;hyphens:auto;min-width:0;max-width:100%;font-size:1.45rem;line-height:1.2}
+
+/* Header holds brand, four links and the shared Sites button: wrap instead of overlapping, never clip. */
+.lr .lr-head-in{flex-wrap:wrap;height:auto;min-height:60px;row-gap:0}
+.lr .lr-brand{flex:none}
+.lr .lr-head-in>.hbms-b{flex:none}
+@media(max-width:700px){.lr .lr-head-in{min-height:52px}}
+@media(max-width:480px){.lr .lr-head-in{column-gap:4px}.lr .lr-head-in .lr-brand span{display:none}.lr .lr-nav a{padding:0 4px;min-width:44px}.lr .lr-head-in>.hbms-b{padding-left:8px;padding-right:8px}}
