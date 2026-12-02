@@ -1209,40 +1209,45 @@
   }
   var PCSS = '@page{size:letter;margin:.35in}*{box-sizing:border-box}body{margin:0;font:11pt/1.25 -apple-system,Helvetica,Arial,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     'h1{font-size:13pt;margin:0 0 4pt}' +
-    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:5.1in 5.1in;width:7.8in;height:10.2in;overflow:hidden}' +
-    '.card{border:1px dashed #888;padding:.12in .16in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;gap:8pt;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:3pt}' +
-    '.card table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt;line-height:1.1}.card th{font-size:7.5pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 3pt}' +
-    '.card td{padding:2.2pt 3pt;border-top:1px solid #bbb;overflow-wrap:anywhere}.card .c1{width:8%}.card .c4{width:12%}.card .c5{width:11%}.card td.n{font-weight:800;font-size:10.5pt}.card td.p,.card th.p{text-align:center;font-weight:800}.card td.ln,.card th.ln{text-align:right;padding-right:7pt}.card td.ln{color:#444;font-size:8.5pt}' +
+    '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:4.6in 4.6in;width:7.3in;height:9.2in;overflow:hidden;break-inside:avoid}' +
+    '.card{border:1px dashed #888;padding:.08in .12in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;gap:8pt;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:3pt}' +
+    '.card table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:9.5pt;line-height:1.05}.card th{font-size:7.5pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 3pt}' +
+    '.card td{padding:1.1pt 3pt;border-top:1px solid #bbb;overflow-wrap:anywhere}.card .c1{width:8%}.card .c4{width:14%}.card .c5{width:11%}.card td.n{font-weight:800;font-size:10.5pt}.card td.p,.card th.p{text-align:center;font-weight:800}.card td.ln,.card th.ln{text-align:right;padding-right:7pt}.card td.ln{color:#444;font-size:8pt;white-space:nowrap;padding-left:0}' +
     '.pc{display:inline-block;min-width:.2in;text-align:center;border:1.5px solid #000;border-radius:50%;padding:0 1pt;font-weight:800}.md{font-size:7pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:1px solid #000;border-radius:3pt;padding:0 2pt;white-space:nowrap}' +
-    '.guide{min-width:0}.cols,.pg.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.22in;width:7.8in}' +
+    '.guide{min-width:0}.cols,.pg.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.18in;width:7.3in}' +
     '.hd2{display:flex;justify-content:space-between;gap:6pt;align-items:baseline;border-bottom:2.5pt solid #000;padding:0 7pt 3pt;font-weight:800;font-size:11.5pt}.hd2 span{font-weight:600;font-size:9.5pt}' +
     'table.g{width:100%;border-collapse:collapse;font-size:11.5pt;line-height:1.15}table.g tr{break-inside:avoid}table.g td{padding:5.5pt 3pt;border-bottom:1px solid #aaa;vertical-align:middle}' +
     'table.g td.n{width:.34in;padding-left:7pt;font-size:9.5pt;color:#444;font-weight:700}table.g td.bx{width:.26in;font-size:14pt}table.g td.hs{width:1in;text-align:right;padding-right:8pt}' +
     'tr.pad td{background:#ececec;border-bottom-color:#777}tr.pad td.n{border-left:6pt solid #000;padding-left:5pt;color:#000}tr.pad .nm{font-weight:800}tr.bsk td.n{border-left:6pt solid transparent;padding-left:5pt}tr.bsk .nm{padding-left:14pt;font-weight:500}' +
     '.nm{display:block}.tg{display:inline-block;width:.5in;font-size:7pt;font-weight:800;letter-spacing:.05em;margin-right:4pt;vertical-align:1pt}.tg.pad{color:#000}.tg.bsk{color:#555}' +
     '.hn{display:inline-block;min-width:.25in;text-align:center;font-weight:800;font-size:10pt;border:1.6px solid #000;border-radius:50%;padding:0 2pt;margin:1pt 0 1pt 3pt;background:#fff}' +
-    '.pg>h1{width:7.8in;padding:0 7pt}table.t1 td{padding-top:3.2pt;padding-bottom:3.2pt}table.t1 td.bx{font-size:11pt;line-height:1}table.t2{font-size:10pt}table.t2 td{padding-top:1pt;padding-bottom:1pt}table.t2 td.bx{font-size:10pt;line-height:1}table.t2 .hn{font-size:8.5pt;margin-top:0;margin-bottom:0}';
+    '.pg>h1{width:7.3in;padding:0 7pt}.pair{break-inside:avoid;overflow:hidden}.pair.half{height:4.55in}.pair+.pair{border-top:1px dashed #888;padding-top:.08in}.half h1{font-size:11pt;margin:0 0 2pt}.half .hd2{font-size:9.5pt}.half .hd2 span{font-size:8pt}.half table.g{font-size:9pt;line-height:1.05}.half table.g td{padding-top:1pt;padding-bottom:1pt}.half table.g td.n{font-size:8pt;width:.28in}.half table.g td.bx{font-size:9pt;line-height:1;width:.2in}.half table.g td.hs{width:.8in}.half .hn{font-size:7.5pt;margin-top:0;margin-bottom:0;min-width:.18in;border-width:1.2px}.half .tg{width:.42in;font-size:6pt}table.t1 td{padding-top:3.2pt;padding-bottom:3.2pt}table.t1 td.bx{font-size:11pt;line-height:1}table.t2{font-size:10pt}table.t2 td{padding-top:1pt;padding-bottom:1pt}table.t2 td.bx{font-size:10pt;line-height:1}table.t2 .hn{font-size:8.5pt;margin-top:0;margin-bottom:0}';
   var SCSS = '@media screen{html{-webkit-text-size-adjust:100%}body{padding:0 12px 28px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}' +
     '.tb{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;margin:0 -12px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#292119}' +
     '.tb button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 18px;border:1px solid #6d7354;border-radius:8px;background:#3a3024;color:#f4ecdf;font:700 16px/1 -apple-system,Helvetica,Arial,sans-serif;cursor:pointer}.tb .sp{flex:1}.tb button.pri{background:#55603f;border-color:#8fcf8f}' +
     '.sheet{display:block;width:auto;height:auto;max-width:520px;margin:0 auto}.sheet .card+.card{display:none}.card{padding:10px 10px;border-style:solid}.card h1{font-size:19px}.card table{font-size:clamp(13px,3.7vw,16px)}.card td{padding:7px 3px}.card th{font-size:10px}.card td.n{font-size:clamp(13px,3.8vw,17px)}.card td.ln{font-size:12px}.card .md{font-size:9px}' +
-    '.cols,.pg.two{display:block;width:auto;max-width:640px;margin:0 auto}.pg.two .guide+.guide{display:none}.cols .guide+.guide{margin-top:20px}.pg>h1{width:auto;max-width:640px;margin:0 auto 8px}' +
+    '.cols,.pg.two{display:block;width:auto;max-width:640px;margin:0 auto}.pg.two .guide+.guide,.pair+.pair{display:none}.pair.half{height:auto}.half h1{font-size:19px}.half .hd2{font-size:17px}.half .hd2 span{font-size:13px}.half table.g{font-size:clamp(15px,4vw,18px)}.half table.g td{padding-top:9px;padding-bottom:9px}.half table.g td.n{font-size:13px;width:34px}.half table.g td.bx{width:28px;font-size:20px}.half table.g td.hs{width:86px}.half .hn{font-size:14px;min-width:28px}.half .tg{width:auto;font-size:10px}.cols .guide+.guide{margin-top:20px}.pg>h1{width:auto;max-width:640px;margin:0 auto 8px}' +
     'table.g{font-size:clamp(15px,4vw,18px)}table.g td{padding-top:9px;padding-bottom:9px}table.g td.n{font-size:13px;width:34px}table.g td.bx{width:28px;font-size:20px}table.g td.hs{width:86px}.tg{display:block;width:auto;font-size:10px}tr.bsk .tg{padding-left:0}.hn{min-width:28px;font-size:14px}.hd2{font-size:17px}.hd2 span{font-size:13px}}' +
     '@media print{.tb{display:none}}';
-  /* The document is shown in a same-origin frame; its buttons are wired from here because the page CSP blocks inline script. */
-  function closeDoc() { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); } }
+  /* The document is laid over this page and printed with it: iOS treats print() from a frame as automatic printing and blocks it. */
+  function closeDoc() { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); document.documentElement.classList.remove('docopen'); } }
+  /* A shadow root keeps the builder's styles off the sheet and the sheet's styles off the builder. html/body rules apply to its wrapper. */
+  var HCSS = '.doc{min-height:100%;background:#fff;color:#000;text-align:left}';
+  var OCSS = '#docfr{position:fixed;left:0;top:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;z-index:2147483100;background:#fff}html.docopen,html.docopen body{overflow:hidden}' +
+    '@media print{html.docopen,html.docopen body{overflow:visible!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}html.docopen body>*:not(#docfr){display:none!important}#docfr{position:static!important;overflow:visible!important}}';
   function printDoc(title, body) {
-    var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + esc(title) + '</title><style>' + PCSS + SCSS + '</style></head><body><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</body></html>';
     closeDoc();
-    var fr = document.createElement('iframe'); fr.id = 'docfr'; fr.setAttribute('title', title); fr.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:9999;background:#fff';
-    fr.onload = function () {
-      var d = fr.contentDocument, b = d && d.getElementById('bk'), p = d && d.getElementById('pr');
-      if (!b || !p) { return; }
-      b.onclick = closeDoc;
-      p.onclick = function () { var w = fr.contentWindow, ok = false; w.focus(); if (/iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) { try { ok = d.execCommand('print', false, null); } catch (e) { ok = false; } } if (!ok) { w.print(); } };
-    };
-    fr.srcdoc = html;
-    document.body.appendChild(fr);
+    var d = document.createElement('div'); d.id = 'docfr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', title);
+    var page = (PCSS.match(/^@page\{[^}]*\}/) || [''])[0], root = d.attachShadow({ mode: 'open' });
+    var css = (PCSS.slice(page.length) + SCSS).replace(/html\{-webkit-text-size-adjust:100%\}/, '').replace(/(^|[{}])body\{/g, '$1.doc{');
+    root.innerHTML = '<style>' + HCSS + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
+    var st0 = document.createElement('style'); st0.id = 'docfr-css'; st0.textContent = page + OCSS;
+    var old = document.getElementById('docfr-css'); if (old) { old.parentNode.removeChild(old); }
+    document.head.appendChild(st0);
+    document.body.appendChild(d);
+    document.documentElement.classList.add('docopen');
+    root.getElementById('bk').onclick = closeDoc;
+    root.getElementById('pr').onclick = function () { window.print(); };
   }
   function typedName() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
   /* An unedited historical round needs no name: documents are titled by its date. */
@@ -1288,7 +1293,13 @@
     var t = ptitle(), pl = lightPlan(), body, hd = esc(t) + ' · Lights · ';
     function col(label, legs) { return '<div class="guide"><div class="hd2">' + label + '<span>' + counts(legs) + '</span></div><table class="g' + (legs.length > 30 ? ' t2' : legs.length > 22 ? ' t1' : '') + '">' + guideRows(legs) + '</table></div>'; }
     if (n === 1) { var one = col(hd + '1 person', pl.one.legs); body = '<div class="pg two">' + one + one + '</div>'; }
-    else { body = '<div class="pg"><h1>' + hd + '2 people</h1><div class="cols">' + col('Person 1', pl.two[0].legs) + col('Person 2', pl.two[1].legs) + '</div></div>'; }
+    else {
+      var half = Math.max(pl.two[0].legs.length, pl.two[1].legs.length) <= 19, set = '<div class="pair' + (half ? ' half' : '') + '"><h1>' + hd + '2 people</h1><div class="cols">' + col('Person 1', pl.two[0].legs) + col('Person 2', pl.two[1].legs) + '</div></div>';
+      var rows = Math.max(pl.two[0].legs.length, pl.two[1].legs.length) || 1, rh = Math.min(0.34, 3.85 / rows);
+      /* rows stretch so each copy fills its half of the sheet */
+      var fill = half ? '<style>@media print{.half table.g td{height:' + rh.toFixed(3) + 'in;vertical-align:middle}.half table.g{font-size:' + Math.min(12, Math.max(9, rh * 44)).toFixed(1) + 'pt}}</style>' : '';
+      body = fill + '<div class="pg">' + set + (half ? set : '') + '</div>';
+    }
     printDoc(t + ' light guide', body);
   }
   function actBtn(a, label, path, extra) { return '<button type="button" data-a="' + a + '"' + (extra || '') + '><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em>' + label + '</em></span></button>'; }
