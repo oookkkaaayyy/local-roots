@@ -222,7 +222,6 @@
   /* Holes from the last round or two rank lower, unless they are staples played in most rounds. */
   var ER = {}, NORM = null, EXEMPT = { '1 main to Practice 3': 1, 'Path by 16 to Practice 1': 1, '10 short to Basket 7': 1 };
   function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1); t = Math.max(0, Math.min(1, t)); return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); }
-  function segX(a, b, c, d) { function o(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); } return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
   function earlyRisk(p) {
     if (ER[p.id]) { return ER[p.id]; }
     var r = { park: false, lat: 0 }, a, b, pk, k, h, c, d, n = 0;
@@ -1181,7 +1180,7 @@
     return g;
   }
   /* Closed walk from the parking lot; walked in the direction whose first light is nearest the car. */
-  function route(set, D) { var o = solveSet(set, D); if (o.length > 1 && D[0][o[o.length - 1]] < D[0][o[0]]) { o.reverse(); } return o; }
+  function walkRoute(set, D) { var o = solveSet(set, D); if (o.length > 1 && D[0][o[o.length - 1]] < D[0][o[0]]) { o.reverse(); } return o; }
   /* Two people: cut the course with one straight line so their areas never interleave; take the cut that finishes soonest. */
   function solveTwo(known, D) {
     var xy = known.map(function (p) { return mxy(p.pos); }), groups = lightGroups(known), best = null, bc = 1e18, seen = {}, deg, k;
@@ -1194,17 +1193,17 @@
         var key = A.slice().sort().join(), alt = B.slice().sort().join();
         if (seen[key] || seen[alt]) { continue; }
         seen[key] = 1;
-        var ra = route(A, D), rb = route(B, D), ta = secs(ra, D), tb = secs(rb, D), cost = Math.max(ta, tb) + 0.35 * (ta + tb);
+        var ra = walkRoute(A, D), rb = walkRoute(B, D), ta = secs(ra, D), tb = secs(rb, D), cost = Math.max(ta, tb) + 0.35 * (ta + tb);
         if (cost < bc) { bc = cost; best = ta >= tb ? [ra, rb] : [rb, ra]; }
       }
     }
-    return best || [route([].concat.apply([], groups), D), []];
+    return best || [walkRoute([].concat.apply([], groups), D), []];
   }
   function lightPlan() {
     var pts = lightPoints(st.slots), park = GEO && GEO.park && GEO.nodes[GEO.park] ? ll2(GEO.park) : null, known = [], unk = [];
     pts.forEach(function (p) { (p.pos && park ? known : unk).push(p); });
     var P = [park || [33.698, -118.0075]].concat(known.map(function (p) { return p.pos; })), N = [GEO && GEO.park ? GEO.park : null].concat(known.map(function (p) { return ppos(p.id) ? null : (PN[p.id] || null); })), D = mkDist(P, N), idx = known.map(function (_, i) { return i + 1; });
-    var one = route(idx, D), two = known.length > 1 ? solveTwo(known, D) : [one, []];
+    var one = walkRoute(idx, D), two = known.length > 1 ? solveTwo(known, D) : [one, []];
     function mk(o, extra) { return { legs: o.map(function (i) { return { pt: known[i - 1] }; }).concat((extra || []).map(function (u) { return { pt: u }; })), sec: secs(o, D) }; }
     return { one: mk(one, unk), two: [mk(two[0], unk), mk(two[1])], unk: unk.length };
   }

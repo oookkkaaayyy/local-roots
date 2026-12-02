@@ -24,3 +24,8 @@ test('owner pins override mapped nodes; documents carry no inline script and no 
   assert.doesNotMatch(cut('  function printDoc(', '  function typedName('), /<script/);
   assert.doesNotMatch(cut('  function guideRows(', '  function actBtn('), /ft/i);
 });
+
+test('no two functions in the builder share a name', () => {
+  const names = [...src.matchAll(/^  function (\w+)\(/gm)].map((m) => m[1]);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});
