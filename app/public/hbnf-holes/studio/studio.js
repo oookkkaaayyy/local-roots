@@ -219,6 +219,23 @@
     return n;
   }
   /* Holes from the last round or two rank lower, unless they are staples played in most rounds. */
+  var ER = {}, NORM = null, EXEMPT = { '1 main to Practice 3': 1, 'Path by 16 to Practice 1': 1, '10 short to Basket 7': 1 };
+  function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1); t = Math.max(0, Math.min(1, t)); return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); }
+  function segX(a, b, c, d) { function o(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); } return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
+  function earlyRisk(p) {
+    if (ER[p.id]) { return ER[p.id]; }
+    var r = { park: false, lat: 0 }, a, b, pk, k, h, c, d, n = 0;
+    if (p.geo && GEO) {
+      a = ll(p.geo.p); b = ll(p.geo.b); pk = ll(GEO.park);
+      if (!EXEMPT[short(p.id)] && Math.hypot(a[0] - pk[0], a[1] - pk[1]) > 25 && segD(pk, a, b) <= 40) { r.park = true; }
+      if (!NORM) { NORM = []; for (k in H) { h = H[k]; if (h.geo && h.n >= 15 && dates.length && USE[k] && USE[k].n / dates.length >= 0.3) { NORM.push(h); } } }
+      for (k = 0; k < NORM.length; k++) { h = NORM[k]; if (h.geo.p === p.geo.p || h.geo.b === p.geo.b || h.geo.p === p.geo.b || h.geo.b === p.geo.p) { continue; } c = ll(h.geo.p); d = ll(h.geo.b); if (segX(a, b, c, d)) { n++; } }
+      if (Math.hypot(a[0] - pk[0], a[1] - pk[1]) <= 25 || (USE[p.id] && dates.length && USE[p.id].n / dates.length >= 0.6)) { n = 0; }
+      r.lat = n;
+    }
+    ER[p.id] = r; return r;
+  }
+  function earlyCost(p, i) { if (i > 4) { return 0; } var e = earlyRisk(p), w = i < 4 ? 1 : 0.4; return w * ((e.park ? 30 : 0) + (e.lat >= 2 ? 10 * e.lat : 0)); }
   function stale(p) { var u = USE[p.id]; if (!u || !dates.length || u.n / dates.length >= 0.6) { return 0; } return u.last === 0 ? 9 : u.last === 1 ? 2 : 0; }
   /* How a hole sits in position i, judged against what comes before and after it. */
   function fit(p, i, slots) {
@@ -231,7 +248,7 @@
     r.ok = r.i <= Math.max(1.2, ci) && r.o <= Math.max(1.2, co);
     for (j = Math.max(0, i - 2); j <= Math.min(17, i + 2); j++) { h = j !== i && slots[j] && H[slots[j].id]; if (h && h.geo) { r.x += j < i ? crosses(h, p) : crosses(p, h); } }
     tr[i] = { id: p.id, par: p.par };
-    r.c = legCost(r.i) + legCost(r.o) + 2.5 * revisits(tr) + 1.2 * r.x + (tested(p) ? 0 : 0.8) + stale(p);
+    r.c = legCost(r.i) + legCost(r.o) + 2.5 * revisits(tr) + 1.2 * r.x + (tested(p) ? 0 : 0.8) + stale(p) + earlyCost(p, i);
     return r;
   }
   function goalCost(goal, p, mean) {
@@ -273,7 +290,7 @@
             z = sect(p); if (z !== s.z && (s.seen & (1 << z)) && !(z === 0 && i >= 15)) { back = 1; }
             if (back && !locked && s.nb >= (cap < 99 ? 1 : 18)) { continue; }
             for (w = Math.max(0, i - 2); w < i; w++) { h = H[s.s[w].id]; if (h.geo) { x += crosses(h, p); } }
-            c = legCost(leg) * (goal === 'walk' ? 6 : 1) + 8 * back + x * (goal === 'safe' ? 12 : goal === 'walk' ? 0.4 : 1.8) + (z !== s.z ? 1.2 : 0);
+            c = legCost(leg) * (goal === 'walk' ? 6 : 1) + 8 * back + x * (goal === 'safe' ? 12 : goal === 'walk' ? 0.4 : 1.8) + (z !== s.z ? 1.2 : 0) + (locked ? 0 : earlyCost(p, i));
             if (i >= 15) { c += home * (i - 14) * 0.5; }
           }
           c += goalCost(goal, p.geo ? p : { geo: { d: 0 }, par: p.par, n: p.n, avg: p.avg }, mean) + (tested(p) ? 0 : 1.5) + stale(p) + (s.p[pad] ? 2 : 0) + (p.par >= 4 && s.par4 >= 3 ? 1.5 : 0);
