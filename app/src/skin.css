@@ -525,7 +525,7 @@ html .lr .event-detail-heading>*,html .lr .event-heading-row>*{min-width:0;max-w
 html .lr .event-detail-heading h1,html .lr .event-detail-card h1{overflow-wrap:break-word;hyphens:auto;min-width:0;max-width:100%;font-size:1.45rem;line-height:1.2}
 
 /* Header holds brand, four links and the shared Sites button: wrap instead of overlapping, never clip. */
-.lr .lr-head-in{flex-wrap:wrap;height:auto;min-height:60px;row-gap:0}
+.lr .lr-head-in{flex-wrap:wrap;height:auto;min-height:60px;row-gap:6px}
 .lr .lr-brand{flex:none}
 .lr .lr-head-in>.hbms-b{flex:none}
 @media(max-width:700px){.lr .lr-head-in{min-height:52px}}
