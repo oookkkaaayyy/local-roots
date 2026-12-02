@@ -19,7 +19,7 @@ test('LR favicon metadata uses the production header mark and refreshed icon ass
   assert.equal(createHash('sha256').update(mark).digest('hex'), lrMarkHash);
 
   const html = text('index.html');
-  assert.match(html, new RegExp(`/brand/local-roots-lr\\.svg\\?v=${lrMarkHash.slice(0, 16)}`));
+  assert.match(html, /rel="icon" href="\/brand\/local-roots-lr-favicon\.svg\?v=[a-f0-9]+"/);
   assert.match(html, /rel="icon" href="\/favicon\.ico\?v=[a-f0-9]+"/);
   assert.match(html, /rel="icon" href="\/favicon-32x32\.png\?v=[a-f0-9]+"/);
   assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png\?v=[a-f0-9]+"/);

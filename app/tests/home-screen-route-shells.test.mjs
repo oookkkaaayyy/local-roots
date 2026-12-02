@@ -50,13 +50,13 @@ test('Weather route sends Weather install identity with the Local Roots icon bef
   assert.match(html, /<title>Disc Golf Weather · Local Roots<\/title>/);
   assert.match(html, /apple-mobile-web-app-title" content="LR Weather"/);
   assert.match(html, /rel="manifest" href="\/weather\/manifest\.webmanifest"/);
-  await assertEmbeddedIcon(html, 'apple-touch-icon.png', 'af4a80127dd7f9cf208a101dc342743b7d5c50e599b39ea0e7e3d98dd2a667d9');
+  await assertEmbeddedIcon(html, 'apple-touch-icon.png', 'dcdf2fe1daa8639919f5a25acca30e55bb6eb2157fe448daef71903a47c33dd6');
   assert.doesNotMatch(html, /href="\/manifest\.webmanifest\?v=/);
 });
 
 test('Local Roots root and Dye Studio each embed their own approved artwork before scripts load', async () => {
   const root = await shell('index.html');
-  await assertEmbeddedIcon(root, 'apple-touch-icon.png', 'af4a80127dd7f9cf208a101dc342743b7d5c50e599b39ea0e7e3d98dd2a667d9');
+  await assertEmbeddedIcon(root, 'apple-touch-icon.png', 'dcdf2fe1daa8639919f5a25acca30e55bb6eb2157fe448daef71903a47c33dd6');
   assert.match(root, /apple-mobile-web-app-title" content="Local Roots"/);
 
   const studio = await shell('dyed-and-unattached/dye-studio/index.html');
@@ -75,7 +75,7 @@ test('isolated iOS icon experiment embeds the exact approved 180px PNG in initia
   assert.equal(links.length, 1);
   assert.match(html, /<title>Local Roots Icon Test<\/title>/);
   assert.match(html, /apple-mobile-web-app-title" content="LR Icon Test"/);
-  await assertEmbeddedIcon(html, 'apple-touch-icon.png', 'af4a80127dd7f9cf208a101dc342743b7d5c50e599b39ea0e7e3d98dd2a667d9');
+  await assertEmbeddedIcon(html, 'apple-touch-icon.png', 'dcdf2fe1daa8639919f5a25acca30e55bb6eb2157fe448daef71903a47c33dd6');
   assert.doesNotMatch(html, /<script\b/i, 'the test icon must not depend on a delayed script');
   const headers = await readFile(resolve(import.meta.dirname, '..', 'public/_headers'), 'utf8');
   assert.match(headers, /img-src[^\n]*\bdata:/);
