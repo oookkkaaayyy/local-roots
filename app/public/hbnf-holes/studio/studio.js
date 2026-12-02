@@ -368,7 +368,7 @@
       var gn = grp[G[i].p], fa = 2 * Math.PI * gi[i] / gn - Math.PI / 2, fx = gn > 1 && !sel ? Math.round(Math.cos(fa) * (gn > 3 ? 26 : 19)) : 0, fy = gn > 1 && !sel ? Math.round(Math.sin(fa) * (gn > 3 ? 26 : 19)) : 0;
       /* shared hole drawing; editing is the layer added here (select, drag pad and basket) */
       (function (k, hh, isSel) {
-        var m = window.HoleMap.hole(group, { p: p, b: b, col: col, n: o.nums ? o.nums[k] : k + 1 }, {
+        var m = window.HoleMap.hole(group, { p: p, b: b, col: col, n: o.nums ? o.nums[k] : k + 1, ft: hh.geo ? ftOf(hh).replace('approx ', '~') : '' }, {
           sel: isSel, dim: dim, ghost: o.ghost, dx: fx, dy: fy, hit: st.view !== 'pins', on: o.ghost ? null : function () { pick(k); },
           dragPad: isSel ? function (la, lo) { movePoint(hh.pad, la, lo); } : null,
           dragCup: isSel ? function (la, lo) { movePoint(hh.bsk, la, lo); } : null
