@@ -52,15 +52,15 @@
 .od-filter select{width:auto;min-height:40px;padding:0 38px 0 12px;font-size:15px}
 .od-days{min-width:0;display:grid;grid-template-rows:auto 1fr auto;gap:2px}
 .od-days svg{display:block;width:100%;height:100%;min-height:clamp(76px,13vh,150px);touch-action:none;cursor:crosshair;border-bottom:1px solid #d9cbb9}
-.od-days .od-v{fill:#d9c09c}
-.od-days .od-s{fill:#8a4f2d}
+.od-days .od-u{fill:#8a4f2d}
+.od-days .od-s{fill:#d9c09c}
 .od-days .od-sel{fill:#00000012}
 .od-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.74em;min-width:0}
 .od-cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;color:var(--root)}
 .od-cap strong{flex:none;white-space:nowrap;color:#6b5f52;font-weight:700}
 .od-ax{display:flex;justify-content:space-between;gap:8px;font-size:.72em;color:#6b5f52}
 .od-ax b,.od-ax i{display:inline-block;width:9px;height:9px;margin:0 2px 0 6px;border-radius:2px}
-.od-ax b{background:#d9c09c}.od-ax i{background:#8a4f2d}
+.od-ax b{background:#8a4f2d}.od-ax i{background:#d9c09c}
 .od-split{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:stretch;padding-top:4px}
 .od-sites{list-style:none;margin:0;padding:0;display:grid;gap:5px;align-content:start}
 .od-sites button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 9px;border:0;border-radius:9px;background:#f4eadf;color:inherit;font:inherit;font-size:.74em;cursor:pointer;text-align:left}

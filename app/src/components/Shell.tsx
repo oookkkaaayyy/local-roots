@@ -1,4 +1,15 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+
+/* Admin header: one Menu button at the top right opens the section links. */
+function AdminMenu({links}:{links:[string,string,string,'page'|undefined][]}){
+  const [open,setOpen]=useState(false);
+  return <div className="admin-menu">
+    <button type="button" className="admin-menu-btn" aria-expanded={open} aria-controls="admin-menu-panel" onClick={()=>setOpen((o)=>!o)}>Menu</button>
+    {open?<nav id="admin-menu-panel" className="admin-menu-panel" aria-label="Admin sections" onClick={()=>setOpen(false)}>
+      {links.map(([cls,href,label,cur])=><a key={href} className={cls} href={href} aria-current={cur}>{label}</a>)}
+    </nav>:null}
+  </div>;
+}
 
 export type MastProps = { title: ReactNode; meta?: ReactNode; aside?: ReactNode; titleClass?: string };
 
@@ -21,15 +32,15 @@ export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boo
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="site-header">
       <a className="brand" href="/" aria-label="Local Roots home"><img className="brand-logo-mark" src="/brand/local-roots-lr.svg" alt="" aria-hidden="true" /><strong>Local Roots</strong></a>
-      <nav id="primary-navigation" className="primary-nav" aria-label="Primary">
-        <a className="nav-events" href="/events" aria-current={eventsCurrent}>Events</a>
-        <a className="nav-weather" href="/weather" aria-current={current('/weather')}>Weather</a>
-        <a className="nav-du" href="/dyed-and-unattached" aria-current={current('/dyed-and-unattached')}>Dyed &amp; Unattached</a>
-        <a className="nav-dashboard" href="/admin" aria-current={path==='/admin'?'page':undefined}>Dashboard</a>
-        <a className="nav-admin" href="/admin/events?tab=submissions" aria-current={path==='/admin/events'?'page':undefined}>Events admin</a>
-        <a className="nav-du-admin" href="/admin/dyed-and-unattached" aria-current={current('/admin/dyed-and-unattached')}>D&amp;U queue</a>
-        <a className="nav-readiness" href="/admin/readiness" aria-current={current('/admin/readiness')}>Launch status</a>
-      </nav>
+      <AdminMenu links={[
+        ['nav-events','/events','Events',eventsCurrent],
+        ['nav-weather','/weather','Weather',current('/weather')],
+        ['nav-du','/dyed-and-unattached','Dyed & Unattached',current('/dyed-and-unattached')],
+        ['nav-dashboard','/admin','Dashboard',path==='/admin'?'page':undefined],
+        ['nav-admin','/admin/events?tab=submissions','Events admin',path==='/admin/events'?'page':undefined],
+        ['nav-du-admin','/admin/dyed-and-unattached','D&U queue',current('/admin/dyed-and-unattached')],
+        ['nav-readiness','/admin/readiness','Launch status',current('/admin/readiness')],
+      ]} />
     </header>
     <div id="main-content" tabIndex={-1}>{children}</div>
   </div>;
