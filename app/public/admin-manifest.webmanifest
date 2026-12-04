@@ -7,9 +7,5 @@
   "display": "standalone",
   "background_color": "#3A2618",
   "theme_color": "#3A2618",
-  "description": "Owner dashboard for Local Roots, HB Night Flyers, Dyed & Unattached and Good Work",
-  "icons": [
-    { "src": "/brand/local-roots-admin-icon-192.png?v=20261204", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/brand/local-roots-admin-icon-512.png?v=20261204", "sizes": "512x512", "type": "image/png", "purpose": "any" }
-  ]
+  "description": "Owner dashboard for Local Roots, HB Night Flyers, Dyed & Unattached and Good Work"
 }
