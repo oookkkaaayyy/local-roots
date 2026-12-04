@@ -96,3 +96,21 @@
 @media(max-width:620px){.od-health{grid-template-columns:1fr}}
 .admin-shell.admin-shell .site-header nav a{padding-top:12px;padding-bottom:12px;line-height:17px}.admin-shell.admin-shell .site-header nav{row-gap:4px;column-gap:10px;flex-wrap:wrap!important;justify-content:flex-end;white-space:normal;flex:1 1 0;min-width:0}.admin-shell.admin-shell .site-header>a{flex:none}
 @media(max-width:1000px){.admin-shell.admin-shell .site-header{height:auto;flex-wrap:wrap;row-gap:4px;padding-bottom:4px}.admin-shell.admin-shell .site-header nav{flex-basis:100%;justify-content:flex-start;position:static}}
+/* Phones: the header must not eat the screen. Brand and section links share one
+   scrollable row, and the dashboard's own controls sit on a single line. */
+@media(max-width:900px){
+.admin-shell.admin-shell .site-header{flex-wrap:nowrap;align-items:center;height:auto;padding:6px 10px;row-gap:0;column-gap:10px}
+.admin-shell.admin-shell .site-header>a.brand{flex:none}
+.admin-shell.admin-shell .site-header .brand-logo-mark{width:30px;height:30px}
+.admin-shell.admin-shell .site-header .brand strong{font-size:.95rem}
+.admin-shell.admin-shell .site-header nav{flex:1 1 0;flex-basis:auto;flex-wrap:nowrap!important;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;row-gap:0;column-gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.admin-shell.admin-shell .site-header nav::-webkit-scrollbar{display:none}
+.admin-shell.admin-shell .site-header nav a{flex:none;white-space:nowrap;padding-top:10px;padding-bottom:10px;font-size:.88rem}
+.admin-dashboard.is-sites{padding:4px 0 10px}
+.admin-dashboard.is-sites>.admin-tabs{margin:0 0 4px;padding-bottom:4px}
+.od-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.od-bar::-webkit-scrollbar{display:none}
+.od-bar button{flex:none;padding:0 11px;font-size:14px}
+.od-bar span{flex:none;margin-left:auto;padding-left:8px;font-size:11px;white-space:nowrap}
+}
+@media(max-width:430px){.od-bar span{display:none}}
