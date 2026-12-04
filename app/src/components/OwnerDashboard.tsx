@@ -4,7 +4,6 @@ import './owner-dashboard.css';
 
 /* Loads only when this tab is shown. No timers, no polling. The server caches for 15 minutes. */
 type Err = { error: string };
-type Zone = { name: string; requests: number; fivexx: number; uniques?: { date: string; uniques: number }[] };
 type Group = { count: number; sum: { visits: number }; dimensions: Record<string, string> };
 type Inv = { sum: { requests: number; errors: number }; dimensions: { scriptName?: string; date: string } };
 export type OwnerData = {
@@ -22,7 +21,7 @@ export type OwnerData = {
     traffic: Err | { days: Group[]; pages: Group[]; refs: Group[]; devices: Group[] };
     workers: Err | { workers: Inv[]; functions: Inv[] };
     deploys: Err | { pages: { on: string; ok: boolean } | null; workers: Record<string, string> };
-    zones: Err | Zone[];
+    zones: Err | { name: string; requests: number; fivexx: number }[];
   };
   lr_commit: { on: string; sha: string } | null;
   checks: { name: string; url: string; status: number; ms: number; up: boolean }[];
@@ -74,39 +73,36 @@ function meters(d: OwnerData): Meter[] {
 }
 
 
-type SiteDef = { name: string; hosts: string[] | null; checks: string[]; site: string; zone: string | null };
+type SiteDef = { name: string; hosts: string[] | null; checks: string[]; site: string; };
 const SITES: SiteDef[] = [
-  { name: 'HB Night Flyers', hosts: ['hbnightflyers.com'], checks: ['HB Night Flyers'], site: 'https://hbnightflyers.com/', zone: 'hbnightflyers.com' },
-  { name: 'Arcade', hosts: ['arcade.hbnightflyers.com'], checks: ['Arcade'], site: 'https://arcade.hbnightflyers.com/', zone: 'hbnightflyers.com' },
-  { name: 'Cart screens', hosts: ['control.hbnightflyers.com', 'round.hbnightflyers.com'], checks: ['Cart', 'Round'], site: 'https://control.hbnightflyers.com/', zone: 'hbnightflyers.com' },
-  { name: 'Local Roots', hosts: ['localrootsdg.com'], checks: ['Local Roots'], site: 'https://localrootsdg.com/', zone: 'localrootsdg.com' },
-  { name: 'Dyed & Unattached', hosts: ['dyedandunattached.com'], checks: ['D&U domain'], site: 'https://dyedandunattached.com/', zone: 'dyedandunattached.com' },
-  { name: 'Good Work', hosts: null, checks: ['Good Work'], site: 'https://goodworkgreatjob.com/', zone: null },
+  { name: 'HB Night Flyers', hosts: ['hbnightflyers.com'], checks: ['HB Night Flyers'], site: 'https://hbnightflyers.com/', },
+  { name: 'Arcade', hosts: ['arcade.hbnightflyers.com'], checks: ['Arcade'], site: 'https://arcade.hbnightflyers.com/', },
+  { name: 'Cart screens', hosts: ['control.hbnightflyers.com', 'round.hbnightflyers.com'], checks: ['Cart', 'Round'], site: 'https://control.hbnightflyers.com/', },
+  { name: 'Local Roots', hosts: ['localrootsdg.com'], checks: ['Local Roots'], site: 'https://localrootsdg.com/', },
+  { name: 'Dyed & Unattached', hosts: ['dyedandunattached.com'], checks: ['D&U domain'], site: 'https://dyedandunattached.com/', },
+  { name: 'Good Work', hosts: null, checks: ['Good Work'], site: 'https://goodworkgreatjob.com/', },
 ];
 
 type Traffic = { days: Group[]; pages: Group[]; refs: Group[]; devices: Group[] };
-/* Visits: Cloudflare Web Analytics sessions. Unique visitors: distinct IPs per zone per day
-   (Cloudflare's zone dataset; daily values are not additive across days, so periods show peak and latest day). */
-type DayPoint = { date: string; uniques: number | null; visits: number };
+/* Visits: browser-measured page loads from Cloudflare Web Analytics. Unique visitors are not shown: IP-based counts include bots. */
+type DayPoint = { date: string; visits: number };
 
-function byDay(t: Traffic | null, hosts: string[] | null, span: number, zones: Zone[] | null, names: string[] | null): DayPoint[] {
-  const picked = zones ? zones.filter((z) => !names || names.includes(z.name)) : [];
+function byDay(t: Traffic | null, hosts: string[] | null, span: number): DayPoint[] {
   return Array.from({ length: span }, (_, i) => {
     const date = utcDay(span - 1 - i);
     const rows = t ? t.days.filter((g) => (!hosts || hosts.includes(g.dimensions.requestHost)) && g.dimensions.date === date) : [];
-    const uniques = picked.length ? picked.reduce((n, z) => n + (z.uniques?.find((x) => x.date === date)?.uniques ?? 0), 0) : null;
-    return { date, uniques, visits: rows.reduce((n, g) => n + g.sum.visits, 0) };
+    return { date, visits: rows.reduce((n, g) => n + g.sum.visits, 0) };
   });
 }
 const visits = (days: DayPoint[]) => days.reduce((n, x) => n + x.visits, 0);
-const peak = (days: DayPoint[]) => Math.max(0, ...days.map((x) => x.uniques ?? 0));
-const latest = (days: DayPoint[]) => days.length ? days[days.length - 1].uniques : null;
+const peak = (days: DayPoint[]) => Math.max(0, ...days.map((x) => x.visits));
+const latest = (days: DayPoint[]) => days.length ? days[days.length - 1].visits : null;
 
 /* Reads like the weather charts: drag or tap anywhere for that day's figures. */
 function Days({ days, title }: { days: DayPoint[]; title: string }) {
   const [sel, setSel] = useState<number | null>(null);
   const W = 480, H = 96;
-  const max = Math.max(1, ...days.map((x) => Math.max(x.uniques ?? 0, x.visits)));
+  const max = Math.max(1, ...days.map((x) => x.visits));
   const col = W / days.length;
   const cx = (i: number) => col * i + col / 2;
   const h = (v: number) => Math.max(v > 0 ? 2 : 0, (v / max) * H);
@@ -116,21 +112,18 @@ function Days({ days, title }: { days: DayPoint[]; title: string }) {
     setSel(Math.min(days.length - 1, Math.max(0, Math.floor(px / col))));
   }
   const pt = sel !== null ? days[sel] : null;
-  const hasU = days.some((x) => x.uniques !== null);
-  const head = pt ? `${when(pt.date)} · ${hasU ? `${num(pt.uniques ?? 0)} unique · ` : ''}${num(pt.visits)} visits`
-    : hasU ? `${num(latest(days) ?? 0)} unique today · ${num(visits(days))} visits` : `${num(visits(days))} visits`;
+  const head = pt ? `${when(pt.date)} · ${num(pt.visits)} visits` : `${num(visits(days))} visits`;
   return <div className="od-days">
     <div className="od-cap"><span>{title}</span><strong>{head}</strong></div>
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${title}, peak ${peak(days)} unique visitors`}
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${title}, peak ${peak(days)} visits`}
       onPointerDown={pick} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons) pick(e); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
       {days.map((x, i) => <g key={x.date}>
         {sel === i ? <rect className="od-sel" x={col * i} y={0} width={col} height={H} /> : null}
-        {hasU ? <rect className="od-u" x={cx(i) - col * 0.33} y={H - h(x.uniques ?? 0)} width={col * 0.66} height={h(x.uniques ?? 0)} /> : null}
-        <rect className="od-s" x={cx(i) - col * 0.17} y={H - h(x.visits)} width={col * 0.34} height={h(x.visits)} />
+        <rect className="od-s" x={cx(i) - col * 0.33} y={H - h(x.visits)} width={col * 0.66} height={h(x.visits)} />
       </g>)}
     </svg>
-    <div className="od-ax"><span>{when(days[0].date)}</span><span>{hasU ? <><b /> Unique visitors </> : null}<i /> Visits · peak {num(max)}</span><span>{when(days[days.length - 1].date)}</span></div>
+    <div className="od-ax"><span>{when(days[0].date)}</span><span><i /> Visits · peak {num(max)}</span><span>{when(days[days.length - 1].date)}</span></div>
   </div>;
 }
 
@@ -158,7 +151,6 @@ function Tiles({ rows }: { rows: Row[] }) {
 function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => void }) {
   const l = bad(d.local) ? null : d.local, h = bad(d.hbnf) ? null : d.hbnf, cf = d.cloudflare;
   const traffic = cf && !bad(cf.traffic) ? (cf.traffic as Traffic) : null;
-  const zl = cf && !bad(cf.zones) ? (cf.zones as Zone[]) : null;
   const cronFailed = h ? h.cron.reduce((n, c) => n + c.failed, 0) : 0;
   const ms = meters(d);
 
@@ -184,7 +176,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   if (h?.suggestions_open) todo.push({ label: 'HBNF suggestions', value: num(h.suggestions_open), href: LINK.hbtables });
   if (l?.gw.paused) todo.push({ label: 'Good Work paused', value: num(l.gw.paused), href: LINK.gw });
 
-  const all = byDay(traffic, null, 14, zl, null);
+  const all = byDay(traffic, null, 14);
   const quiet = ms.filter((m) => level(m) === 'ok' || level(m) === 'na');
   const activity: Row[] = [
     { label: 'Arcade plays 7d', value: num(h?.arcade.plays_7d), href: LINK.arcade },
@@ -200,12 +192,12 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
     <Band title="Waiting for you">
       {todo.length ? <Tiles rows={todo} /> : <p className="od-clear">Nothing waiting</p>}
     </Band>
-    <Band title="Visitors by day" right={<button type="button" className="od-more" onClick={() => onDrill(0)}>28 days</button>}>
+    <Band title="Visits by day" right={<button type="button" className="od-more" onClick={() => onDrill(0)}>28 days</button>}>
       <div className="od-split">
         <Days days={all} title={`All sites · ${num(visits(all))} visits in 14 days`} />
-        <ul className="od-sites"><li className="od-sites-key"><span /><b>Today</b><b>7d</b></li>
+        <ul className="od-sites"><li className="od-sites-key"><span /><b>Today</b><b>7 days</b></li>
         {SITES.map((sdef, i) => {
-          const days = sdef.hosts ? byDay(traffic, sdef.hosts, 7, zl, sdef.zone ? [sdef.zone] : null) : null;
+          const days = sdef.hosts ? byDay(traffic, sdef.hosts, 7) : null;
           const checks = d.checks.filter((c) => sdef.checks.includes(c.name));
           const down = checks.filter((c) => !c.up).length;
           const state = !checks.length ? '' : down ? 'is-crit' : 'is-ok';
@@ -220,7 +212,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
         })}
         </ul>
       </div>
-      <em className="od-note">Today = unique visitors, 7d = visits · HB, arcade and cart share one zone · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</em>
+      <em className="od-note">Browser-measured page visits · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</em>
     </Band>
     <div className="od-foot">
       <Band title="This week"><Tiles rows={activity} /></Band>
@@ -234,7 +226,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   </div>;
 }
 
-const FILTERS: [string, string[] | null, string | null, string | null][] = [['All sites', null, null, null], ...SITES.filter((x) => x.hosts).map((x) => [x.name, x.hosts, x.site, x.zone] as [string, string[], string, string | null])];
+const FILTERS: [string, string[] | null, string | null][] = [['All sites', null, null], ...SITES.filter((x) => x.hosts).map((x) => [x.name, x.hosts, x.site] as [string, string[], string])];
 
 const clip = (v: string, n: number) => v.length > n ? `...${v.slice(-(n - 3))}` : v;
 
@@ -257,10 +249,9 @@ function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n
   if (!d.cloudflare) return <NotConnected />;
   const t = d.cloudflare.traffic;
   if (bad(t)) return <NotConnected error={(t as Err | undefined)?.error} />;
-  const [name, hosts, live, zone] = FILTERS[site];
+  const [name, hosts, live] = FILTERS[site];
   const keep = (g: Group) => !hosts || hosts.includes(g.dimensions.requestHost);
-  const zl = !bad(d.cloudflare.zones) ? (d.cloudflare.zones as Zone[]) : null;
-  const days = byDay(t as Traffic, hosts, 28, zl, zone ? [zone] : null);
+  const days = byDay(t as Traffic, hosts, 28);
   const top = (groups: Group[], key: (g: Group) => string, link: (g: Group) => string | null) => {
     const m = new Map<string, [number, string | null]>();
     for (const g of groups.filter(keep)) { const k = key(g); m.set(k, [(m.get(k)?.[0] ?? 0) + g.count, m.get(k)?.[1] ?? link(g)]); }
@@ -270,7 +261,7 @@ function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n
     <div className="od-filter">
       <select aria-label="Site" value={site} onChange={(e) => setSite(Number(e.target.value))}>{FILTERS.map(([n], i) => <option key={n} value={i}>{n}</option>)}</select>
       {live ? <a className="od-more" href={live} target="_blank" rel="noreferrer">Open {name}</a> : null}
-      <span>Peak <strong>{num(peak(days))}</strong> unique a day · <strong>{num(visits(days))}</strong> visits · 28d · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</span>
+      <span><strong>{num(visits(days))}</strong> visits · 28 days · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</span>
     </div>
     <Days days={days} title={`${name} · tap any day`} />
     <div className="od-three">

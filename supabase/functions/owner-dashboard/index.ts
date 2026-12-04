@@ -72,15 +72,13 @@ async function cloudflare(token: string, account: string) {
       const list = await rest(`/zones?per_page=20`) as { id: string; name: string }[];
       const out = [];
       for (const z of list) {
-        const d = await gql(`{viewer{zones(filter:{zoneTag:"${z.id}"}){week:httpRequests1dGroups(limit:7,filter:{date_geq:"${day(6)}"}){sum{requests responseStatusMap{edgeResponseStatus requests}}} daily:httpRequests1dGroups(limit:28,filter:{date_geq:"${day(27)}"}){uniq{uniques} dimensions{date}}}}}`);
+        const d = await gql(`{viewer{zones(filter:{zoneTag:"${z.id}"}){httpRequests1dGroups(limit:7,filter:{date_geq:"${day(6)}"}){sum{requests responseStatusMap{edgeResponseStatus requests}}}}}}`);
         let requests = 0, fivexx = 0;
-        for (const g of d.zones[0]?.week ?? []) {
+        for (const g of d.zones[0]?.httpRequests1dGroups ?? []) {
           requests += g.sum.requests;
           for (const s of g.sum.responseStatusMap) if (s.edgeResponseStatus >= 500) fivexx += s.requests;
         }
-        // Unique visitors per zone per day (Cloudflare counts unique IPs; not additive across days).
-        const uniques = (d.zones[0]?.daily ?? []).map((g: { uniq: { uniques: number }; dimensions: { date: string } }) => ({ date: g.dimensions.date, uniques: g.uniq.uniques }));
-        out.push({ name: z.name, requests, fivexx, uniques });
+        out.push({ name: z.name, requests, fivexx });
       }
       return out;
     }),
