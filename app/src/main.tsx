@@ -13,4 +13,5 @@ import './accessibility.css';
 import './weather.css';
 import './skin.css';
 import './audit-fixes.css';
+import './scale.css';
 createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><App /></ErrorBoundary></StrictMode>);

@@ -1,0 +1,10 @@
+/* Loaded last. Uses clamp(); browsers without it keep the base sizes. */
+/* Selects outside the .lr skin: custom caret with clear space from the edge (2026-12-04) */
+select:not([multiple]):not([size]){-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 21px) 50%,calc(100% - 16px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+/* Admin header: same compact bar as the public header, text that scales with large screens */
+html body .admin-shell.admin-shell .site-header{min-height:60px;padding-top:6px;padding-bottom:6px;padding-left:clamp(12px,2vw,36px);padding-right:clamp(12px,2vw,36px);gap:clamp(12px,1.5vw,28px)}
+html body .admin-shell.admin-shell .site-header .brand{gap:10px;min-height:44px}
+html body .admin-shell.admin-shell .site-header .brand-logo-mark{width:clamp(30px,1.4vw + 14px,44px);height:clamp(33px,1.5vw + 15px,48px)}
+html body .admin-shell.admin-shell .site-header .brand strong{font-size:clamp(17px,.45vw + 11px,22px);line-height:1.1;white-space:nowrap}
+html body .admin-shell.admin-shell .site-header nav a{font-size:clamp(14px,.4vw + 9px,19px);padding-top:10px;padding-bottom:10px;line-height:20px}
+@media(min-width:1600px){.lr .lr-nav a{font-size:clamp(15px,.35vw + 9.5px,19px)}.lr .lr-brand span{font-size:clamp(19px,.45vw + 12px,24px)}.lr .lr-brand img{width:clamp(30px,1vw + 14px,40px);height:auto}.lr .lr-head-in{min-height:clamp(60px,2vw + 30px,72px)}}
