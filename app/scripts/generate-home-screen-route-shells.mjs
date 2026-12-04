@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -68,27 +69,26 @@ function replaceRequired(html, pattern, replacement, name) {
   return html.replace(pattern, replacement);
 }
 
-export function pngDataUrl(bytes) {
+// Safari's Add to Home Screen sheet ignores a data: URL in apple-touch-icon and
+// falls back to a letter tile, so every shell links the icon by its real path.
+export function assertAppleTouchIcon(bytes) {
   if (bytes.toString('ascii', 1, 4) !== 'PNG') throw new Error('Apple touch icon source must be a PNG');
   const width = bytes.readUInt32BE(16);
   const height = bytes.readUInt32BE(20);
   if (width !== 180 || height !== 180) throw new Error(`Apple touch icon must be 180x180; got ${width}x${height}`);
-  return `data:image/png;base64,${bytes.toString('base64')}`;
+  return bytes;
 }
 
-export function withInlineAppleTouchIcon(html, dataUrl) {
-  const matches = html.match(/<link\s+rel="apple-touch-icon"[^>]*>/gi) ?? [];
-  if (matches.length !== 1) throw new Error(`Expected exactly one apple-touch-icon link, found ${matches.length}`);
-  const link = '<link rel="apple-touch-icon" sizes="180x180" type="image/png" href="' + dataUrl + '" data-app-touch-icon />';
-  return html.replace(matches[0], link);
+export function iconHref(asset, bytes) {
+  return `/${asset}?v=${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}`;
 }
 
-export function makeRouteShell(rootHtml, { title, description, manifest, appTitle, iconDataUrl, noindex, ogImage, ogUrl }) {
+export function makeRouteShell(rootHtml, { title, description, manifest, appTitle, iconUrl, noindex, ogImage, ogUrl }) {
   let html = rootHtml;
   html = replaceRequired(html, /<link\s+rel="manifest"[^>]*data-app-manifest[^>]*\/?\s*>/i,
     `<link rel="manifest" href="${manifest}" data-app-manifest />`, 'manifest link');
   html = replaceRequired(html, /<link\s+rel="apple-touch-icon"[^>]*data-app-touch-icon[^>]*\/?\s*>/i,
-    `<link rel="apple-touch-icon" sizes="180x180" type="image/png" href="${iconDataUrl}" data-app-touch-icon />`, 'Apple touch icon');
+    `<link rel="apple-touch-icon" sizes="180x180" type="image/png" href="${iconUrl}" data-app-touch-icon />`, 'Apple touch icon');
   html = replaceRequired(html, /<meta\s+name="apple-mobile-web-app-title"[^>]*data-app-title[^>]*\/?\s*>/i,
     `<meta name="apple-mobile-web-app-title" content="${appTitle}" data-app-title />`, 'Apple app title');
   html = replaceRequired(html, /<meta\s+name="description"[^>]*\/?\s*>/i,
@@ -107,42 +107,15 @@ export function makeRouteShell(rootHtml, { title, description, manifest, appTitl
 }
 
 export async function generateHomeScreenRouteShells(distDir = resolve(projectRoot, 'dist')) {
-  const rootTemplate = await readFile(resolve(distDir, 'index.html'), 'utf8');
-  const rootIcon = pngDataUrl(await readFile(resolve(projectRoot, 'public/apple-touch-icon.png')));
-  const rootHtml = withInlineAppleTouchIcon(rootTemplate, rootIcon);
-  await writeFile(resolve(distDir, 'index.html'), rootHtml);
+  const rootHtml = await readFile(resolve(distDir, 'index.html'), 'utf8');
+  assertAppleTouchIcon(await readFile(resolve(projectRoot, 'public/apple-touch-icon.png')));
   for (const route of routeShells) {
     const output = resolve(distDir, route.path);
     await mkdir(dirname(output), { recursive: true });
-    const iconDataUrl = pngDataUrl(await readFile(resolve(projectRoot, 'public', route.iconAsset)));
-    await writeFile(output, makeRouteShell(rootHtml, { ...route, iconDataUrl }));
+    const bytes = assertAppleTouchIcon(await readFile(resolve(projectRoot, 'public', route.iconAsset)));
+    await writeFile(output, makeRouteShell(rootHtml, { ...route, iconUrl: iconHref(route.iconAsset, bytes) }));
   }
 
-  // Isolated iOS 27 icon experiment: the only icon source on this page is the
-  // approved Local Roots 180px Apple touch PNG embedded in the initial HTML.
-  // Keep this route preview-only until an owner tests Safari's install preview.
-  const iconDataUrl = rootIcon;
-  const previewDir = resolve(distDir, 'ios-icon-data-preview');
-  await mkdir(previewDir, { recursive: true });
-  await writeFile(resolve(previewDir, 'index.html'), `<!doctype html>
-<html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="LR Icon Test">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="manifest" href="/ios-icon-data-preview/manifest.webmanifest">
-  <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="${iconDataUrl}">
-  <title>Local Roots Icon Test</title>
-</head><body><main><h1>Local Roots icon test</h1><p>This temporary page isolates the embedded Apple touch icon for a Safari Home Screen preview.</p></main></body></html>\n`);
-  await writeFile(resolve(previewDir, 'manifest.webmanifest'), `${JSON.stringify({
-    id: '/ios-icon-data-preview/',
-    name: 'Local Roots Icon Test',
-    short_name: 'LR Icon Test',
-    start_url: '/ios-icon-data-preview/',
-    scope: '/ios-icon-data-preview/',
-    display: 'standalone',
-  }, null, 2)}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
