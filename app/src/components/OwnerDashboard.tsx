@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type PointerEvent } from 'react';
 import { callFunction, supabase } from '../lib/supabase';
 import './owner-dashboard.css';
 
@@ -29,7 +29,7 @@ export type OwnerData = {
 };
 
 const LINK = {
-  hbnf: 'https://hbnightflyers.com/admin.html', glow: 'https://hbnightflyers.com/glow.html', arcade: 'https://arcade.hbnightflyers.com/',
+  glow: 'https://hbnightflyers.com/glow', arcade: 'https://arcade.hbnightflyers.com/',
   cart: 'https://control.hbnightflyers.com/', events: '/admin/events', du: '/admin/dyed-and-unattached', gw: 'https://goodworkgreatjob.com/',
   cf: 'https://dash.cloudflare.com/?to=/:account/workers-and-pages', pages: 'https://dash.cloudflare.com/?to=/:account/pages/view/local-roots',
   analytics: 'https://dash.cloudflare.com/?to=/:account/web-analytics', token: 'https://dash.cloudflare.com/profile/api-tokens',
@@ -72,6 +72,58 @@ function meters(d: OwnerData): Meter[] {
   return list;
 }
 
+
+type SiteDef = { name: string; hosts: string[] | null; checks: string[]; site: string };
+const SITES: SiteDef[] = [
+  { name: 'HB Night Flyers', hosts: ['hbnightflyers.com'], checks: ['HB Night Flyers'], site: 'https://hbnightflyers.com/' },
+  { name: 'Arcade', hosts: ['arcade.hbnightflyers.com'], checks: ['Arcade'], site: 'https://arcade.hbnightflyers.com/' },
+  { name: 'Cart screens', hosts: ['control.hbnightflyers.com', 'round.hbnightflyers.com'], checks: ['Cart', 'Round'], site: 'https://control.hbnightflyers.com/' },
+  { name: 'Local Roots', hosts: ['localrootsdg.com'], checks: ['Local Roots'], site: 'https://localrootsdg.com/' },
+  { name: 'Dyed & Unattached', hosts: ['dyedandunattached.com'], checks: ['D&U domain'], site: 'https://dyedandunattached.com/' },
+  { name: 'Good Work', hosts: null, checks: ['Good Work'], site: 'https://goodworkgreatjob.com/' },
+];
+
+type Traffic = { days: Group[]; pages: Group[]; refs: Group[]; devices: Group[] };
+type DayPoint = { date: string; views: number; visits: number };
+
+function byDay(t: Traffic | null, hosts: string[] | null, span: number): DayPoint[] {
+  return Array.from({ length: span }, (_, i) => {
+    const date = utcDay(span - 1 - i);
+    const rows = t ? t.days.filter((g) => (!hosts || hosts.includes(g.dimensions.requestHost)) && g.dimensions.date === date) : [];
+    return { date, views: rows.reduce((n, g) => n + g.count, 0), visits: rows.reduce((n, g) => n + g.sum.visits, 0) };
+  });
+}
+const total = (days: DayPoint[], k: 'views' | 'visits') => days.reduce((n, x) => n + x[k], 0);
+
+/* Reads like the weather charts: drag or tap anywhere for that day's figures. */
+function Days({ days, title }: { days: DayPoint[]; title: string }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const W = 480, H = 96;
+  const max = Math.max(1, ...days.map((x) => x.views));
+  const col = W / days.length;
+  const cx = (i: number) => col * i + col / 2;
+  const h = (v: number) => Math.max(v > 0 ? 2 : 0, (v / max) * H);
+  function pick(e: PointerEvent<SVGSVGElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - box.left) / box.width) * W;
+    setSel(Math.min(days.length - 1, Math.max(0, Math.floor(px / col))));
+  }
+  const pt = sel !== null ? days[sel] : null;
+  return <div className="od-days">
+    <div className="od-cap"><span>{title}</span><strong>{pt ? `${when(pt.date)} · ${num(pt.views)} views · ${num(pt.visits)} visits` : `${num(total(days, 'visits'))} visits`}</strong></div>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${title}, peak ${max} views`}
+      onPointerDown={pick} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons) pick(e); }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
+      {days.map((x, i) => <g key={x.date}>
+        {sel === i ? <rect className="od-sel" x={col * i} y={0} width={col} height={H} /> : null}
+        <rect className="od-v" x={cx(i) - col * 0.33} y={H - h(x.views)} width={col * 0.66} height={h(x.views)} />
+        <rect className="od-s" x={cx(i) - col * 0.17} y={H - h(x.visits)} width={col * 0.34} height={h(x.visits)} />
+      </g>)}
+    </svg>
+    <div className="od-ax"><span>{when(days[0].date)}</span><span><b /> Views <i /> Visits · peak {num(max)}</span><span>{when(days[days.length - 1].date)}</span></div>
+  </div>;
+}
+
 type Row = { label: string; value: string; href: string; tone?: 'warn' | 'crit' };
 
 function Band({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
@@ -93,11 +145,9 @@ function Tiles({ rows }: { rows: Row[] }) {
   </a>)}</div>;
 }
 
-function Overview({ d }: { d: OwnerData }) {
+function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => void }) {
   const l = bad(d.local) ? null : d.local, h = bad(d.hbnf) ? null : d.hbnf, cf = d.cloudflare;
-  const dep = cf && !bad(cf.deploys) ? cf.deploys : null;
-  const traffic = cf && !bad(cf.traffic) ? cf.traffic : null;
-  const visits = (hosts: string[]) => traffic ? num(traffic.days.filter((g) => hosts.includes(g.dimensions.requestHost) && g.dimensions.date >= utcDay(6)).reduce((n, g) => n + g.sum.visits, 0)) : '-';
+  const traffic = cf && !bad(cf.traffic) ? (cf.traffic as Traffic) : null;
   const cronFailed = h ? h.cron.reduce((n, c) => n + c.failed, 0) : 0;
   const ms = meters(d);
 
@@ -112,7 +162,6 @@ function Overview({ d }: { d: OwnerData }) {
   if (h?.incidents_open) alerts.push({ label: 'HBNF score mismatches', value: num(h.incidents_open), href: LINK.hbtables, tone: 'warn' });
   if (l?.lr.sources_failing) alerts.push({ label: 'Event sources failing', value: `${l.lr.sources_failing} of ${l.lr.sources_enabled}`, href: '/admin/events?tab=health', tone: 'warn' });
   if (l?.gw.email_failed_7d) alerts.push({ label: 'Good Work emails failed 7d', value: num(l.gw.email_failed_7d), href: LINK.gw, tone: 'warn' });
-
   const ranked = [...alerts].sort((a, b) => (a.tone === 'crit' ? 0 : 1) - (b.tone === 'crit' ? 0 : 1));
 
   const todo: Row[] = [];
@@ -124,27 +173,14 @@ function Overview({ d }: { d: OwnerData }) {
   if (h?.suggestions_open) todo.push({ label: 'HBNF suggestions', value: num(h.suggestions_open), href: LINK.hbtables });
   if (l?.gw.paused) todo.push({ label: 'Good Work paused', value: num(l.gw.paused), href: LINK.gw });
 
-  const week: Row[] = [
-    { label: 'HB Night Flyers', value: visits(['hbnightflyers.com']), href: LINK.hbnf },
-    { label: 'Arcade', value: visits(['arcade.hbnightflyers.com']), href: LINK.arcade },
-    { label: 'Local Roots', value: visits(['localrootsdg.com']), href: LINK.events },
-    { label: 'Dyed & Unattached', value: visits(['dyedandunattached.com']), href: LINK.du },
-    { label: 'Cart screens', value: visits(['control.hbnightflyers.com', 'round.hbnightflyers.com']), href: LINK.cart },
-    { label: 'Arcade plays', value: num(h?.arcade.plays_7d), href: LINK.arcade },
-    { label: 'Good Work signups', value: num(l?.gw.signups_7d), href: LINK.gw },
+  const all = byDay(traffic, null, 14);
+  const quiet = ms.filter((m) => level(m) === 'ok' || level(m) === 'na');
+  const activity: Row[] = [
+    { label: 'Arcade plays 7d', value: num(h?.arcade.plays_7d), href: LINK.arcade },
+    { label: 'Arcade devices 7d', value: num(h?.arcade.devices_7d), href: LINK.arcade },
+    { label: 'Good Work signups 7d', value: num(l?.gw.signups_7d), href: LINK.gw },
     { label: 'Events upcoming', value: num(l?.lr.upcoming), href: LINK.events },
   ];
-
-  const sites: [string, string, string][] = [
-    ['HB Night Flyers', 'HB Night Flyers', LINK.hbnf],
-    ['Arcade', 'Arcade', LINK.arcade],
-    ['Cart', 'Cart', LINK.cart],
-    ['Round screen', 'Round', 'https://round.hbnightflyers.com/'],
-    ['Local Roots', 'Local Roots', LINK.events],
-    ['Dyed & Unattached', 'D&U domain', LINK.du],
-    ['Good Work', 'Good Work', LINK.gw],
-  ];
-  const quiet = ms.filter((m) => level(m) === 'ok' || level(m) === 'na');
 
   return <div className="od-overview">
     <Band title="Needs attention">
@@ -153,18 +189,30 @@ function Overview({ d }: { d: OwnerData }) {
     <Band title="Waiting for you">
       {todo.length ? <Tiles rows={todo} /> : <p className="od-clear">Nothing waiting</p>}
     </Band>
-    <Band title="Visits 7 days" right={<em className="od-note">owner excluded from {when(OWNER_SINCE)}</em>}>
-      <Tiles rows={week} />
+    <Band title="Visits by day" right={<button type="button" className="od-more" onClick={() => onDrill(0)}>28 days</button>}>
+      <div className="od-split">
+        <Days days={all} title={`All sites · ${num(total(all, 'visits'))} visits in 14 days`} />
+        <ul className="od-sites"><li className="od-sites-key"><span /><b>Today</b><b>7d</b></li>
+        {SITES.map((sdef, i) => {
+          const days = sdef.hosts ? byDay(traffic, sdef.hosts, 7) : null;
+          const checks = d.checks.filter((c) => sdef.checks.includes(c.name));
+          const down = checks.filter((c) => !c.up).length;
+          const state = !checks.length ? '' : down ? 'is-crit' : 'is-ok';
+          return <li key={sdef.name}>
+            <button type="button" onClick={() => onDrill(sdef.hosts ? i + 1 : 0)} aria-label={`${sdef.name} traffic`}>
+              <i className={state} /><span>{sdef.name}</span>
+              <b>{days ? num(days[days.length - 1].visits) : '-'}</b>
+              <b>{days ? num(total(days, 'visits')) : '-'}</b>
+              {down ? <em>Down</em> : null}
+            </button>
+          </li>;
+        })}
+        </ul>
+      </div>
+      <em className="od-note">owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</em>
     </Band>
     <div className="od-foot">
-      <Band title="Sites">
-        <ul className="od-chips">{sites.map(([name, check, href]) => {
-          const c = d.checks.find((x) => x.name === check);
-          return <li key={name}><a href={href} {...ext(href)}>
-            <i className={c ? c.up ? 'is-ok' : 'is-crit' : ''} /><span>{name}</span>{c && !c.up ? <em>Down</em> : null}
-          </a></li>;
-        })}</ul>
-      </Band>
+      <Band title="This week"><Tiles rows={activity} /></Band>
       <Band title="Limits">
         <ul className="od-mini">{quiet.map((m) => <li key={m.label}><a href={m.href} {...ext(m.href)}>
           <span>{m.label}</span><strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
@@ -175,14 +223,17 @@ function Overview({ d }: { d: OwnerData }) {
   </div>;
 }
 
-const SITES: [string, string[] | null][] = [
-  ['All sites', null], ['HB Night Flyers', ['hbnightflyers.com']], ['Arcade', ['arcade.hbnightflyers.com']], ['Cart', ['control.hbnightflyers.com', 'round.hbnightflyers.com']],
-  ['Local Roots and D&U', ['localrootsdg.com']], ['D&U domain', ['dyedandunattached.com']],
-];
+const FILTERS: [string, string[] | null, string | null][] = [['All sites', null, null], ...SITES.filter((x) => x.hosts).map((x) => [x.name, x.hosts, x.site] as [string, string[], string])];
 
-function Top({ title, rows }: { title: string; rows: [string, number][] }) {
-  return <section className="od-panel"><header><h2>{title}</h2></header>
-    {rows.length ? <ul>{rows.map(([k, v]) => <li key={k}><span title={k}>{k}</span><strong>{num(v)}</strong></li>)}</ul> : <p>No data</p>}
+const clip = (v: string, n: number) => v.length > n ? `...${v.slice(-(n - 3))}` : v;
+
+function Top({ title, rows, href }: { title: string; rows: [string, number, string | null][]; href?: string }) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return <section className="od-panel"><header><h2>{title}</h2>{href ? <a href={href} target="_blank" rel="noreferrer">Open</a> : null}</header>
+    {rows.length ? <ul className="od-top">{rows.map(([k, v, link]) => <li key={k}>
+      {link ? <a href={link} target="_blank" rel="noreferrer" title={k}><span>{clip(k, 26)}</span><strong>{num(v)}</strong><i style={{ width: `${(v / max) * 100}%` }} /></a>
+        : <span className="od-top-flat" title={k}><span>{clip(k, 26)}</span><strong>{num(v)}</strong><i style={{ width: `${(v / max) * 100}%` }} /></span>}
+    </li>)}</ul> : <p>No data</p>}
   </section>;
 }
 
@@ -191,34 +242,29 @@ function NotConnected({ error }: { error?: string }) {
     <div><a className="button primary" href={LINK.token} target="_blank" rel="noreferrer">Create token</a><a className="button ghost" href={LINK.secrets} target="_blank" rel="noreferrer">Add secret</a><a className="button ghost" href={LINK.analytics} target="_blank" rel="noreferrer">Open analytics</a></div></div>;
 }
 
-function Traffic({ d }: { d: OwnerData }) {
-  const [site, setSite] = useState(0);
+function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n: number) => void }) {
   if (!d.cloudflare) return <NotConnected />;
   const t = d.cloudflare.traffic;
   if (bad(t)) return <NotConnected error={(t as Err | undefined)?.error} />;
-  const hosts = SITES[site][1];
+  const [name, hosts, live] = FILTERS[site];
   const keep = (g: Group) => !hosts || hosts.includes(g.dimensions.requestHost);
-  const days = Array.from({ length: 28 }, (_, i) => utcDay(27 - i)).map((date) => {
-    const rows = t.days.filter((g) => keep(g) && g.dimensions.date === date);
-    return { date, views: rows.reduce((n, g) => n + g.count, 0), visits: rows.reduce((n, g) => n + g.sum.visits, 0) };
-  });
-  const max = Math.max(1, ...days.map((x) => x.views));
-  const top = (groups: Group[], key: (g: Group) => string) => {
-    const m = new Map<string, number>();
-    for (const g of groups.filter(keep)) m.set(key(g), (m.get(key(g)) ?? 0) + g.count);
-    return [...m].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const days = byDay(t as Traffic, hosts, 28);
+  const top = (groups: Group[], key: (g: Group) => string, link: (g: Group) => string | null) => {
+    const m = new Map<string, [number, string | null]>();
+    for (const g of groups.filter(keep)) { const k = key(g); m.set(k, [(m.get(k)?.[0] ?? 0) + g.count, m.get(k)?.[1] ?? link(g)]); }
+    return [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([k, [v, l]]) => [k, v, l] as [string, number, string | null]);
   };
-  const sum = (k: 'views' | 'visits') => days.reduce((n, x) => n + x[k], 0);
   return <div className="od-traffic">
-    <div className="od-filter"><select aria-label="Site" value={site} onChange={(e) => setSite(Number(e.target.value))}>{SITES.map(([n], i) => <option key={n} value={i}>{n}</option>)}</select>
-      <span><strong>{num(sum('views'))}</strong> views · <strong>{num(sum('visits'))}</strong> visits · 28d · sampled estimate · owner excluded from {when(OWNER_SINCE)}</span>
-      <span>Good Work not tracked</span></div>
-    <div className="od-chart" role="img" aria-label={`Page views by day, peak ${max}`}>{days.map((x) => <div key={x.date} title={`${x.date}: ${x.views} views, ${x.visits} visits`}><b style={{ height: `${(x.views / max) * 100}%` }} /><i style={{ height: `${(x.visits / max) * 100}%` }} /></div>)}</div>
-    <div className="od-axis"><span>{when(days[0].date)}</span><span><b /> Views <i /> Visits · peak {num(max)}</span><span>{when(days[27].date)}</span></div>
+    <div className="od-filter">
+      <select aria-label="Site" value={site} onChange={(e) => setSite(Number(e.target.value))}>{FILTERS.map(([n], i) => <option key={n} value={i}>{n}</option>)}</select>
+      {live ? <a className="od-more" href={live} target="_blank" rel="noreferrer">Open {name}</a> : null}
+      <span><strong>{num(total(days, 'views'))}</strong> views · <strong>{num(total(days, 'visits'))}</strong> visits · 28d · sampled estimate · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</span>
+    </div>
+    <Days days={days} title={`${name} · tap any day`} />
     <div className="od-three">
-      <Top title="Top pages 7d" rows={top(t.pages, (g) => (hosts?.length === 1 ? '' : g.dimensions.requestHost.replace('.com', '')) + g.dimensions.requestPath)} />
-      <Top title="Referrers 7d" rows={top(t.refs, (g) => g.dimensions.refererHost || 'Direct')} />
-      <Top title="Devices 7d" rows={top(t.devices, (g) => g.dimensions.deviceType || 'Unknown')} />
+      <Top title="Top pages 7d" href={LINK.analytics} rows={top(t.pages, (g) => (hosts?.length === 1 ? '' : g.dimensions.requestHost.replace('.com', '')) + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`)} />
+      <Top title="Referrers 7d" rows={top(t.refs, (g) => g.dimensions.refererHost || 'Direct', (g) => g.dimensions.refererHost ? `https://${g.dimensions.refererHost}` : null)} />
+      <Top title="Devices 7d" rows={top(t.devices, (g) => g.dimensions.deviceType || 'Unknown', () => null)} />
     </div>
   </div>;
 }
@@ -240,20 +286,20 @@ function Health({ d }: { d: OwnerData }) {
   const dates = [...Object.values(dep?.workers ?? {}), dep?.pages?.on].filter(Boolean) as string[];
   const newest = dates.length ? when(dates.sort().slice(-1)[0]) : d.lr_commit ? when(d.lr_commit.on) : '';
   return <div className="od-health">
-    <section className="od-panel"><header><h2>Up now</h2></header><ul>{d.checks.map((c) => <li key={c.name}><span>{c.name}</span><strong className={c.up ? 'is-ok' : 'is-crit'}>{c.up ? `${c.ms} ms` : `Down ${c.status || ''}`}</strong></li>)}</ul></section>
+    <section className="od-panel"><header><h2>Up now</h2></header><ul>{d.checks.map((c) => <li key={c.name}><a href={c.url} target="_blank" rel="noreferrer"><span>{c.name}</span><strong className={c.up ? 'is-ok' : 'is-crit'}>{c.up ? `${c.ms} ms` : `Down ${c.status || ''}`}</strong></a></li>)}</ul></section>
     <section className="od-panel"><header><h2>Errors 7d</h2><a href={LINK.cf} target="_blank" rel="noreferrer">Open</a></header>
-      {w ? <ul>{rows.map(([k, [e, n]]) => <li key={k}><span>{k}</span><strong className={e ? 'is-warn' : ''}>{num(e)} / {num(n)}</strong></li>)}
-        {(zones ?? []).map((z) => <li key={z.name}><span>{z.name} 5xx</span><strong className={z.fivexx ? 'is-warn' : ''}>{num(z.fivexx)} / {num(z.requests)}</strong></li>)}</ul> : <p>{cf ? 'Unavailable' : 'Cloudflare not connected'}</p>}</section>
+      {w ? <ul>{rows.map(([k, [e, n]]) => <li key={k}><a href={LINK.cf} target="_blank" rel="noreferrer"><span>{k}</span><strong className={e ? 'is-warn' : ''}>{num(e)} / {num(n)}</strong></a></li>)}
+        {(zones ?? []).map((z) => <li key={z.name}><a href={LINK.analytics} target="_blank" rel="noreferrer"><span>{z.name} 5xx</span><strong className={z.fivexx ? 'is-warn' : ''}>{num(z.fivexx)} / {num(z.requests)}</strong></a></li>)}</ul> : <p>{cf ? 'Unavailable' : 'Cloudflare not connected'}</p>}</section>
     <section className="od-panel"><header><h2>HBNF jobs 24h</h2><a href={LINK.hbdb} target="_blank" rel="noreferrer">Open</a></header>
-      {h ? <ul>{jobs.map((j) => <li key={j.job}><span>{j.job.replace('hbnf-', '')}</span><strong className={j.failed ? 'is-warn' : 'is-ok'}>{j.failed ? `${j.failed} failed · ${time(j.last_failed!)}` : `${j.runs} ok`}</strong></li>)}</ul> : <p>Unavailable</p>}</section>
+      {h ? <ul>{jobs.map((j) => <li key={j.job}><a href={LINK.hbdb} target="_blank" rel="noreferrer"><span>{j.job.replace('hbnf-', '')}</span><strong className={j.failed ? 'is-warn' : 'is-ok'}>{j.failed ? `${j.failed} failed · ${time(j.last_failed!)}` : `${j.runs} ok`}</strong></a></li>)}</ul> : <p>Unavailable</p>}</section>
     <section className="od-panel"><header><h2>Sync and deploys</h2><a href={LINK.pages} target="_blank" rel="noreferrer">Open</a></header><ul>
-      <li><span>League data saved</span><strong>{h?.state_updated ? time(h.state_updated) : '-'}</strong></li>
-      <li><span>Last round ingested</span><strong>{when(h?.last_round)}</strong></li>
-      <li><span>One-off sync</span><strong className={h?.oneoff_error ? 'is-warn' : ''}>{h ? h.oneoff_error ? 'Error' : h.oneoff_active ? 'Live' : 'Idle' : '-'}</strong></li>
-      <li><span>LR database jobs 24h</span><strong className={l?.cron_failed_24h ? 'is-warn' : ''}>{l ? `${l.cron_failed_24h} failed / ${l.cron_runs_24h}` : '-'}</strong></li>
-      <li><span>Site code updated</span><strong>{newest || '-'}</strong></li>
-      <li><span>Local Roots commit</span><strong>{d.lr_commit ? `${d.lr_commit.sha} · ${when(d.lr_commit.on)}` : '-'}</strong></li>
-      <li><span>Supabase grace ends</span><strong className={d.recorded?.grace_ends ? 'is-warn' : ''}>{when(d.recorded?.grace_ends)}</strong></li>
+      <li><a href={LINK.hbtables} target="_blank" rel="noreferrer"><span>League data saved</span><strong>{h?.state_updated ? time(h.state_updated) : '-'}</strong></a></li>
+      <li><a href={LINK.glow} target="_blank" rel="noreferrer"><span>Last round ingested</span><strong>{when(h?.last_round)}</strong></a></li>
+      <li><a href={LINK.cart} target="_blank" rel="noreferrer"><span>One-off sync</span><strong className={h?.oneoff_error ? 'is-warn' : ''}>{h ? h.oneoff_error ? 'Error' : h.oneoff_active ? 'Live' : 'Idle' : '-'}</strong></a></li>
+      <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>LR database jobs 24h</span><strong className={l?.cron_failed_24h ? 'is-warn' : ''}>{l ? `${l.cron_failed_24h} failed / ${l.cron_runs_24h}` : '-'}</strong></a></li>
+      <li><a href={LINK.cf} target="_blank" rel="noreferrer"><span>Site code updated</span><strong>{newest || '-'}</strong></a></li>
+      <li><a href={LINK.pages} target="_blank" rel="noreferrer"><span>Local Roots commit</span><strong>{d.lr_commit ? `${d.lr_commit.sha} · ${when(d.lr_commit.on)}` : '-'}</strong></a></li>
+      <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>Supabase grace ends</span><strong className={d.recorded?.grace_ends ? 'is-warn' : ''}>{when(d.recorded?.grace_ends)}</strong></a></li>
     </ul></section>
   </div>;
 }
@@ -263,6 +309,7 @@ let memo: { at: number; data: OwnerData } | null = null;
 export function OwnerDashboard() {
   const [data, setData] = useState<OwnerData | null>(memo?.data ?? null);
   const [view, setView] = useState<'overview' | 'traffic' | 'health'>('overview');
+  const [site, setSite] = useState(0);
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const load = useCallback(async (refresh: boolean) => {
     if (!refresh && memo && Date.now() - memo.at < 300000) { setData(memo.data); return; }
@@ -283,6 +330,6 @@ export function OwnerDashboard() {
       <button type="button" disabled={busy} onClick={() => void load(true)}>{busy ? 'Loading' : 'Refresh'}</button>
     </div>
     {error ? <div className="notice error" role="alert">{error}</div> : null}
-    {data ? view === 'overview' ? <Overview d={data} /> : view === 'traffic' ? <Traffic d={data} /> : <Health d={data} /> : busy ? <div className="od-connect"><strong>Loading</strong></div> : null}
+    {data ? view === 'overview' ? <Overview d={data} onDrill={(n) => { setSite(n); setView('traffic'); }} /> : view === 'traffic' ? <Traffic d={data} site={site} setSite={setSite} /> : <Health d={data} /> : busy ? <div className="od-connect"><strong>Loading</strong></div> : null}
   </div>;
 }
