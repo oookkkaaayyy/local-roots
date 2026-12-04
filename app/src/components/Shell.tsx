@@ -5,7 +5,7 @@ function AdminMenu({links}:{links:[string,string,string,'page'|undefined][]}){
   const [open,setOpen]=useState(false);
   return <div className="admin-menu">
     <button type="button" className="admin-menu-btn" aria-expanded={open} aria-controls="admin-menu-panel" onClick={()=>setOpen((o)=>!o)}>Menu</button>
-    {open?<nav id="admin-menu-panel" className="admin-menu-panel" aria-label="Admin sections" onClick={()=>setOpen(false)}>
+    {open?<nav id="admin-menu-panel" className="admin-menu-panel" aria-label="Admin sections" data-lg-ignore="intentional popover over page content" onClick={()=>setOpen(false)}>
       {links.map(([cls,href,label,cur])=><a key={href} className={cls} href={href} aria-current={cur}>{label}</a>)}
     </nav>:null}
   </div>;

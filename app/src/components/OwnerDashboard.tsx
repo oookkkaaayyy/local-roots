@@ -80,7 +80,6 @@ const SITES: SiteDef[] = [
   { name: 'Cart screens', hosts: ['control.hbnightflyers.com', 'round.hbnightflyers.com'], checks: ['Cart', 'Round'], site: 'https://control.hbnightflyers.com/', },
   { name: 'Local Roots', hosts: ['localrootsdg.com'], checks: ['Local Roots'], site: 'https://localrootsdg.com/', },
   { name: 'Dyed & Unattached', hosts: ['dyedandunattached.com'], checks: ['D&U domain'], site: 'https://dyedandunattached.com/', },
-  { name: 'Good Work', hosts: null, checks: ['Good Work'], site: 'https://goodworkgreatjob.com/', },
 ];
 
 type Traffic = { days: Group[]; pages: Group[]; refs: Group[]; devices: Group[] };
@@ -212,7 +211,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
         })}
         </ul>
       </div>
-      <em className="od-note">Browser-measured page visits · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</em>
+      <em className="od-note">Browser-measured page visits · owner excluded from {when(OWNER_SINCE)}</em>
     </Band>
     <div className="od-foot">
       <Band title="This week"><Tiles rows={activity} /></Band>
@@ -261,7 +260,7 @@ function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n
     <div className="od-filter">
       <select aria-label="Site" value={site} onChange={(e) => setSite(Number(e.target.value))}>{FILTERS.map(([n], i) => <option key={n} value={i}>{n}</option>)}</select>
       {live ? <a className="od-more" href={live} target="_blank" rel="noreferrer">Open {name}</a> : null}
-      <span><strong>{num(visits(days))}</strong> visits · 28 days · owner excluded from {when(OWNER_SINCE)} · Good Work not tracked</span>
+      <span><strong>{num(visits(days))}</strong> visits · 28 days · owner excluded from {when(OWNER_SINCE)}</span>
     </div>
     <Days days={days} title={`${name} · tap any day`} />
     <div className="od-three">
