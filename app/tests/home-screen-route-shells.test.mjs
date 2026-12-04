@@ -45,6 +45,16 @@ test('D&U admin route sends its standalone queue identity before React loads', a
   assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/);
 });
 
+test('Dashboard route sends its own install identity before React loads', async () => {
+  const html = await shell('admin/index.html');
+  assert.match(html, /<title>Dashboard · Local Roots<\/title>/);
+  assert.match(html, /apple-mobile-web-app-title" content="Dashboard"/);
+  assert.match(html, /rel="manifest" href="\/admin-manifest\.webmanifest\?v=20261204"/);
+  await assertEmbeddedIcon(html, 'brand/local-roots-admin-icon-180.png', 'f8d7ead108b521c1434d4d4c983f2b6bc7b5974f07f202b7f94fdb59076fb365');
+  assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/);
+  assert.doesNotMatch(html, /href="\/manifest\.webmanifest\?v=/);
+});
+
 test('Weather route sends Weather install identity with the Local Roots icon before React loads', async () => {
   const html = await shell('weather/index.html');
   assert.match(html, /<title>Disc Golf Weather · Local Roots<\/title>/);

@@ -71,6 +71,15 @@ test('Local Roots Weather PWA and iPhone metadata use the LR mark without changi
   assert.equal((index.match(/rel="manifest"/g) ?? []).length, 1);
   assert.equal((index.match(/rel="apple-touch-icon"/g) ?? []).length, 1);
   assert.match(app, /isDuAdmin\|\|isDuPublic\?'D&U'/);
-  assert.match(app, /isWeather\?'LR Weather':'Local Roots'/);
+  assert.match(app, /isWeather\?'LR Weather':isDash\?'Dashboard':'Local Roots'/);
+
+  const adminManifest = JSON.parse(text('public/admin-manifest.webmanifest'));
+  assert.equal(adminManifest.start_url, '/admin');
+  assert.equal(adminManifest.scope, '/admin');
+  assert.equal(adminManifest.short_name, 'Dashboard');
+  assert.deepEqual(pngSize(file('public/brand/local-roots-admin-icon-180.png')), [180, 180]);
+  assert.deepEqual(pngSize(file('public/brand/local-roots-admin-icon-192.png')), [192, 192]);
+  assert.deepEqual(pngSize(file('public/brand/local-roots-admin-icon-512.png')), [512, 512]);
+  assert.match(text('public/brand/local-roots-admin-icon.svg'), /#3A2618/);
   assert.match(text('scripts/generate-home-screen-route-shells.mjs'), /dyed-and-unattached\/dye-studio\/index\.html[\s\S]*?brand\/dyed-unattached-icon-180\.png/);
 });

@@ -44,6 +44,15 @@ const routeShells = [
     iconAsset: 'apple-touch-icon.png',
   },
   {
+    path: 'admin/index.html',
+    title: 'Dashboard · Local Roots',
+    description: 'Protected owner dashboard for Local Roots, HB Night Flyers, Dyed &amp; Unattached and Good Work.',
+    manifest: '/admin-manifest.webmanifest?v=20261204',
+    appTitle: 'Dashboard',
+    iconAsset: 'brand/local-roots-admin-icon-180.png',
+    noindex: true,
+  },
+  {
     path: 'admin/dyed-and-unattached/index.html',
     title: 'D&amp;U Production Queue · Local Roots',
     description: 'Protected Dyed &amp; Unattached production queue.',
