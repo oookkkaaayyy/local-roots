@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './ErrorBoundary';
+import { ownerAnalytics } from './owner-analytics';
 import './ios12-fallbacks.css';
 import './styles.css';
 import './du-admin.css';
@@ -14,4 +15,6 @@ import './weather.css';
 import './skin.css';
 import './audit-fixes.css';
 import './scale.css';
+
+ownerAnalytics();
 createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><App /></ErrorBoundary></StrictMode>);

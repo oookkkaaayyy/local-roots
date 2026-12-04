@@ -48,6 +48,7 @@ const when = (v: string | null | undefined) => {
 };
 const time = (v: string) => new Date(v).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const utcDay = (back = 0) => new Date(Date.now() - back * 86400000).toISOString().slice(0, 10);
+const OWNER_SINCE = '2026-12-04';
 const ext = (href: string) => href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {};
 
 type Meter = { label: string; used: number | null; limit: number; fmt: (v: number) => string; href: string; note?: string };
@@ -59,78 +60,118 @@ function meters(d: OwnerData): Meter[] {
   const w = d.cloudflare && !bad(d.cloudflare.workers) ? d.cloudflare.workers : null;
   const today = w ? [...w.workers, ...w.functions].filter((r) => r.dimensions.date === d.built_at.slice(0, 10)).reduce((n, r) => n + r.sum.requests, 0) : null;
   const list: Meter[] = [
-    { label: 'Worker requests today', used: today, limit: 100000, fmt: num, href: LINK.cf, note: 'UTC day' },
+    { label: 'Worker requests', used: today, limit: 100000, fmt: num, href: LINK.cf, note: 'UTC day' },
     { label: 'HBNF database', used: h?.db_bytes ?? null, limit: 500 * 1024 ** 2, fmt: mb, href: LINK.usage },
     { label: 'D&U database', used: l?.db_bytes ?? null, limit: 500 * 1024 ** 2, fmt: mb, href: LINK.usage },
     { label: 'File storage', used: l && h ? l.storage_bytes + h.storage_bytes : null, limit: 1024 ** 3, fmt: mb, href: LINK.usage },
     { label: 'Monthly users', used: l && h ? l.mau + h.mau : null, limit: 50000, fmt: num, href: LINK.usage, note: 'est.' },
     { label: 'Emails today', used: l?.email.today ?? null, limit: 100, fmt: num, href: LINK.resend, note: 'digest only' },
-    { label: 'Emails this month', used: l?.email.month ?? null, limit: 3000, fmt: num, href: LINK.resend, note: 'digest only' },
+    { label: 'Emails month', used: l?.email.month ?? null, limit: 3000, fmt: num, href: LINK.resend, note: 'digest only' },
   ];
   for (const r of d.recorded?.items ?? []) list.push({ label: r.label, used: r.used, limit: r.limit, fmt: (v) => `${v} ${r.unit}`, href: LINK.usage, note: `read ${when(d.recorded!.date)}` });
   return list;
 }
 
-function Stat({ n, label, href, tone }: { n: string; label: string; href: string; tone?: 'warn' | 'crit' }) {
-  return <a className={`od-stat${tone ? ` is-${tone}` : ''}`} href={href} {...ext(href)}><strong>{n}</strong><span>{label}</span></a>;
+type Row = { label: string; value: string; href: string; tone?: 'warn' | 'crit' };
+
+function Band({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
+  return <section className="od-band">
+    <header><h2>{title}</h2>{right}</header>
+    {children}
+  </section>;
 }
 
-function Card({ title, href, up, meta, children }: { title: string; href: string; up?: OwnerData['checks'][number]; meta: string; children: React.ReactNode }) {
-  return <section className="od-card">
-    <header><a href={href} {...ext(href)}>{title}</a><span className={`od-up ${up ? up.up ? 'is-ok' : 'is-crit' : ''}`}>{up ? up.up ? `Up ${up.ms} ms` : `Down ${up.status || ''}` : '-'}</span></header>
-    <div className="od-stats">{children}</div>
-    <p>{meta}</p>
-  </section>;
+function Rows({ rows }: { rows: Row[] }) {
+  return <ul className="od-rows">{rows.map((r) => <li key={r.label} className={r.tone ? `is-${r.tone}` : ''}>
+    <a href={r.href} {...ext(r.href)}><span>{r.label}</span><strong>{r.value}</strong></a>
+  </li>)}</ul>;
+}
+
+function Tiles({ rows }: { rows: Row[] }) {
+  return <div className="od-tiles">{rows.map((r) => <a key={r.label} className={`od-tile${r.tone ? ` is-${r.tone}` : ''}`} href={r.href} {...ext(r.href)}>
+    <strong>{r.value}</strong><span>{r.label}</span>
+  </a>)}</div>;
 }
 
 function Overview({ d }: { d: OwnerData }) {
   const l = bad(d.local) ? null : d.local, h = bad(d.hbnf) ? null : d.hbnf, cf = d.cloudflare;
   const dep = cf && !bad(cf.deploys) ? cf.deploys : null;
-  const up = (name: string) => d.checks.find((c) => c.name === name);
-  const deployed = (worker: string) => dep?.workers[worker] ? `Deployed ${when(dep.workers[worker])}` : 'Deploy date unknown';
-  const lrDeploy = dep?.pages ? `Deployed ${when(dep.pages.on)}${dep.pages.ok ? '' : ' · failed'}` : d.lr_commit ? `Last commit ${when(d.lr_commit.on)}` : 'Deploy date unknown';
   const traffic = cf && !bad(cf.traffic) ? cf.traffic : null;
-  const views = (hosts: string[]) => traffic ? traffic.days.filter((g) => hosts.includes(g.dimensions.requestHost) && g.dimensions.date >= utcDay(6)).reduce((n, g) => n + g.count, 0) : undefined;
-  const cronFailed = h?.cron.reduce((n, c) => n + c.failed, 0);
+  const visits = (hosts: string[]) => traffic ? num(traffic.days.filter((g) => hosts.includes(g.dimensions.requestHost) && g.dimensions.date >= utcDay(6)).reduce((n, g) => n + g.sum.visits, 0)) : '-';
+  const cronFailed = h ? h.cron.reduce((n, c) => n + c.failed, 0) : 0;
+  const ms = meters(d);
+
+  const alerts: Row[] = [];
+  for (const c of d.checks) if (!c.up) alerts.push({ label: `${c.name} down`, value: String(c.status || 'No answer'), href: c.url, tone: 'crit' });
+  if (l?.du.jobs_failed) alerts.push({ label: 'D&U jobs failed', value: num(l.du.jobs_failed), href: LINK.du, tone: 'crit' });
+  for (const m of ms) { const lv = level(m); if (lv === 'crit' || lv === 'warn') alerts.push({ label: m.label, value: `${m.fmt(m.used!)} of ${m.fmt(m.limit)}`, href: m.href, tone: lv }); }
+  if (d.recorded?.grace_ends) alerts.push({ label: 'Supabase limit date', value: when(d.recorded.grace_ends), href: LINK.usage, tone: 'warn' });
+  if (cronFailed) alerts.push({ label: 'HBNF scheduled jobs failed 24h', value: num(cronFailed), href: LINK.hbdb, tone: 'warn' });
+  if (l?.cron_failed_24h) alerts.push({ label: 'Local Roots scheduled jobs failed 24h', value: num(l.cron_failed_24h), href: LINK.usage, tone: 'warn' });
+  if (h?.oneoff_error) alerts.push({ label: 'One-off round sync', value: 'Error', href: LINK.cart, tone: 'warn' });
+  if (h?.incidents_open) alerts.push({ label: 'HBNF score mismatches', value: num(h.incidents_open), href: LINK.hbtables, tone: 'warn' });
+  if (l?.lr.sources_failing) alerts.push({ label: 'Event sources failing', value: `${l.lr.sources_failing} of ${l.lr.sources_enabled}`, href: '/admin/events?tab=health', tone: 'warn' });
+  if (l?.gw.email_failed_7d) alerts.push({ label: 'Good Work emails failed 7d', value: num(l.gw.email_failed_7d), href: LINK.gw, tone: 'warn' });
+
+  const ranked = [...alerts].sort((a, b) => (a.tone === 'crit' ? 0 : 1) - (b.tone === 'crit' ? 0 : 1));
+
+  const todo: Row[] = [];
+  const subs = l ? l.lr.event_submissions + l.lr.result_submissions : 0;
+  if (subs) todo.push({ label: 'Event submissions', value: num(subs), href: '/admin/events?tab=submissions', tone: 'warn' });
+  if (l?.lr.review_open) todo.push({ label: 'Event review queue', value: num(l.lr.review_open), href: '/admin/events?tab=reviews' });
+  if (l?.du.jobs_open) todo.push({ label: 'D&U open jobs', value: num(l.du.jobs_open), href: LINK.du });
+  if (l?.du.gallery_unpublished) todo.push({ label: 'D&U unpublished', value: num(l.du.gallery_unpublished), href: LINK.du });
+  if (h?.suggestions_open) todo.push({ label: 'HBNF suggestions', value: num(h.suggestions_open), href: LINK.hbtables });
+  if (l?.gw.paused) todo.push({ label: 'Good Work paused', value: num(l.gw.paused), href: LINK.gw });
+
+  const week: Row[] = [
+    { label: 'HB Night Flyers', value: visits(['hbnightflyers.com']), href: LINK.hbnf },
+    { label: 'Arcade', value: visits(['arcade.hbnightflyers.com']), href: LINK.arcade },
+    { label: 'Local Roots', value: visits(['localrootsdg.com']), href: LINK.events },
+    { label: 'Dyed & Unattached', value: visits(['dyedandunattached.com']), href: LINK.du },
+    { label: 'Cart screens', value: visits(['control.hbnightflyers.com', 'round.hbnightflyers.com']), href: LINK.cart },
+    { label: 'Arcade plays', value: num(h?.arcade.plays_7d), href: LINK.arcade },
+    { label: 'Good Work signups', value: num(l?.gw.signups_7d), href: LINK.gw },
+    { label: 'Events upcoming', value: num(l?.lr.upcoming), href: LINK.events },
+  ];
+
+  const sites: [string, string, string][] = [
+    ['HB Night Flyers', 'HB Night Flyers', LINK.hbnf],
+    ['Arcade', 'Arcade', LINK.arcade],
+    ['Cart', 'Cart', LINK.cart],
+    ['Round screen', 'Round', 'https://round.hbnightflyers.com/'],
+    ['Local Roots', 'Local Roots', LINK.events],
+    ['Dyed & Unattached', 'D&U domain', LINK.du],
+    ['Good Work', 'Good Work', LINK.gw],
+  ];
+  const quiet = ms.filter((m) => level(m) === 'ok' || level(m) === 'na');
+
   return <div className="od-overview">
-    <div className="od-cards">
-      <Card title="HB Night Flyers" href={LINK.hbnf} up={up('HB Night Flyers')} meta={`${deployed('hbnf')} · Next round ${when(h?.next_event)}`}>
-        <Stat n={when(h?.last_round)} label="Last round" href={LINK.glow} />
-        <Stat n={num(cronFailed)} label="Job failures 24h" href={LINK.hbdb} tone={cronFailed ? 'warn' : undefined} />
-        <Stat n={num(h ? h.incidents_open + h.suggestions_open + (h.oneoff_error ? 1 : 0) : undefined)} label="Pending" href={LINK.hbtables} tone={h && (h.incidents_open || h.oneoff_error) ? 'warn' : undefined} />
-      </Card>
-      <Card title="Arcade" href={LINK.arcade} up={up('Arcade')} meta={deployed('hbnf-arcade')}>
-        <Stat n={num(h?.arcade.plays_7d)} label="Plays 7d" href={LINK.arcade} />
-        <Stat n={num(h?.arcade.devices_7d)} label="Devices 7d" href={LINK.arcade} />
-        <Stat n={num(h?.arcade.challenges_open)} label="Open challenges" href={LINK.arcade} />
-      </Card>
-      <Card title="Cart" href={LINK.cart} up={up('Cart')} meta={deployed('hbnf-cart-remote')}>
-        <Stat n={num(views(['control.hbnightflyers.com']))} label="Control views 7d" href={LINK.cart} />
-        <Stat n={num(views(['round.hbnightflyers.com']))} label="Round views 7d" href="https://round.hbnightflyers.com/" />
-        <Stat n={num(h?.oneoff_active)} label="Live one-offs" href={LINK.cart} />
-      </Card>
-      <Card title="Local Roots" href={LINK.events} up={up('Local Roots')} meta={`${lrDeploy} · ${num(l?.lr.upcoming)} upcoming`}>
-        <Stat n={num(l ? l.lr.event_submissions + l.lr.result_submissions : undefined)} label="Submissions" href="/admin/events?tab=submissions" tone={l && l.lr.event_submissions + l.lr.result_submissions ? 'warn' : undefined} />
-        <Stat n={num(l?.lr.review_open)} label="Review queue" href="/admin/events?tab=reviews" tone={l?.lr.review_open ? 'warn' : undefined} />
-        <Stat n={l ? `${l.lr.sources_failing}/${l.lr.sources_enabled}` : '-'} label="Sources failing" href="/admin/events?tab=health" tone={l?.lr.sources_failing ? 'warn' : undefined} />
-      </Card>
-      <Card title="Dyed & Unattached" href={LINK.du} up={up('Local Roots')} meta={`${num(l?.du.gallery_unpublished)} unpublished gallery · $${Number(l?.du.stencil_cost_month ?? 0).toFixed(2)} stencils this month`}>
-        <Stat n={num(l?.du.jobs_open)} label="Open jobs" href={LINK.du} tone={l?.du.jobs_failed ? 'crit' : undefined} />
-        <Stat n={num(l?.du.jobs_30d)} label="New 30d" href={LINK.du} />
-        <Stat n={num(l?.du.stencils_month)} label="Stencils this month" href={LINK.du} />
-      </Card>
-      <Card title="Good Work" href={LINK.gw} up={up('Good Work')} meta={`${num(l?.gw.paused)} paused · ${num(l?.gw.email_failed_7d)} failed emails 7d`}>
-        <Stat n={num(l?.gw.profiles)} label="Profiles" href={LINK.gw} />
-        <Stat n={num(l?.gw.signups_7d)} label="Signups 7d" href={LINK.gw} />
-        <Stat n={num(l?.gw.active_7d)} label="Signed in 7d" href={LINK.gw} />
-      </Card>
+    <Band title="Needs attention">
+      {alerts.length ? <Rows rows={ranked.slice(0, 9)} /> : <p className="od-clear">All clear</p>}
+    </Band>
+    <Band title="Waiting for you">
+      {todo.length ? <Tiles rows={todo} /> : <p className="od-clear">Nothing waiting</p>}
+    </Band>
+    <Band title="Visits 7 days" right={<em className="od-note">owner excluded from {when(OWNER_SINCE)}</em>}>
+      <Tiles rows={week} />
+    </Band>
+    <div className="od-foot">
+      <Band title="Sites">
+        <ul className="od-chips">{sites.map(([name, check, href]) => {
+          const c = d.checks.find((x) => x.name === check);
+          return <li key={name}><a href={href} {...ext(href)}>
+            <i className={c ? c.up ? 'is-ok' : 'is-crit' : ''} /><span>{name}</span>{c && !c.up ? <em>Down</em> : null}
+          </a></li>;
+        })}</ul>
+      </Band>
+      <Band title="Limits">
+        <ul className="od-mini">{quiet.map((m) => <li key={m.label}><a href={m.href} {...ext(m.href)}>
+          <span>{m.label}</span><strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
+          <i><b style={{ width: `${m.used === null ? 0 : Math.min(100, (m.used / m.limit) * 100)}%` }} /></i>
+        </a></li>)}</ul>
+      </Band>
     </div>
-    <div className="od-meters">{meters(d).map((m) => <a key={m.label} className={`od-meter is-${level(m)}`} href={m.href} {...ext(m.href)}>
-      <span>{m.label}</span>
-      <strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
-      <i><b style={{ width: `${m.used === null ? 0 : Math.min(100, (m.used / m.limit) * 100)}%` }} /></i>
-      <em>{level(m) === 'crit' ? m.used! > m.limit ? 'Over limit' : 'Near limit' : level(m) === 'warn' ? 'Watch' : ''}{m.note ? `${level(m) === 'ok' || level(m) === 'na' ? '' : ' · '}${m.note}` : ''}</em>
-    </a>)}</div>
   </div>;
 }
 
@@ -170,7 +211,7 @@ function Traffic({ d }: { d: OwnerData }) {
   const sum = (k: 'views' | 'visits') => days.reduce((n, x) => n + x[k], 0);
   return <div className="od-traffic">
     <div className="od-filter"><select aria-label="Site" value={site} onChange={(e) => setSite(Number(e.target.value))}>{SITES.map(([n], i) => <option key={n} value={i}>{n}</option>)}</select>
-      <span><strong>{num(sum('views'))}</strong> views · <strong>{num(sum('visits'))}</strong> visits · 28d · sampled estimate</span>
+      <span><strong>{num(sum('views'))}</strong> views · <strong>{num(sum('visits'))}</strong> visits · 28d · sampled estimate · owner excluded from {when(OWNER_SINCE)}</span>
       <span>Good Work not tracked</span></div>
     <div className="od-chart" role="img" aria-label={`Page views by day, peak ${max}`}>{days.map((x) => <div key={x.date} title={`${x.date}: ${x.views} views, ${x.visits} visits`}><b style={{ height: `${(x.views / max) * 100}%` }} /><i style={{ height: `${(x.visits / max) * 100}%` }} /></div>)}</div>
     <div className="od-axis"><span>{when(days[0].date)}</span><span><b /> Views <i /> Visits · peak {num(max)}</span><span>{when(days[27].date)}</span></div>
@@ -195,6 +236,9 @@ function Health({ d }: { d: OwnerData }) {
   for (const r of w?.functions ?? []) { const v = errors.get('Pages functions') ?? [0, 0]; v[0] += r.sum.errors; v[1] += r.sum.requests; errors.set('Pages functions', v); }
   const rows = [...errors].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).slice(0, 6);
   const jobs = (h?.cron ?? []).slice(0, 6);
+  const dep = cf && !bad(cf.deploys) ? cf.deploys : null;
+  const dates = [...Object.values(dep?.workers ?? {}), dep?.pages?.on].filter(Boolean) as string[];
+  const newest = dates.length ? when(dates.sort().slice(-1)[0]) : d.lr_commit ? when(d.lr_commit.on) : '';
   return <div className="od-health">
     <section className="od-panel"><header><h2>Up now</h2></header><ul>{d.checks.map((c) => <li key={c.name}><span>{c.name}</span><strong className={c.up ? 'is-ok' : 'is-crit'}>{c.up ? `${c.ms} ms` : `Down ${c.status || ''}`}</strong></li>)}</ul></section>
     <section className="od-panel"><header><h2>Errors 7d</h2><a href={LINK.cf} target="_blank" rel="noreferrer">Open</a></header>
@@ -207,6 +251,7 @@ function Health({ d }: { d: OwnerData }) {
       <li><span>Last round ingested</span><strong>{when(h?.last_round)}</strong></li>
       <li><span>One-off sync</span><strong className={h?.oneoff_error ? 'is-warn' : ''}>{h ? h.oneoff_error ? 'Error' : h.oneoff_active ? 'Live' : 'Idle' : '-'}</strong></li>
       <li><span>LR database jobs 24h</span><strong className={l?.cron_failed_24h ? 'is-warn' : ''}>{l ? `${l.cron_failed_24h} failed / ${l.cron_runs_24h}` : '-'}</strong></li>
+      <li><span>Site code updated</span><strong>{newest || '-'}</strong></li>
       <li><span>Local Roots commit</span><strong>{d.lr_commit ? `${d.lr_commit.sha} · ${when(d.lr_commit.on)}` : '-'}</strong></li>
       <li><span>Supabase grace ends</span><strong className={d.recorded?.grace_ends ? 'is-warn' : ''}>{when(d.recorded?.grace_ends)}</strong></li>
     </ul></section>
