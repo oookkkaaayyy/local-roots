@@ -52,7 +52,9 @@ test('Dashboard route sends its own install identity before React loads', async 
   assert.match(html, /<title>Dashboard · Local Roots<\/title>/);
   assert.match(html, /apple-mobile-web-app-title" content="Dashboard"/);
   assert.match(html, /rel="manifest" href="\/admin-manifest\.webmanifest\?v=20261204c"/);
-  await assertEmbeddedIcon(html, 'brand/local-roots-admin-icon-180.png', 'f8d7ead108b521c1434d4d4c983f2b6bc7b5974f07f202b7f94fdb59076fb365');
+  // Plain root path with no query string: iOS fetches this exact URL for the Home Screen icon.
+  assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" type="image\/png" href="\/admin-apple-touch-icon\.png" data-app-touch-icon \/>/);
+  assert.deepEqual(await readFile(resolve(import.meta.dirname, '..', 'public', 'admin-apple-touch-icon.png')), await readFile(resolve(import.meta.dirname, '..', 'public', 'brand', 'local-roots-admin-icon-180.png')));
   assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/);
   assert.doesNotMatch(html, /href="\/manifest\.webmanifest\?v=/);
 });

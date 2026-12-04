@@ -530,3 +530,14 @@ html .lr .event-detail-heading h1,html .lr .event-detail-card h1{overflow-wrap:b
 .lr .lr-head-in>.hbms-b{flex:none}
 @media(max-width:700px){.lr .lr-head-in{min-height:52px}}
 @media(max-width:480px){.lr .lr-head-in{column-gap:4px}.lr .lr-head-in .lr-brand span{display:none}.lr .lr-nav a{padding:0 4px;min-width:44px}.lr .lr-head-in>.hbms-b{padding-left:8px;padding-right:8px}}
+
+/* Admin header: section links live in one Menu button at the top right (admin view only). */
+.admin-shell.admin-shell .site-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;height:auto;padding:6px 10px}
+.admin-shell.admin-shell .site-header>a.brand{flex:none}
+.admin-menu{position:relative;margin-left:auto}
+.admin-menu-btn{min-width:72px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--soil);font:inherit;font-weight:800;cursor:pointer}
+.admin-menu-btn[aria-expanded=true]{background:var(--root);color:var(--cream)}
+.admin-menu-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:50;display:grid;min-width:240px;max-height:calc(100vh - 80px);overflow:auto;padding:6px;gap:2px;border:1px solid var(--line);border-radius:12px;background:var(--cream);box-shadow:0 8px 24px #0000001f}
+.admin-menu-panel a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;color:var(--soil);font-weight:800;text-decoration:none}
+.admin-menu-panel a:hover,.admin-menu-panel a[aria-current=page]{background:#f4eadf}
+.admin-menu-panel a[aria-current=page]{color:var(--root)}

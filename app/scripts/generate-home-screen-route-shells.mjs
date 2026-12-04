@@ -50,7 +50,8 @@ const routeShells = [
     description: 'Protected owner dashboard for Local Roots, HB Night Flyers, Dyed &amp; Unattached and Good Work.',
     manifest: '/admin-manifest.webmanifest?v=20261204c',
     appTitle: 'Dashboard',
-    iconAsset: 'brand/local-roots-admin-icon-180.png',
+    iconAsset: 'admin-apple-touch-icon.png',
+    iconUrl: '/admin-apple-touch-icon.png',
     noindex: true,
   },
   {
@@ -113,7 +114,7 @@ export async function generateHomeScreenRouteShells(distDir = resolve(projectRoo
     const output = resolve(distDir, route.path);
     await mkdir(dirname(output), { recursive: true });
     const bytes = assertAppleTouchIcon(await readFile(resolve(projectRoot, 'public', route.iconAsset)));
-    await writeFile(output, makeRouteShell(rootHtml, { ...route, iconUrl: iconHref(route.iconAsset, bytes) }));
+    await writeFile(output, makeRouteShell(rootHtml, { ...route, iconUrl: route.iconUrl ?? iconHref(route.iconAsset, bytes) }));
   }
 
 }
