@@ -74,9 +74,12 @@ test('Local Roots Weather PWA and iPhone metadata use the LR mark without changi
   assert.match(app, /isWeather\?'LR Weather':isDash\?'Dashboard':'Local Roots'/);
 
   const adminManifest = JSON.parse(text('public/admin-manifest.webmanifest'));
-  assert.equal(adminManifest.start_url, '/admin');
-  assert.equal(adminManifest.scope, '/admin');
+  assert.equal(adminManifest.start_url, '/admin/');
+  assert.equal(adminManifest.scope, '/admin/');
   assert.equal(adminManifest.short_name, 'Dashboard');
+  // iOS picks a manifest icon over apple-touch-icon and cannot rasterise an SVG
+  // entry, which leaves a letter tile, so the manifest lists PNGs only.
+  assert.ok(adminManifest.icons.every((i) => i.type === 'image/png'), 'manifest icons must be PNG');
   assert.deepEqual(pngSize(file('public/brand/local-roots-admin-icon-180.png')), [180, 180]);
   assert.deepEqual(pngSize(file('public/brand/local-roots-admin-icon-192.png')), [192, 192]);
   assert.deepEqual(pngSize(file('public/brand/local-roots-admin-icon-512.png')), [512, 512]);
