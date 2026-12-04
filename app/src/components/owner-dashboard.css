@@ -2,15 +2,15 @@
 .admin-dashboard.is-sites>.admin-tabs{margin:0 0 6px;padding-bottom:6px}
 .admin-dashboard.is-sites>.admin-tabs button{min-height:40px}
 .content.is-sites{width:calc(100% - 24px);max-width:none}
-.od{display:grid;gap:.5em;color:var(--soil);font-size:clamp(16px,min(1.35vw,2vh),26px);min-height:calc(100vh - 190px);grid-template-rows:auto 1fr}
+.od{display:grid;gap:.5em;color:var(--soil);font-size:clamp(16px,min(1.3vw,1.85vh),34px)}
 .od *{min-width:0;box-sizing:border-box}
 .od-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .od-bar button{min-height:max(40px,2.4em);font-size:1em;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--soil);font-weight:800;cursor:pointer}
 .od-bar button[aria-pressed=true]{background:var(--root);color:var(--cream)}
 .od-bar span{margin-left:auto;font-size:.75em}
 .od a{text-decoration:none;color:inherit}
-.od-overview{display:grid;gap:.5em;grid-template-rows:1fr auto}
-.od-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:.5em}
+.od-overview{display:grid;gap:.5em}
+.od-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em}
 .od-card,.od-panel{display:flex;flex-direction:column;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
 .od-card header,.od-panel header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px}
 .od-card header a{display:inline-flex;align-items:center;min-width:44px;min-height:40px;font-weight:900;color:var(--root)}
@@ -18,7 +18,7 @@
 .od-panel h2{margin:0;font-size:.9em;font-weight:900;line-height:1.2;color:var(--root)}
 .od-up{font-size:.7em;font-weight:800;white-space:nowrap}
 .od-card p{margin:4px 0 0;font-size:.72em}
-.od-stats{flex:1;margin-top:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.od-stats{margin-top:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .od-stat{display:flex;flex-direction:column;justify-content:center;min-height:3.3em;padding:.3em .45em;border-radius:8px;background:#f4eadf}
 .od-stat strong{font-size:1.5em;line-height:1.15;color:var(--root)}
 .od-stat span{font-size:.69em;line-height:1.2}
