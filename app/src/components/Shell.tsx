@@ -25,7 +25,8 @@ export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boo
         <a className="nav-events" href="/events" aria-current={eventsCurrent}>Events</a>
         <a className="nav-weather" href="/weather" aria-current={current('/weather')}>Weather</a>
         <a className="nav-du" href="/dyed-and-unattached" aria-current={current('/dyed-and-unattached')}>Dyed &amp; Unattached</a>
-        <a className="nav-admin" href="/admin/events" aria-current={path==='/admin'||path==='/admin/events'?'page':undefined}>Events admin</a>
+        <a className="nav-dashboard" href="/admin" aria-current={path==='/admin'?'page':undefined}>Dashboard</a>
+        <a className="nav-admin" href="/admin/events?tab=submissions" aria-current={path==='/admin/events'?'page':undefined}>Events admin</a>
         <a className="nav-du-admin" href="/admin/dyed-and-unattached" aria-current={current('/admin/dyed-and-unattached')}>D&amp;U queue</a>
         <a className="nav-readiness" href="/admin/readiness" aria-current={current('/admin/readiness')}>Launch status</a>
       </nav>
