@@ -2,7 +2,7 @@
 .admin-dashboard.is-sites>.admin-tabs{margin:0 0 6px;padding-bottom:6px}
 .admin-dashboard.is-sites>.admin-tabs button{min-height:40px}
 .content.is-sites{width:calc(100% - 24px);max-width:none}
-.od{display:grid;gap:.5em;color:var(--soil);font-size:clamp(16px,min(1.3vw,1.85vh),34px)}
+.od{display:grid;gap:.5em;color:var(--soil);font-size:clamp(16px,min(1.45vw,2.8vh),44px)}
 .od *{min-width:0;box-sizing:border-box}
 .od-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .od-bar button{min-height:max(40px,2.4em);font-size:1em;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--soil);font-weight:800;cursor:pointer}
