@@ -7,19 +7,21 @@ import test from 'node:test';
 const dist = resolve(import.meta.dirname, '..', 'dist');
 const shell = (path) => readFile(resolve(dist, path), 'utf8');
 
+// Safari's Add to Home Screen sheet ignores a data: URL here and shows a letter
+// tile instead, so each shell must link the approved PNG by its real path.
 async function assertEmbeddedIcon(html, assetPath, expectedHash) {
   const links = html.match(/<link rel="apple-touch-icon"[^>]*>/g) ?? [];
   assert.equal(links.length, 1, 'the initial HTML must expose one unambiguous Apple touch icon');
-  assert.match(links[0], /sizes="180x180" type="image\/png" href="data:image\/png;base64,/);
-  const data = links[0].match(/href="data:image\/png;base64,([^"]+)"/)?.[1];
-  assert.ok(data, 'the icon must be available directly in the initial HTML');
-  const embedded = Buffer.from(data, 'base64');
+  assert.doesNotMatch(links[0], /href="data:/, 'Safari ignores a data: URL for the Home Screen icon');
+  const href = links[0].match(/href="([^"]+)"/)?.[1];
+  assert.ok(href, 'the icon must be linked in the initial HTML');
+  assert.equal(href.split('?')[0], `/${assetPath}`, 'the shell must link its own approved artwork');
+  assert.match(href, /\?v=[a-f0-9]{16}$/, 'the icon URL must carry a content version');
   const approved = await readFile(resolve(import.meta.dirname, '..', 'public', assetPath));
-  assert.deepEqual(embedded, approved, 'embedded PNG bytes must match the approved source asset exactly');
-  assert.equal(embedded.toString('ascii', 1, 4), 'PNG');
-  assert.deepEqual([embedded.readUInt32BE(16), embedded.readUInt32BE(20)], [180, 180]);
-  assert.equal(createHash('sha256').update(embedded).digest('hex'), expectedHash);
-  assert.ok(Buffer.byteLength(links[0]) < 25_000, 'the inline icon declaration should add less than 25 KB');
+  assert.equal(approved.toString('ascii', 1, 4), 'PNG');
+  assert.deepEqual([approved.readUInt32BE(16), approved.readUInt32BE(20)], [180, 180]);
+  assert.equal(createHash('sha256').update(approved).digest('hex'), expectedHash);
+  assert.equal(href.split('?v=')[1], expectedHash.slice(0, 16), 'the version must track the artwork');
 }
 
 test('D&U public route sends branded install metadata in its initial HTML', async () => {
@@ -66,7 +68,8 @@ test('Weather route sends Weather install identity with the Local Roots icon bef
 
 test('Local Roots root and Dye Studio each embed their own approved artwork before scripts load', async () => {
   const root = await shell('index.html');
-  await assertEmbeddedIcon(root, 'apple-touch-icon.png', 'dcdf2fe1daa8639919f5a25acca30e55bb6eb2157fe448daef71903a47c33dd6');
+  assert.match(root, /rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png\?v=[a-f0-9]+" data-app-touch-icon/);
+  assert.doesNotMatch(root, /href="data:image\/png/);
   assert.match(root, /apple-mobile-web-app-title" content="Local Roots"/);
 
   const studio = await shell('dyed-and-unattached/dye-studio/index.html');
@@ -75,23 +78,5 @@ test('Local Roots root and Dye Studio each embed their own approved artwork befo
   assert.match(studio, /rel="manifest" href="\/dyed-and-unattached\/dye-studio\/manifest\.webmanifest/);
   assert.ok(studio.indexOf('rel="apple-touch-icon"') < studio.indexOf('<script'), 'the initial icon must precede app scripts');
 
-  const headers = await readFile(resolve(import.meta.dirname, '..', 'public/_headers'), 'utf8');
-  assert.match(headers, /img-src[^\n]*\bdata:/, 'the deployed CSP must allow the embedded icon');
 });
 
-test('isolated iOS icon experiment embeds the exact approved 180px PNG in initial HTML', async () => {
-  const html = await shell('ios-icon-data-preview/index.html');
-  const links = html.match(/<link rel="apple-touch-icon"[^>]*>/g) ?? [];
-  assert.equal(links.length, 1);
-  assert.match(html, /<title>Local Roots Icon Test<\/title>/);
-  assert.match(html, /apple-mobile-web-app-title" content="LR Icon Test"/);
-  await assertEmbeddedIcon(html, 'apple-touch-icon.png', 'dcdf2fe1daa8639919f5a25acca30e55bb6eb2157fe448daef71903a47c33dd6');
-  assert.doesNotMatch(html, /<script\b/i, 'the test icon must not depend on a delayed script');
-  const headers = await readFile(resolve(import.meta.dirname, '..', 'public/_headers'), 'utf8');
-  assert.match(headers, /img-src[^\n]*\bdata:/);
-  const manifest = JSON.parse(await readFile(resolve(dist, 'ios-icon-data-preview/manifest.webmanifest'), 'utf8'));
-  assert.equal(manifest.start_url, '/ios-icon-data-preview/');
-  assert.equal(manifest.scope, '/ios-icon-data-preview/');
-  assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.icons, undefined, 'manifest must not mask whether Safari accepts the embedded Apple icon');
-});
