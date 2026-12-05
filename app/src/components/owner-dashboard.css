@@ -11,7 +11,7 @@
 .od a{text-decoration:none;color:inherit}
 .od-overview{display:grid;gap:5px;align-content:start}
 .od-band{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:0 10px 5px}
-.od-band>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:26px;padding-top:4px}
+.od-band>header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding-top:0}
 .od-band h2{margin:0;font-size:.8em;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--root)}
 .od-note{font-style:normal;margin-left:auto;font-size:.71em;font-weight:700;color:#6b5f52}
 .od-clear{margin:0 0 6px;font-size:.85em;font-weight:800;color:#465132}
@@ -120,3 +120,10 @@
 @media(max-width:900px){.od-foot{grid-template-columns:1fr}}
 .od-foot .od-panel{border:0;padding:0;background:none}
 .od-foot .od-panel header{display:none}
+
+.od-help{position:relative;display:inline-flex;vertical-align:middle;margin:0 0 0 2px;text-transform:none;letter-spacing:0}
+.od-help button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer}
+.od-help button i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid var(--root);border-radius:50%;font:800 12px/1 inherit;font-style:normal;color:var(--root)}
+.od-help button[aria-expanded=true] i{background:var(--root);color:var(--cream)}
+.od-help em{position:absolute;left:0;top:34px;z-index:20;width:min(300px,76vw);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cream);box-shadow:0 8px 24px #0000001f;font:600 13px/1.35 inherit;font-style:normal;color:var(--soil);white-space:normal;cursor:pointer}
+.od-band>header,.od-panel>header{margin-bottom:4px}
