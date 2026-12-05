@@ -114,3 +114,9 @@
 .od-bar span{flex:none;margin-left:auto;padding-left:8px;font-size:11px;white-space:nowrap}
 }
 @media(max-width:430px){.od-bar span{display:none}}
+
+.od-days .od-pre,.od-ax i.od-pre{fill:#d9c09c;opacity:.4;background:#d9c09c66}
+.od-foot{grid-template-columns:1fr 1fr 1.3fr}
+@media(max-width:900px){.od-foot{grid-template-columns:1fr}}
+.od-foot .od-panel{border:0;padding:0;background:none}
+.od-foot .od-panel header{display:none}
