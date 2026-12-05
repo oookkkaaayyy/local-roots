@@ -55,12 +55,22 @@ async function cloudflare(token: string, account: string) {
     `${alias}:rumPageloadEventsAdaptiveGroups(limit:${limit},filter:{date_geq:"${from}"},orderBy:[count_DESC]){count sum{visits} dimensions{${dims}}}`;
 
   const [traffic, workers, deploys, zones] = await Promise.all([
-    part(async () => (await gql(acct([
-      rum("days", day(27), "date requestHost", 1000),
-      rum("pages", since(6), "requestHost requestPath", 200),
-      rum("refs", since(6), "requestHost refererHost", 200),
-      rum("devices", since(6), "requestHost deviceType", 100),
-    ].join(" ")))).accounts[0]),
+    part(async () => {
+      // Daily history is its own request, ordered by date: bundled with the breakdowns, Cloudflare once returned a single capped row (count 100000, 0 visits) and the chart went blank.
+      const dayRows = async () => {
+        for (let i = 0; i < 3; i++) {
+          const rows = (await gql(acct(`days:rumPageloadEventsAdaptiveGroups(limit:1000,filter:{date_geq:"${day(27)}"},orderBy:[date_ASC]){count sum{visits} dimensions{date requestHost}}`))).accounts[0].days as { count: number }[];
+          if (rows.length > 3 && rows.every((g) => g.count < 100000)) return rows;
+        }
+        throw new Error("daily visits unavailable");
+      };
+      const [days, rest] = await Promise.all([dayRows(), gql(acct([
+        rum("pages", since(6), "requestHost requestPath", 200),
+        rum("refs", since(6), "requestHost refererHost", 200),
+        rum("devices", since(6), "requestHost deviceType", 100),
+      ].join(" ")))]);
+      return { days, ...rest.accounts[0] };
+    }),
     part(async () => (await gql(acct(
       `workers:workersInvocationsAdaptive(limit:1000,filter:{date_geq:"${day(6)}"}){sum{requests errors} dimensions{scriptName date}}
        functions:pagesFunctionsInvocationsAdaptiveGroups(limit:100,filter:{date_geq:"${day(6)}"}){sum{requests errors} dimensions{date}}`))).accounts[0]),
