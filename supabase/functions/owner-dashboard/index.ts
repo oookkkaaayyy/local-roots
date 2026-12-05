@@ -46,6 +46,9 @@ async function cloudflare(token: string, account: string) {
     return body.result;
   };
   const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+  // Owner devices are excluded from this date on; breakdowns start here so they show other people only.
+  const OWNER_SINCE = "2026-12-04";
+  const since = (back: number) => { const d = day(back); return d < OWNER_SINCE ? OWNER_SINCE : d; };
   const part = async <T>(job: () => Promise<T>) => { try { return await job(); } catch (e) { return { error: String((e as Error).message).slice(0, 140) }; } };
   const acct = (inner: string) => `{viewer{accounts(filter:{accountTag:"${account}"}){${inner}}}}`;
   const rum = (alias: string, from: string, dims: string, limit: number) =>
@@ -54,9 +57,9 @@ async function cloudflare(token: string, account: string) {
   const [traffic, workers, deploys, zones] = await Promise.all([
     part(async () => (await gql(acct([
       rum("days", day(27), "date requestHost", 1000),
-      rum("pages", day(6), "requestHost requestPath", 200),
-      rum("refs", day(6), "requestHost refererHost", 200),
-      rum("devices", day(6), "requestHost deviceType", 100),
+      rum("pages", since(6), "requestHost requestPath", 200),
+      rum("refs", since(6), "requestHost refererHost", 200),
+      rum("devices", since(6), "requestHost deviceType", 100),
     ].join(" ")))).accounts[0]),
     part(async () => (await gql(acct(
       `workers:workersInvocationsAdaptive(limit:1000,filter:{date_geq:"${day(6)}"}){sum{requests errors} dimensions{scriptName date}}

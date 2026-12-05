@@ -55,6 +55,8 @@ type Meter = { label: string; used: number | null; limit: number; fmt: (v: numbe
 const level = (m: Meter) => m.used === null ? 'na' : m.used >= m.limit * 0.9 ? 'crit' : m.used >= m.limit * 0.7 ? 'warn' : 'ok';
 const mb = (v: number) => v >= 1024 ** 3 ? `${(v / 1024 ** 3).toFixed(2)} GB` : `${Math.round(v / 1024 ** 2)} MB`;
 
+/* Supabase billing figures are a recorded snapshot the dashboard cannot act on, so they never raise an alert. */
+const isRec = (m: Meter) => !!m.note?.startsWith('read ');
 function meters(d: OwnerData): Meter[] {
   const l = bad(d.local) ? null : d.local, h = bad(d.hbnf) ? null : d.hbnf;
   const w = d.cloudflare && !bad(d.cloudflare.workers) ? d.cloudflare.workers : null;
@@ -93,7 +95,8 @@ function byDay(t: Traffic | null, hosts: string[] | null, span: number): DayPoin
     return { date, visits: rows.reduce((n, g) => n + g.sum.visits, 0) };
   });
 }
-const visits = (days: DayPoint[]) => days.reduce((n, x) => n + x.visits, 0);
+const clean = (days: DayPoint[]) => days.filter((x) => x.date >= OWNER_SINCE);
+const visits = (days: DayPoint[]) => clean(days).reduce((n, x) => n + x.visits, 0);
 const peak = (days: DayPoint[]) => Math.max(0, ...days.map((x) => x.visits));
 const latest = (days: DayPoint[]) => days.length ? days[days.length - 1].visits : null;
 
@@ -111,7 +114,7 @@ function Days({ days, title }: { days: DayPoint[]; title: string }) {
     setSel(Math.min(days.length - 1, Math.max(0, Math.floor(px / col))));
   }
   const pt = sel !== null ? days[sel] : null;
-  const head = pt ? `${when(pt.date)} · ${num(pt.visits)} visits` : `${num(visits(days))} visits`;
+  const head = pt ? `${when(pt.date)} · ${num(pt.visits)} visits${pt.date < OWNER_SINCE ? ' · incl. owner' : ''}` : `${num(visits(days))} visits since ${when(OWNER_SINCE)}`;
   return <div className="od-days">
     <div className="od-cap"><span>{title}</span><strong>{head}</strong></div>
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${title}, peak ${peak(days)} visits`}
@@ -119,10 +122,10 @@ function Days({ days, title }: { days: DayPoint[]; title: string }) {
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
       {days.map((x, i) => <g key={x.date}>
         {sel === i ? <rect className="od-sel" x={col * i} y={0} width={col} height={H} /> : null}
-        <rect className="od-s" x={cx(i) - col * 0.33} y={H - h(x.visits)} width={col * 0.66} height={h(x.visits)} />
+        <rect className={x.date < OWNER_SINCE ? 'od-s od-pre' : 'od-s'} x={cx(i) - col * 0.33} y={H - h(x.visits)} width={col * 0.66} height={h(x.visits)} />
       </g>)}
     </svg>
-    <div className="od-ax"><span>{when(days[0].date)}</span><span><i /> Visits · peak {num(max)}</span><span>{when(days[days.length - 1].date)}</span></div>
+    <div className="od-ax"><span>{when(days[0].date)}</span><span><i /> Others · <i className="od-pre" /> incl. owner (before {when(OWNER_SINCE)}) · peak {num(max)}</span><span>{when(days[days.length - 1].date)}</span></div>
   </div>;
 }
 
@@ -156,8 +159,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   const alerts: Row[] = [];
   for (const c of d.checks) if (!c.up) alerts.push({ label: `${c.name} down`, value: String(c.status || 'No answer'), href: c.url, tone: 'crit' });
   if (l?.du.jobs_failed) alerts.push({ label: 'D&U jobs failed', value: num(l.du.jobs_failed), href: LINK.du, tone: 'crit' });
-  for (const m of ms) { const lv = level(m); if (lv === 'crit' || lv === 'warn') alerts.push({ label: m.label, value: `${m.fmt(m.used!)} of ${m.fmt(m.limit)}`, href: m.href, tone: lv }); }
-  if (d.recorded?.grace_ends) alerts.push({ label: 'Supabase limit date', value: when(d.recorded.grace_ends), href: LINK.usage, tone: 'warn' });
+  for (const m of ms) { if (isRec(m)) continue; const lv = level(m); if (lv === 'crit' || lv === 'warn') alerts.push({ label: m.label, value: `${m.fmt(m.used!)} of ${m.fmt(m.limit)}`, href: m.href, tone: lv }); }
   if (cronFailed) alerts.push({ label: 'HBNF scheduled jobs failed 24h', value: num(cronFailed), href: LINK.hbdb, tone: 'warn' });
   if (l?.cron_failed_24h) alerts.push({ label: 'Local Roots scheduled jobs failed 24h', value: num(l.cron_failed_24h), href: LINK.usage, tone: 'warn' });
   if (h?.oneoff_error) alerts.push({ label: 'One-off round sync', value: 'Error', href: LINK.cart, tone: 'warn' });
@@ -176,11 +178,11 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   if (l?.gw.paused) todo.push({ label: 'Good Work paused', value: num(l.gw.paused), href: LINK.gw });
 
   const all = byDay(traffic, null, 14);
-  const quiet = ms.filter((m) => level(m) === 'ok' || level(m) === 'na');
+  const quiet = ms.filter((m) => isRec(m) || level(m) === 'ok' || level(m) === 'na');
   const activity: Row[] = [
     { label: 'Arcade plays 7d', value: num(h?.arcade.plays_7d), href: LINK.arcade },
-    { label: 'Arcade devices 7d', value: num(h?.arcade.devices_7d), href: LINK.arcade },
-    { label: 'Good Work signups 7d', value: num(l?.gw.signups_7d), href: LINK.gw },
+    { label: 'Arcade devices', value: num(h?.arcade.devices_7d), href: LINK.arcade },
+    { label: 'Signups', value: num(l?.gw.signups_7d), href: LINK.gw },
     { label: 'Events upcoming', value: num(l?.lr.upcoming), href: LINK.events },
   ];
 
@@ -193,8 +195,8 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
     </Band>
     <Band title="Visits by day" right={<button type="button" className="od-more" onClick={() => onDrill(0)}>28 days</button>}>
       <div className="od-split">
-        <Days days={all} title={`All sites · ${num(visits(all))} visits in 14 days`} />
-        <ul className="od-sites"><li className="od-sites-key"><span /><b>Today</b><b>7 days</b></li>
+        <Days days={all} title="All sites" />
+        <ul className="od-sites"><li className="od-sites-key"><span /><b>Today</b><b>Total</b></li>
         {SITES.map((sdef, i) => {
           const days = sdef.hosts ? byDay(traffic, sdef.hosts, 7) : null;
           const checks = d.checks.filter((c) => sdef.checks.includes(c.name));
@@ -211,11 +213,14 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
         })}
         </ul>
       </div>
-      <em className="od-note">Browser-measured page visits · owner excluded from {when(OWNER_SINCE)}</em>
+      <em className="od-note">Browser-measured page visits · Total = since {when(OWNER_SINCE)}, owner excluded</em>
     </Band>
     <div className="od-foot">
-      <Band title="This week"><Tiles rows={activity} /></Band>
-      <Band title="Limits">
+      <Band title="Activity"><Tiles rows={activity} /></Band>
+      <Band title={`Top pages since ${when(OWNER_SINCE)}`}>
+        {traffic ? <Top title="" rows={topRows(traffic.pages, () => true, (g) => g.dimensions.requestHost.replace('.com', '').replace('hbnightflyers', 'hb') + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`, 4)} /> : <p className="od-clear">No data</p>}
+      </Band>
+      <Band title="Limits" right={d.recorded?.grace_ends ? <em className="od-note">Supabase resets {when(d.recorded.grace_ends)}</em> : undefined}>
         <ul className="od-mini">{quiet.map((m) => <li key={m.label}><a href={m.href} {...ext(m.href)}>
           <span>{m.label}</span><strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
           <i><b style={{ width: `${m.used === null ? 0 : Math.min(100, (m.used / m.limit) * 100)}%` }} /></i>
@@ -228,6 +233,12 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
 const FILTERS: [string, string[] | null, string | null][] = [['All sites', null, null], ...SITES.filter((x) => x.hosts).map((x) => [x.name, x.hosts, x.site] as [string, string[], string])];
 
 const clip = (v: string, n: number) => v.length > n ? `...${v.slice(-(n - 3))}` : v;
+
+function topRows(groups: Group[], keep: (g: Group) => boolean, key: (g: Group) => string, link: (g: Group) => string | null, n = 6) {
+  const m = new Map<string, [number, string | null]>();
+  for (const g of groups.filter(keep)) { const k = key(g); m.set(k, [(m.get(k)?.[0] ?? 0) + g.count, m.get(k)?.[1] ?? link(g)]); }
+  return [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, n).map(([k, [v, l]]) => [k, v, l] as [string, number, string | null]);
+}
 
 function Top({ title, rows, href }: { title: string; rows: [string, number, string | null][]; href?: string }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
@@ -251,11 +262,7 @@ function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n
   const [name, hosts, live] = FILTERS[site];
   const keep = (g: Group) => !hosts || hosts.includes(g.dimensions.requestHost);
   const days = byDay(t as Traffic, hosts, 28);
-  const top = (groups: Group[], key: (g: Group) => string, link: (g: Group) => string | null) => {
-    const m = new Map<string, [number, string | null]>();
-    for (const g of groups.filter(keep)) { const k = key(g); m.set(k, [(m.get(k)?.[0] ?? 0) + g.count, m.get(k)?.[1] ?? link(g)]); }
-    return [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([k, [v, l]]) => [k, v, l] as [string, number, string | null]);
-  };
+  const top = (groups: Group[], key: (g: Group) => string, link: (g: Group) => string | null) => topRows(groups, keep, key, link);
   return <div className="od-traffic">
     <div className="od-filter">
       <select aria-label="Site" value={site} onChange={(e) => setSite(Number(e.target.value))}>{FILTERS.map(([n], i) => <option key={n} value={i}>{n}</option>)}</select>
@@ -264,9 +271,9 @@ function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n
     </div>
     <Days days={days} title={`${name} · tap any day`} />
     <div className="od-three">
-      <Top title="Top pages 7d" href={LINK.analytics} rows={top(t.pages, (g) => (hosts?.length === 1 ? '' : g.dimensions.requestHost.replace('.com', '')) + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`)} />
-      <Top title="Referrers 7d" rows={top(t.refs, (g) => g.dimensions.refererHost || 'Direct', (g) => g.dimensions.refererHost ? `https://${g.dimensions.refererHost}` : null)} />
-      <Top title="Devices 7d" rows={top(t.devices, (g) => g.dimensions.deviceType || 'Unknown', () => null)} />
+      <Top title="Top pages" href={LINK.analytics} rows={top(t.pages, (g) => (hosts?.length === 1 ? '' : g.dimensions.requestHost.replace('.com', '')) + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`)} />
+      <Top title="Referrers" rows={top(t.refs, (g) => g.dimensions.refererHost || 'Direct', (g) => g.dimensions.refererHost ? `https://${g.dimensions.refererHost}` : null)} />
+      <Top title="Devices" rows={top(t.devices, (g) => g.dimensions.deviceType || 'Unknown', () => null)} />
     </div>
   </div>;
 }
