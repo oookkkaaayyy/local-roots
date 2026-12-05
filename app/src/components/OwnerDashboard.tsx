@@ -131,9 +131,33 @@ function Days({ days, title }: { days: DayPoint[]; title: string }) {
 
 type Row = { label: string; value: string; href: string; tone?: 'warn' | 'crit' };
 
-function Band({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
+/* Plain-language meaning of every term a non-specialist might not know. Shown by the ? beside a heading. */
+const TERMS: Record<string, string> = {
+  attention: 'Live problems you can act on now: a site that is down, failed scheduled jobs, or a limit almost used up. Nothing here means all clear.',
+  waiting: 'Items that need a decision or review from you, such as event submissions, the review queue and unpublished D&U work.',
+  visits: 'One visit is one person opening a page, counted by a script in the page. Most bots are not counted. Your own devices are left out from Dec 4. Earlier days include you.',
+  activity: 'Arcade plays: games finished in the last 7 days. Arcade devices: different phones or tablets that played. Signups: new Good Work profiles. Events upcoming: events on the Local Roots calendar.',
+  pages: 'The pages people opened most, with the number of visits. Your own devices are left out.',
+  limits: 'How much of each free allowance has been used. At 100% the provider can slow, block or charge. Supabase rows are a recorded snapshot, not live.',
+  referrers: 'Where visitors came from just before landing on the site: another website, a search engine, or Direct (typed address, bookmark, or a link in a text message or app).',
+  devices: 'The kind of device used to visit: phone, tablet or computer.',
+  up: 'Whether each site answered a test request just now. A number under 500 means the site responded.',
+  errors: 'Server errors (status 500 and up) in the last 7 days per domain. Zero is normal.',
+  jobs: 'Scheduled background tasks in the HBNF database, such as backups and closing rounds. Failed counts the runs that errored in 24 hours.',
+  sync: 'When each system last updated: the Local Roots site deploy and each Cloudflare worker.',
+};
+
+function Help({ term }: { term: string }) {
+  const [open, setOpen] = useState(false);
+  return <span className="od-help">
+    <button type="button" aria-expanded={open} aria-label="What is this?" title={TERMS[term]} onClick={() => setOpen((o) => !o)}><i>?</i></button>
+    {open ? <em role="note" onClick={() => setOpen(false)}>{TERMS[term]}</em> : null}
+  </span>;
+}
+
+function Band({ title, help, right, children }: { title: string; help?: string; right?: React.ReactNode; children: React.ReactNode }) {
   return <section className="od-band">
-    <header><h2>{title}</h2>{right}</header>
+    <header><h2>{title}{help ? <Help term={help} /> : null}</h2>{right}</header>
     {children}
   </section>;
 }
@@ -187,13 +211,13 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   ];
 
   return <div className="od-overview">
-    <Band title="Needs attention">
+    <Band title="Needs attention" help="attention">
       {alerts.length ? <Rows rows={ranked.slice(0, 9)} /> : <p className="od-clear">All clear</p>}
     </Band>
-    <Band title="Waiting for you">
+    <Band title="Waiting for you" help="waiting">
       {todo.length ? <Tiles rows={todo} /> : <p className="od-clear">Nothing waiting</p>}
     </Band>
-    <Band title="Visits by day" right={<button type="button" className="od-more" onClick={() => onDrill(0)}>28 days</button>}>
+    <Band title="Visits by day" help="visits" right={<button type="button" className="od-more" onClick={() => onDrill(0)}>28 days</button>}>
       <div className="od-split">
         <Days days={all} title="All sites" />
         <ul className="od-sites"><li className="od-sites-key"><span /><b>Today</b><b>Total</b></li>
@@ -216,11 +240,11 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
       <em className="od-note">Browser-measured page visits · Total = since {when(OWNER_SINCE)}, owner excluded</em>
     </Band>
     <div className="od-foot">
-      <Band title="Activity"><Tiles rows={activity} /></Band>
-      <Band title={`Top pages since ${when(OWNER_SINCE)}`}>
+      <Band title="Activity" help="activity"><Tiles rows={activity} /></Band>
+      <Band title={`Top pages since ${when(OWNER_SINCE)}`} help="pages">
         {traffic ? <Top title="" rows={topRows(traffic.pages, () => true, (g) => g.dimensions.requestHost.replace('.com', '').replace('hbnightflyers', 'hb') + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`, 4)} /> : <p className="od-clear">No data</p>}
       </Band>
-      <Band title="Limits" right={d.recorded?.grace_ends ? <em className="od-note">Supabase resets {when(d.recorded.grace_ends)}</em> : undefined}>
+      <Band title="Limits" help="limits" right={d.recorded?.grace_ends ? <em className="od-note">Supabase resets {when(d.recorded.grace_ends)}</em> : undefined}>
         <ul className="od-mini">{quiet.map((m) => <li key={m.label}><a href={m.href} {...ext(m.href)}>
           <span>{m.label}</span><strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
           <i><b style={{ width: `${m.used === null ? 0 : Math.min(100, (m.used / m.limit) * 100)}%` }} /></i>
@@ -240,9 +264,9 @@ function topRows(groups: Group[], keep: (g: Group) => boolean, key: (g: Group) =
   return [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, n).map(([k, [v, l]]) => [k, v, l] as [string, number, string | null]);
 }
 
-function Top({ title, rows, href }: { title: string; rows: [string, number, string | null][]; href?: string }) {
+function Top({ title, rows, href, help }: { title: string; rows: [string, number, string | null][]; href?: string; help?: string }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
-  return <section className="od-panel"><header><h2>{title}</h2>{href ? <a href={href} target="_blank" rel="noreferrer">Open</a> : null}</header>
+  return <section className="od-panel"><header><h2>{title}{help ? <Help term={help} /> : null}</h2>{href ? <a href={href} target="_blank" rel="noreferrer">Open</a> : null}</header>
     {rows.length ? <ul className="od-top">{rows.map(([k, v, link]) => <li key={k}>
       {link ? <a href={link} target="_blank" rel="noreferrer" title={k}><span>{clip(k, 26)}</span><strong>{num(v)}</strong><i style={{ width: `${(v / max) * 100}%` }} /></a>
         : <span className="od-top-flat" title={k}><span>{clip(k, 26)}</span><strong>{num(v)}</strong><i style={{ width: `${(v / max) * 100}%` }} /></span>}
@@ -271,9 +295,9 @@ function Traffic({ d, site, setSite }: { d: OwnerData; site: number; setSite: (n
     </div>
     <Days days={days} title={`${name} · tap any day`} />
     <div className="od-three">
-      <Top title="Top pages" href={LINK.analytics} rows={top(t.pages, (g) => (hosts?.length === 1 ? '' : g.dimensions.requestHost.replace('.com', '')) + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`)} />
-      <Top title="Referrers" rows={top(t.refs, (g) => g.dimensions.refererHost || 'Direct', (g) => g.dimensions.refererHost ? `https://${g.dimensions.refererHost}` : null)} />
-      <Top title="Devices" rows={top(t.devices, (g) => g.dimensions.deviceType || 'Unknown', () => null)} />
+      <Top title="Top pages" help="pages" href={LINK.analytics} rows={top(t.pages, (g) => (hosts?.length === 1 ? '' : g.dimensions.requestHost.replace('.com', '')) + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`)} />
+      <Top title="Referrers" help="referrers" rows={top(t.refs, (g) => g.dimensions.refererHost || 'Direct', (g) => g.dimensions.refererHost ? `https://${g.dimensions.refererHost}` : null)} />
+      <Top title="Devices" help="devices" rows={top(t.devices, (g) => g.dimensions.deviceType || 'Unknown', () => null)} />
     </div>
   </div>;
 }
@@ -295,13 +319,13 @@ function Health({ d }: { d: OwnerData }) {
   const dates = [...Object.values(dep?.workers ?? {}), dep?.pages?.on].filter(Boolean) as string[];
   const newest = dates.length ? when(dates.sort().slice(-1)[0]) : d.lr_commit ? when(d.lr_commit.on) : '';
   return <div className="od-health">
-    <section className="od-panel"><header><h2>Up now</h2></header><ul>{d.checks.map((c) => <li key={c.name}><a href={c.url} target="_blank" rel="noreferrer"><span>{c.name}</span><strong className={c.up ? 'is-ok' : 'is-crit'}>{c.up ? `${c.ms} ms` : `Down ${c.status || ''}`}</strong></a></li>)}</ul></section>
-    <section className="od-panel"><header><h2>Errors 7d</h2><a href={LINK.cf} target="_blank" rel="noreferrer">Open</a></header>
+    <section className="od-panel"><header><h2>Up now<Help term="up" /></h2></header><ul>{d.checks.map((c) => <li key={c.name}><a href={c.url} target="_blank" rel="noreferrer"><span>{c.name}</span><strong className={c.up ? 'is-ok' : 'is-crit'}>{c.up ? `${c.ms} ms` : `Down ${c.status || ''}`}</strong></a></li>)}</ul></section>
+    <section className="od-panel"><header><h2>Errors 7d<Help term="errors" /></h2><a href={LINK.cf} target="_blank" rel="noreferrer">Open</a></header>
       {w ? <ul>{rows.map(([k, [e, n]]) => <li key={k}><a href={LINK.cf} target="_blank" rel="noreferrer"><span>{k}</span><strong className={e ? 'is-warn' : ''}>{num(e)} / {num(n)}</strong></a></li>)}
         {(zones ?? []).map((z) => <li key={z.name}><a href={LINK.analytics} target="_blank" rel="noreferrer"><span>{z.name} 5xx</span><strong className={z.fivexx ? 'is-warn' : ''}>{num(z.fivexx)} / {num(z.requests)}</strong></a></li>)}</ul> : <p>{cf ? 'Unavailable' : 'Cloudflare not connected'}</p>}</section>
-    <section className="od-panel"><header><h2>HBNF jobs 24h</h2><a href={LINK.hbdb} target="_blank" rel="noreferrer">Open</a></header>
+    <section className="od-panel"><header><h2>HBNF jobs 24h<Help term="jobs" /></h2><a href={LINK.hbdb} target="_blank" rel="noreferrer">Open</a></header>
       {h ? <ul>{jobs.map((j) => <li key={j.job}><a href={LINK.hbdb} target="_blank" rel="noreferrer"><span>{j.job.replace('hbnf-', '')}</span><strong className={j.failed ? 'is-warn' : 'is-ok'}>{j.failed ? `${j.failed} failed · ${time(j.last_failed!)}` : `${j.runs} ok`}</strong></a></li>)}</ul> : <p>Unavailable</p>}</section>
-    <section className="od-panel"><header><h2>Sync and deploys</h2><a href={LINK.pages} target="_blank" rel="noreferrer">Open</a></header><ul>
+    <section className="od-panel"><header><h2>Sync and deploys<Help term="sync" /></h2><a href={LINK.pages} target="_blank" rel="noreferrer">Open</a></header><ul>
       <li><a href={LINK.hbtables} target="_blank" rel="noreferrer"><span>League data saved</span><strong>{h?.state_updated ? time(h.state_updated) : '-'}</strong></a></li>
       <li><a href={LINK.glow} target="_blank" rel="noreferrer"><span>Last round ingested</span><strong>{when(h?.last_round)}</strong></a></li>
       <li><a href={LINK.cart} target="_blank" rel="noreferrer"><span>One-off sync</span><strong className={h?.oneoff_error ? 'is-warn' : ''}>{h ? h.oneoff_error ? 'Error' : h.oneoff_active ? 'Live' : 'Idle' : '-'}</strong></a></li>
