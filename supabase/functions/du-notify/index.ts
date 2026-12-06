@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 // @deno-types="npm:@types/web-push@3.6.4"
 import webpush from "npm:web-push@3.6.7";
+import { retryIntake } from "../_shared/du-intake-push.mjs";
 
 const SUBJECT = "https://localrootsdg.com/dyed-and-unattached";
 const URL_ADMIN = "/admin/dyed-and-unattached";
@@ -34,6 +35,8 @@ async function push(title: string, body: string, tag: string) {
 
 Deno.serve(async () => {
   const now = Date.now(), iso = new Date(now).toISOString(), out: string[] = [];
+  // Existing due-only cron: at most one completed intake notification/receipt repair.
+  try { await retryIntake(service, webpush); } catch { /* durable state remains eligible; existing alerts continue */ }
   // 1 submissions (saved designs), batched, one push per 30 min at most
   const sub = (await st("sub")) || { cursor: iso, last: 0 };
   if (!(await st("sub"))) await put("sub", sub);
@@ -50,7 +53,7 @@ Deno.serve(async () => {
   else if (wait > 0 && (wait - Number(dg.count) >= 5 || now - Number(dg.last) >= DIGEST_GAP_MS)) {
     if (await push("D&U waiting", `${waitJ} request${waitJ === 1 ? "" : "s"} and ${waitR} saved design${waitR === 1 ? "" : "s"} unhandled`, "du-digest")) { await put("digest", { count: wait, last: now }); out.push("digest:" + wait) }
   } else if (wait < Number(dg.count)) await put("digest", { count: wait, last: dg.last });
-  // 3 usage thresholds, once each per month
+  // 3 usage thresholds, once each per month (visitor generations only)
   const m = new Date(now); m.setUTCDate(1); m.setUTCHours(0, 0, 0, 0);
   const used = await cnt(service.from("du_stencil_gen_log").select("id", { count: "exact", head: true }).eq("ok", true).neq("ip_hash", "admin").gte("created_at", m.toISOString()));
   const key = "usage_" + m.toISOString().slice(0, 7), us = (await st(key)) || { level: 0 };
@@ -59,7 +62,7 @@ Deno.serve(async () => {
     const body = lvl === 3 ? `${used} of ${MONTH_CAP} monthly generations used. Generation is stopped until next month.` : `${used} of ${MONTH_CAP} monthly generations used`;
     if (await push("D&U generation usage", body, "du-usage")) { await put(key, { level: lvl }); out.push("usage:" + lvl) }
   }
-  // 4 abuse: global hourly spike, once per 6 h
+  // 4 abuse: global hourly spike, once per 6 h (visitor generations only)
   const hr = await cnt(service.from("du_stencil_gen_log").select("id", { count: "exact", head: true }).eq("ok", true).neq("ip_hash", "admin").gte("created_at", new Date(now - 3600e3).toISOString()));
   const ab = await st("abuse");
   if (hr >= HOUR_ALERT && now - Number(ab?.last || 0) >= ABUSE_GAP_MS) {
