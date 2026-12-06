@@ -12,7 +12,7 @@ begin
   -- Existing private state only; no historical job scan, new cron or new table.
   if exists(
     select 1 from public.du_notify_state s
-    where s.key like 'intake_push:%'
+    where s.key like 'intake-push:%'
       and s.val->>'phase' in ('queued','sending','receipt')
       and s.val->>'due_at' <= to_char(now() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
       and (s.val->>'phase'='receipt' or exists(select 1 from public.du_push_subscriptions where disabled_at is null))

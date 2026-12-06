@@ -1,6 +1,6 @@
 // One queue and one sender for immediate intake and the existing du-notify cron.
 // State contains only job identifiers, timestamps and photo count.
-const PREFIX="intake_push:";
+const PREFIX="intake-push:";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JOB=/^JOB-\d{1,12}$/;
 const MINUTE=60000, LEASE=10*MINUTE;

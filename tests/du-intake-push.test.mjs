@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {newIntakeState,intakePayload,dispatchIntake,sendIntakePush,intakeStore} from "../supabase/functions/_shared/du-intake-push.mjs";
 const start=Date.parse("2026-01-01T00:00:00Z"), id="11111111-1111-4111-8111-111111111111";
-const job={id,job_number:"JOB-0018",created_at:"2026-01-01T00:00:00Z",client_name:"PRIVATE NAME",phone:"PRIVATE PHONE",subject_name:"PRIVATE PET",notes:"PRIVATE NOTES"};
+const job={id,job_number:"JOB-900001",created_at:"2026-01-01T00:00:00Z",client_name:"PRIVATE NAME",phone:"PRIVATE PHONE",subject_name:"PRIVATE PET",notes:"PRIVATE NOTES"};
 function harness({accepted=1,jobStatus="pending",receiptFails=0}={}){
  let now=start, seq=0, sends=0, row=null, receipts=0;
  const revision=()=>("22222222-2222-4222-8222-"+String(++seq).padStart(12,"0"));
@@ -20,7 +20,7 @@ function harness({accepted=1,jobStatus="pending",receiptFails=0}={}){
 test("safe payload does not contain client, contact, pet or notes; uses existing job deep link",()=>{
  const row=newIntakeState(job,2,start),payload=intakePayload(row.val),text=JSON.stringify({row,payload});
  assert.doesNotMatch(text,/PRIVATE|client_name|phone|subject_name|notes/);
- assert.equal(payload.url,"/admin/dyed-and-unattached?job=JOB-0018");
+ assert.equal(payload.url,"/admin/dyed-and-unattached?job=JOB-900001");
  assert.match(payload.body,/2 source photos saved/);assert.match(payload.body,/Pet portrait/);
  assert.doesNotMatch(payload.body,/ChatGPT ready/);
 });
