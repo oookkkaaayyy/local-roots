@@ -67,56 +67,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           changed="$(git diff --name-only HEAD^1 HEAD)"
-          if ! grep -Eq '^(supabase/functions/(submit-intake/index\.ts|du-notify/index\.ts|_shared/du-intake-push\.mjs)|scripts/du-intake-push-gate-review\.sql|supabase/tests/du_intake_push_review_acceptance\.sql|\.github/workflows/ci\.yml)        working-directory: app
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Run web app unit tests (distance sort, stencil constraints)
-        working-directory: app
-        run: node --test tests/event-distance.test.mjs tests/du-stencil-constraints.test.mjs tests/png-mask.test.mjs tests/du-stencil-compiler.test.mjs tests/du-cut-sheet.test.mjs
-
-      - name: Build web app
-        working-directory: app
-        run: npm run build
-
-  dye-studio-candidate-package:
-    name: Exact Dye Studio candidate archive
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'dye-studio/')
-    needs: [release-evidence, test]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout exact PR head
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Install web dependencies
-        working-directory: app
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Build exact PR head
-        working-directory: app
-        run: npm run build
-
-      - name: Package exact Dye Studio PR candidate
-        env:
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node scripts/package-dye-studio-candidate.mjs app/dist release-capsule "$PR_HEAD_SHA" "$PR_NUMBER"
-
-      - name: Retain exact Dye Studio PR candidate archive and manifest
-        uses: actions/upload-artifact@v4
-        with:
-          name: dye-studio-candidate-pr${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
-          path: release-capsule/
-          if-no-files-found: error
-          retention-days: 7
- <<< "$changed"; then
+          if ! grep -Eq '^(supabase/functions/(submit-intake/index\.ts|du-notify/index\.ts|_shared/du-intake-push\.mjs)|scripts/du-intake-push-gate-review\.sql|supabase/tests/du_intake_push_review_acceptance\.sql|\.github/workflows/ci\.yml)$' <<< "$changed"; then
             exit 0
           fi
           sudo systemctl start postgresql.service
