@@ -72,7 +72,11 @@ jobs:
           fi
           sudo systemctl start postgresql.service
           sudo -u postgres createdb du_intake_review
-          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d du_intake_review -f "$GITHUB_WORKSPACE/supabase/tests/du_intake_push_review_acceptance.sql"
+          fixture_dir="$(mktemp -d /tmp/du-intake-review.XXXXXX)"
+          chmod 755 "$fixture_dir"
+          install -D -m 644 supabase/tests/du_intake_push_review_acceptance.sql "$fixture_dir/supabase/tests/du_intake_push_review_acceptance.sql"
+          install -D -m 644 scripts/du-intake-push-gate-review.sql "$fixture_dir/scripts/du-intake-push-gate-review.sql"
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d du_intake_review -f "$fixture_dir/supabase/tests/du_intake_push_review_acceptance.sql"
 
       - name: Install web dependencies
         working-directory: app
