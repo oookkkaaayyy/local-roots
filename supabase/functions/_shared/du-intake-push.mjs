@@ -88,10 +88,20 @@ export function intakeStore(service){
    return saved;
   },
   async next(at){
-   const {data,error}=await table().select("key,val").like("key",PREFIX+"%")
-    .in("val->>phase",["queued","sending","receipt"]).lte("val->>due_at",at)
-    .order("val->>due_at",{ascending:true}).limit(5);
-   fail(error);return (data||[]).find(row=>due(row,Date.parse(at)))||null;
+   // The due gate permits receipt repair even when all endpoints are disabled.
+   // Do not let older unsendable jobs delay an already accepted receipt.
+   const findDue=async phases=>{
+    const {data,error}=await table().select("key,val").like("key",PREFIX+"%")
+     .in("val->>phase",phases).lte("val->>due_at",at)
+     .order("val->>due_at",{ascending:true}).limit(5);
+    fail(error);return (data||[]).find(row=>due(row,Date.parse(at)))||null;
+   };
+   const receipt=await findDue(["receipt"]);
+   if(receipt)return receipt;
+   const pending=await findDue(["queued","sending"]);
+   if(!pending)return null;
+   const {data,error}=await service.from("du_push_subscriptions").select("id").is("disabled_at",null).limit(1);
+   fail(error);return data?.length?pending:null;
   },
   async cas(row,value){
    const {data,error}=await table().update({val:value,updated_at:iso(Date.now())})

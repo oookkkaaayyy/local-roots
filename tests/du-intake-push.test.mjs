@@ -80,3 +80,35 @@ test("duplicate enqueue uses original state rather than resetting the delivery r
  let inserts=0;const service={from(){return {insert:async()=>{inserts++;return {error:{code:"23505"}};},select(){return this;},eq(){return this;},maybeSingle:async()=>({data:saved})};}};
  assert.equal((await intakeStore(service).enqueue(row)).val.phase,"sent");assert.equal(inserts,1);
 });
+
+function nextStore({receipt=null,pending=null,endpoints=[]}={}){
+ const calls=[];
+ const store=intakeStore({from(table){
+  if(table==="du_push_subscriptions")return {
+   select(){return this;},is(){return this;},limit:async()=>{calls.push("endpoints");return {data:endpoints};}
+  };
+  assert.equal(table,"du_notify_state");
+  return {select(){return this;},like(){return this;},in(_field,phases){this.phases=phases;return this;},
+   lte(){return this;},order(){return this;},async limit(){calls.push(this.phases.join(","));return {data:(this.phases[0]==="receipt"?[receipt]:[pending]).filter(Boolean)};}};
+ }});
+ return {store,calls};
+}
+test("accepted receipt takes priority over older queued jobs even with no endpoints",async()=>{
+ const receipt=newIntakeState(job,2,start);receipt.val.phase="receipt";receipt.val.accepted_at=receipt.val.due_at;
+ const pending=newIntakeState({...job,id:"33333333-3333-4333-8333-333333333333"},2,start-60000);
+ const h=nextStore({receipt,pending});
+ assert.deepEqual(await h.store.next(new Date(start).toISOString()),receipt);
+ assert.deepEqual(h.calls,["receipt"]);
+});
+test("cron does not claim a queued send when no active endpoint exists",async()=>{
+ const pending=newIntakeState(job,2,start);
+ const h=nextStore({pending});
+ assert.equal(await h.store.next(new Date(start).toISOString()),null);
+ assert.deepEqual(h.calls,["receipt","queued,sending","endpoints"]);
+});
+test("cron finds a due pending send when an endpoint exists; idle never checks endpoints",async()=>{
+ const pending=newIntakeState(job,2,start),h=nextStore({pending,endpoints:[{id:1}]});
+ assert.deepEqual(await h.store.next(new Date(start).toISOString()),pending);
+ const idle=nextStore();assert.equal(await idle.store.next(new Date(start).toISOString()),null);
+ assert.deepEqual(idle.calls,["receipt","queued,sending"]);
+});
