@@ -735,7 +735,11 @@
       if (c.length === n) { var r = cost(c); if (r.c < bc) { bc = r.c; best = { starts: c.slice(), cf: r.cf, w: r.w }; } return; }
       for (var k = start; k < 18; k++) { c.push(k); rec(k + 1, c); c.pop(); }
     }
-    rec(0, []);
+    /* With 2+ cards, one must start on hole 1: the "wrap" cost above makes any
+       other start finish its loop back at hole 1's tee, which the optimizer
+       will trade away for a slightly shorter walk elsewhere if left free to.
+       Hole 1 is fixed in the search instead of merely favored. */
+    if (n > 1) { rec(1, [0]); } else { rec(0, []); }
     if (best) { best.S = S; best.wrap = wrap; }
     return best;
   }
