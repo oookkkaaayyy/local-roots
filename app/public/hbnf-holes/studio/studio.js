@@ -1238,16 +1238,19 @@
   function printDoc(title, body) {
     closeDoc();
     var d = document.createElement('div'); d.id = 'docfr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', title);
-    var page = (PCSS.match(/^@page\{[^}]*\}/) || [''])[0], root = d.attachShadow({ mode: 'open' });
+    /* Light DOM, not a shadow root: Safari/iOS (incl. iPadOS) does not reliably run @media print
+       rules, or print any content at all, inside a shadow root, so window.print() below produced
+       a blank or unstyled page there. Everything but #docfr is still hidden at print time by OCSS. */
+    var page = (PCSS.match(/^@page\{[^}]*\}/) || [''])[0];
     var css = (PCSS.slice(page.length) + SCSS).replace(/html\{-webkit-text-size-adjust:100%\}/, '').replace(/(^|[{}])body\{/g, '$1.doc{');
-    root.innerHTML = '<style>' + HCSS + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
+    d.innerHTML = '<style>' + HCSS + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
     var st0 = document.createElement('style'); st0.id = 'docfr-css'; st0.textContent = page + OCSS;
     var old = document.getElementById('docfr-css'); if (old) { old.parentNode.removeChild(old); }
     document.head.appendChild(st0);
     document.body.appendChild(d);
     document.documentElement.classList.add('docopen');
-    root.getElementById('bk').onclick = closeDoc;
-    root.getElementById('pr').onclick = function () { window.print(); };
+    d.querySelector('#bk').onclick = closeDoc;
+    d.querySelector('#pr').onclick = function () { window.print(); };
   }
   function typedName() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
   /* An unedited historical round needs no name: documents are titled by its date. */
