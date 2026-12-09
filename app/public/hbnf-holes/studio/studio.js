@@ -1053,8 +1053,11 @@
     var h = H[id], ok = tested(h), col = relColor(exp(h, par) - par, ok), tag = o.attr ? 'button' : 'div', ex = o.extra || '', badge = o.n !== undefined;
     var len = o.ft ? o.ft + ' ft' : h.geo ? (h.geo.pf === 'a' || h.geo.bf === 'a' ? '~' : '') + ftOf(h).replace('approx ', '') + ' ft' : 'No map';
     var score = ok || !h.geo ? '<span class="rt"><b class="' + (ok ? cl(h.rel) : '') + '">' + (ok ? sg(h.rel, 2) : '-') + '</b><small>' + (ok ? 'avg' : 'new') + '</small></span>' : '<span class="rt"><b class="' + cl(exp(h, par) - par) + '">' + sg(exp(h, par) - par, 2) + '</b><small>new</small></span>';
-    return '<' + tag + (o.attr ? ' type="button" ' + o.attr : '') + ' class="hr"><span class="hri' + (badge ? '' : ' nobdg') + (o.attr ? '' : ' nochev') + '">' + (badge ? '<span class="bdg" style="color:' + col + '">' + o.n + '</span>' : '') +
+    var row = '<' + tag + (o.attr ? ' type="button" ' + o.attr : '') + ' class="hr"><span class="hri' + (badge ? '' : ' nobdg') + (o.attr ? '' : ' nochev') + '">' + (badge ? '<span class="bdg" style="color:' + col + '">' + o.n + '</span>' : '') +
       '<span class="mid"><b>' + (badge ? '' : '<i class="dot" style="background:' + col + '"></i>') + esc(short(id)) + '</b><small class="met">Par ' + par + ' \u00b7 ' + len + '</small>' + (o.use ? '<small>' + useLbl(id) + '</small>' : '') + (ex ? '<small>' + ex + '</small>' : '') + '</span>' + score + (o.attr ? '<span class="chev" aria-hidden="true">&rsaquo;</span>' : '') + '</span></' + tag + '>';
+    if (o.drag === undefined) { return row; }
+    /* drag handle to the left: hold and drag to move this hole to a different position in the layout order */
+    return '<div class="hrow" data-dragi="' + o.drag + '"><span class="grip" aria-label="Drag to reorder hole ' + o.n + '" role="button" tabindex="0"><i></i><i></i><i></i><i></i><i></i><i></i></span>' + row + '</div>';
   }
   function navRow(attr, title, sub, right, dot) {
     return '<button type="button" class="hr" ' + attr + '><span class="hri nobdg"><span class="mid"><b>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (right || '<span></span>') + '<span class="chev" aria-hidden="true">&rsaquo;</span></span></button>';
@@ -1330,7 +1333,7 @@
     h += scoreHtml(g) + '<div class="list" role="list">';
     for (i = 0; i < 18; i++) {
       s = st.slots[i];
-      h += holeRow(s.id, s.par, { n: i + 1, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', extra: dupTag(i) + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') });
+      h += holeRow(s.id, s.par, { n: i + 1, drag: i, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', extra: dupTag(i) + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') });
       if (st.sel === i) { h += '<div class="inl" role="group" aria-label="Hole ' + (i + 1) + '">' + inlineHtml() + '</div>'; }
     }
     return h + '</div>';
@@ -1502,6 +1505,50 @@
   }
   function applyOrder() { var r = bestOrder(); if (!r) { return; } st.pop = null; snap(); st.lock = {}; st.slots = r.perm.map(function (k) { return st.slots[k]; }); st.sel = -1; st.view = 'route'; save(); renderAll(); }
   function move(d) { var j = st.sel + d; if (j < 0 || j > 17) { return; } snap(); var t = st.slots[st.sel], lt = st.lock[st.sel]; st.slots[st.sel] = st.slots[j]; st.slots[j] = t; st.lock[st.sel] = st.lock[j]; st.lock[j] = lt; st.sel = j; save(); renderAll(); }
+  /* Drag-handle reorder: move a hole from one position to any other position (not just one step), dragging locked status along with it. */
+  function reorderHole(from, to) {
+    if (from === to || from < 0 || from > 17 || to < 0 || to > 17 || !st.slots || st.slots.length < 18) { return; }
+    snap();
+    var pairs = [], i;
+    for (i = 0; i < 18; i++) { pairs.push({ s: st.slots[i], l: !!st.lock[i] }); }
+    var moved = pairs.splice(from, 1)[0];
+    pairs.splice(to, 0, moved);
+    st.slots = pairs.map(function (p) { return p.s; });
+    st.lock = {};
+    pairs.forEach(function (p, idx) { if (p.l) { st.lock[idx] = true; } });
+    st.sel = -1;
+    save(); renderAll();
+  }
+  /* Pointer-based drag (works with touch on iPad/iPhone, not just mouse) for the grip handle added by holeRow(o.drag). */
+  function initGripDrag(root) {
+    var fromI = -1, overI = -1, overEl = null, active = false;
+    function rowAt(x, y) { var el = document.elementFromPoint(x, y); return el ? el.closest('.hrow[data-dragi]') : null; }
+    function clear() { if (overEl) { overEl.classList.remove('drag-over'); } root.querySelectorAll('.hrow.dragging').forEach(function (r) { r.classList.remove('dragging'); }); fromI = overI = -1; overEl = null; active = false; }
+    root.addEventListener('pointerdown', function (e) {
+      var grip = e.target.closest('.grip'); if (!grip) { return; }
+      if (e.pointerType === 'mouse' && e.button !== 0) { return; }
+      var row = grip.closest('.hrow[data-dragi]'); if (!row) { return; }
+      e.preventDefault(); e.stopPropagation();
+      fromI = parseInt(row.getAttribute('data-dragi'), 10); active = true; row.classList.add('dragging');
+      try { grip.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+    }, true);
+    root.addEventListener('pointermove', function (e) {
+      if (!active) { return; }
+      e.preventDefault();
+      var row = rowAt(e.clientX, e.clientY);
+      if (row === overEl) { return; }
+      if (overEl) { overEl.classList.remove('drag-over'); }
+      overEl = row; overI = row ? parseInt(row.getAttribute('data-dragi'), 10) : -1;
+      if (row) { row.classList.add('drag-over'); }
+    });
+    root.addEventListener('pointerup', function (e) {
+      if (!active) { return; }
+      var to = overI, from = fromI;
+      clear();
+      if (to >= 0 && to !== from) { reorderHole(from, to); }
+    });
+    root.addEventListener('pointercancel', clear);
+  }
   function back() { if (st.pop) { st.pop = null; renderAll(); return; } if (st.view === 'pins' && !st.tgt) { st.pf = 'all'; st.pair = null; renderAll(); return; } if (st.view === 'hist' && st.hd) { st.hd = null; st.prev = null; st.fit = true; renderAll(); return; } if (st.view === 'pins' && st.tgt) { st.tgt = null; renderAll(); return; } st.hd = null; st.view = 'route'; st.sel = -1; st.tgt = null; st.prev = null; st.pgoal = null; st.hover = null; st.fit = true; renderAll(); }
   function copyText() {
     var t = st.slots.map(function (s, i) { return (i + 1) + '. ' + guideText(s.id, s.par); }).join('\n');
@@ -1772,6 +1819,7 @@
       else if (a === 'discard') { st.prev = null; st.pgoal = null; renderAll(); }
     };
     $('sheet').addEventListener('click', onTap); $('popb').addEventListener('click', onTap);
+    initGripDrag($('sheet'));
     $('pop').addEventListener('click', function (e) { if (e.target === this) { back(); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.pop) { back(); } });
     get('/hbnf-holes/hole_encyclopedia.json', function (d) {
