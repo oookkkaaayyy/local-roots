@@ -151,6 +151,13 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio .pin.un span{width:16px;height:16px;margin:5px;background:#1d181299;border:2px dashed #f4e9d6}
 .hbnf-studio .pin.upad span{border-radius:3px}
 .hbnf-studio .pin.alt span{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin:3px;border-radius:50%;background:#1d181299;border:1.5px solid #c9b4f0;color:#f4e9d6;font:700 10px/1 Cabin,sans-serif}
+.hbnf-studio .pin.mk.qtee span{background:#8fcf8f}
+.hbnf-studio .pin.mk.qbsk span{background:#c9b4f0}
+.hbnf-studio .qsc{width:100%;border-collapse:collapse;margin-top:4px}
+.hbnf-studio .qsc th,.hbnf-studio .qsc td{padding:4px 5px;text-align:center;font-size:13px}
+.hbnf-studio .qsc th{color:#c8bfa8;font-weight:700}
+.hbnf-studio .qsc td:first-child,.hbnf-studio .qsc th:first-child{color:#c8bfa8;width:1.6em}
+.hbnf-studio .qsc input{width:42px;text-align:center;min-height:32px;border:1px solid #6d7354;border-radius:6px;background:#3a3024;color:#f4ecdf;font:700 14px/1 -apple-system,Helvetica,Arial,sans-serif}
 .hbnf-studio .lr i.kalt{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #c9b4f0;box-sizing:border-box}
 .hbnf-studio .legend i.kpad{border-radius:3px;background:#f4e9d6}
 .hbnf-studio .legend i.kcup{background:#f4e9d6;border:3px solid #8fcf8f;width:12px;height:12px;box-sizing:border-box}
@@ -445,7 +452,7 @@ body[data-mode="layout"] .hbnf-studio .list .hr,.hbnf-studio[data-mode="layout"]
 <div id="tchip" class="tchip" hidden><svg viewBox="0 0 22 22" width="20" height="20" aria-hidden="true"><circle cx="11" cy="8.5" r="7" fill="#2f5d3a" stroke="#f4e9d6" stroke-width="1.2"/><rect x="9.6" y="14" width="2.8" height="6" fill="#5a4330"/></svg><span class="sp"></span><button type="button" data-t="add">Add</button><button type="button" id="tdel" data-t="del" disabled>Delete</button><button type="button" data-t="done">Done</button></div>
 <div id="pop" class="dlg" hidden><div id="popb" class="popb" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="fs" class="fs" hidden><div class="fsh"><button type="button" id="fsp" class="fb" aria-label="Previous hole">&#8249;</button><div class="fst"><b id="fsn"></b><span id="fsm"></span></div><button type="button" id="fse" class="fb fe" aria-pressed="false">Edit</button><button type="button" id="fsx" class="fb" aria-label="Next hole">&#8250;</button></div><div class="fsc" id="fsc"></div></div></div>
- <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="histBtn" aria-pressed="false">History</button><button type="button" id="pinsBtn" aria-pressed="false">Course</button></div><div id="sheet"></div></div>
+ <div class="panel"><div class="tabs" role="toolbar" aria-label="Views"><button type="button" id="layoutTab" aria-pressed="true">Layout</button><button type="button" id="histBtn" aria-pressed="false">History</button><button type="button" id="pinsBtn" aria-pressed="false">Course</button><button type="button" id="quickBtn" aria-pressed="false">Quick Round</button></div><div id="sheet"></div></div>
 </div>
 <script src="/hbnf-holes/studio/vendor/leaflet.js?v=1"></script>
 <script src="https://round.hbnightflyers.com/holemap.js?v=17"></script>
