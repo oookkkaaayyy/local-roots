@@ -368,10 +368,12 @@
       var gn = grp[G[i].p], fa = 2 * Math.PI * gi[i] / gn - Math.PI / 2, fx = gn > 1 && !sel ? Math.round(Math.cos(fa) * (gn > 3 ? 26 : 19)) : 0, fy = gn > 1 && !sel ? Math.round(Math.sin(fa) * (gn > 3 ? 26 : 19)) : 0;
       /* shared hole drawing; editing is the layer added here (select, drag pad and basket) */
       (function (k, hh, isSel) {
+        var nearTrees = isSel && hh.geo ? marks.filter(function (mm) { return mm.kind === 'tree' && pd(mxy([mm.lat, mm.lon]), ll(hh.geo.p), ll(hh.geo.b)) < 12; }).map(function (mm) { return [mm.lat, mm.lon]; }) : null;
         var m = window.HoleMap.hole(group, { p: p, b: b, col: col, n: o.nums ? o.nums[k] : k + 1, ft: hh.geo ? ftOf(hh).replace('approx ', '~') : '' }, {
           sel: isSel, dim: dim, ghost: o.ghost, dx: fx, dy: fy, hit: st.view !== 'pins', on: o.ghost ? null : function () { pick(k); },
           dragPad: isSel ? function (la, lo) { movePoint(hh.pad, la, lo); } : null,
-          dragCup: isSel ? function (la, lo) { movePoint(hh.bsk, la, lo); } : null
+          dragCup: isSel ? function (la, lo) { movePoint(hh.bsk, la, lo); } : null,
+          curveTrees: nearTrees
         });
         if (isSel) { m.pad.bindTooltip('Drag to move pad', { direction: 'top', offset: [0, -14] }); m.cup.bindTooltip('Drag to move basket', { direction: 'top', offset: [0, -14] }); }
       })(i, h, sel);
@@ -582,7 +584,7 @@
     if (st.alts) { drawAlts(); }
     var tedit = st.te || (st.view === 'pins' && st.pf === 'marks');
     for (i = 0; i < marks.length; i++) {
-      m = marks[i]; if (m.kind === 'tree' && !st.trees && !tedit) { continue; }
+      m = marks[i]; if (m.kind === 'tree' && !st.trees && !tedit) { continue; } if (m.kind !== 'tree' && !st.obmando) { continue; }
       ic = L.divIcon({ className: 'pin mk' + (m.kind === 'tree' ? ' tr' + (tedit ? ' te' : '') + (st.te && st.tsel === m.id ? ' sel' : '') : ''), html: '<span>' + L2[m.kind] + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
       (function (mm) {
         var mk = L.marker([mm.lat, mm.lon], { icon: ic, interactive: !!(st.te && mm.kind === 'tree'), draggable: !!(st.te && mm.kind === 'tree'), keyboard: false }).addTo(layers.marks);
@@ -1627,8 +1629,8 @@
     if (!COMP && top > 24 && room > 280) { setComp(true); } else if (COMP && top <= 4) { setComp(false); }
   }
   var LK = 'hbnf_layers';
-  function loadLayers() { st.trees = true; try { var o = JSON.parse(localStorage.getItem(LK) || '{}'); st.trees = o.trees !== false; st.unused = !!o.unused; st.alts = !!o.alts; } catch (e) { /* ignore */ } }
-  function saveLayers() { try { localStorage.setItem(LK, JSON.stringify({ trees: !!st.trees, unused: !!st.unused, alts: !!st.alts })); } catch (e) { /* ignore */ } }
+  function loadLayers() { st.trees = true; st.obmando = true; try { var o = JSON.parse(localStorage.getItem(LK) || '{}'); st.trees = o.trees !== false; st.obmando = o.obmando !== false; st.unused = !!o.unused; st.alts = !!o.alts; } catch (e) { /* ignore */ } }
+  function saveLayers() { try { localStorage.setItem(LK, JSON.stringify({ trees: !!st.trees, obmando: !!st.obmando, unused: !!st.unused, alts: !!st.alts })); } catch (e) { /* ignore */ } }
   function legendFit() {
     var l = document.querySelector('.legend'); if (!l || !l.offsetWidth) { return; }
     l.classList.remove('tight', 'tighter');
@@ -1806,9 +1808,9 @@
   function qHoleRow(h, i) {
     var tn = h.tee ? esc(h.tee.label) : '<span class="pos">Pick tee</span>', bn = h.bsk ? esc(h.bsk.label) : '<span class="pos">Pick basket</span>';
     var sub = (h.feet ? h.feet + ' ft · ' : '') + 'Par ' + h.par;
-    var h2 = '<div class="row"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button><span> to </span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button></div>';
-    h2 += '<div class="chips">'; [3, 4, 5].forEach(function (p) { h2 += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); h2 += '<button type="button" data-qrm="' + i + '">Remove</button></div>';
-    return '<div class="hrow"><div class="hri nobdg"><span class="mid"><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></span></div>' + h2 + '</div>';
+    var pick = '<div class="qhole-pick"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button><span class="to">to</span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button></div>';
+    var par = '<div class="qhole-par chips">'; [3, 4, 5].forEach(function (p) { par += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); par += '<button type="button" class="rm" data-qrm="' + i + '">Remove</button></div>';
+    return '<div class="qhole"><div class="qhole-top"><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></div>' + pick + par + '</div>';
   }
   function qScoreHtml() {
     if (!st.qr || !st.qr.holes.length || !st.qr.players.length) { return ''; }
@@ -1880,7 +1882,7 @@
     loadLayers(); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
     initShell();
     var lb = $('layb'), ly = $('lay');
-    function syncLay() { ['unused', 'alts', 'trees'].forEach(function (k) { ly.querySelector('[data-l=' + k + ']').setAttribute('aria-pressed', st[k] ? 'true' : 'false'); }); }
+    function syncLay() { ['unused', 'alts', 'trees', 'obmando'].forEach(function (k) { ly.querySelector('[data-l=' + k + ']').setAttribute('aria-pressed', st[k] ? 'true' : 'false'); }); }
     lb.addEventListener('click', function (e) { e.stopPropagation(); var o = ly.hidden; ly.hidden = !o; lb.setAttribute('aria-expanded', o ? 'true' : 'false'); syncLay(); });
     ly.addEventListener('click', function (e) {
       var t = e.target; e.stopPropagation();
