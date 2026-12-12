@@ -382,7 +382,7 @@
   }
   function drawMap() {
     if (!map) { return; }
-    if (st.view === 'build') { var bc = dc(-1, -1, null); drawLayout(layers.route, bc.s, { nums: bc.ix }); } else { drawLayout(layers.route, st.view === 'hist' && st.hd ? [] : st.slots, {}); }
+    if (st.view === 'build') { var bc = dc(-1, -1, null); drawLayout(layers.route, bc.s, { nums: bc.ix }); } else if (st.view === 'quick') { layers.route.clearLayers(); } else { drawLayout(layers.route, st.view === 'hist' && st.hd ? [] : st.slots, {}); }
     layers.ghost.clearLayers();
     if (st.prev) { drawLayout(layers.ghost, st.prev, { ghost: true }); }
     layers.hov.clearLayers();
@@ -1858,7 +1858,7 @@
       if (st.view !== 'quick' || !layers.qref) { return; }
       layers.qref.clearLayers();
       list.forEach(function (r) {
-        var mk = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'pin mk ' + (r.kind === 'tee' ? 'qtee' : 'qbsk'), html: '<span>' + (r.kind === 'tee' ? 'T' : 'B') + '</span>', iconSize: [20, 20], iconAnchor: [10, 10] }), keyboard: false });
+        var mk = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'pin mk ' + (r.kind === 'tee' ? 'qtee' : 'qbsk'), html: '<span>' + (r.kind === 'tee' ? 'T' : esc(String(r.hole_n))) + '</span>', iconSize: [20, 20], iconAnchor: [10, 10] }), keyboard: false });
         mk.on('click', function (e) { if (e && e.originalEvent) { L.DomEvent.stopPropagation(e); } if (st.qdraft != null && st.qr && st.qr.holes[st.qdraft] && qKindOf(st.qwhich) === r.kind) { qPickRef(r); } });
         mk.addTo(layers.qref);
       });
