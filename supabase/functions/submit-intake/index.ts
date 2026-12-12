@@ -1,13 +1,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 // @deno-types="npm:@types/web-push@3.6.4"
 import webpush from "npm:web-push@3.6.7";
+import { notifyNewIntake } from "../_shared/du-intake-push.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const vapidSubject = "https://localrootsdg.com/dyed-and-unattached";
 const MAX_REQUEST_BYTES = 50 * 1024 * 1024;
 const MAX_PHOTO_DATA_URL_CHARS = 12 * 1024 * 1024;
 const PHOTO_EXTENSIONS: Record<string, string> = {
@@ -149,63 +149,6 @@ function draftOptions(job: Record<string, any>, photos: Array<Record<string, any
   ];
 }
 
-async function sendNewSubmissionPush(
-  service: ReturnType<typeof createClient>,
-  job: Record<string, any>,
-  clientName: string,
-  phone: string,
-  petName: string,
-  photoCount: number,
-) {
-  const { data: config, error: configError } = await service.from("du_push_config")
-    .select("public_key,private_key").eq("id", 1).maybeSingle();
-  if (configError || !config) return 0;
-
-  const { data: subscriptions, error: subscriptionError } = await service.from("du_push_subscriptions")
-    .select("id,endpoint,p256dh,auth,failure_count").is("disabled_at", null);
-  if (subscriptionError || !subscriptions?.length) return 0;
-
-  webpush.setVapidDetails(vapidSubject, config.public_key, config.private_key);
-  const payload = JSON.stringify({
-    title: `New D&U request — ${job.job_number}`,
-    body: `${clientName} · ${phone} · ${petName} · ${photoCount} photo${photoCount === 1 ? "" : "s"}`,
-    url: `/admin/dyed-and-unattached?job=${encodeURIComponent(job.job_number)}`,
-    tag: `du-${job.id}`,
-    badge: 1,
-  });
-  let sent = 0;
-  const now = new Date().toISOString();
-
-  for (const subscription of subscriptions) {
-    try {
-      await webpush.sendNotification({
-        endpoint: subscription.endpoint,
-        keys: { p256dh: subscription.p256dh, auth: subscription.auth },
-      }, payload, { TTL: 86400, urgency: "high" });
-      sent += 1;
-      await service.from("du_push_subscriptions").update({
-        last_success_at: now,
-        failure_count: 0,
-        updated_at: now,
-      }).eq("id", subscription.id);
-    } catch (error) {
-      const statusCode = Number((error as { statusCode?: number })?.statusCode || 0);
-      const patch: Record<string, unknown> = {
-        failure_count: Number(subscription.failure_count || 0) + 1,
-        updated_at: now,
-      };
-      if (statusCode === 404 || statusCode === 410) patch.disabled_at = now;
-      console.error("D&U push delivery failed", { subscription_id: subscription.id, statusCode });
-      await service.from("du_push_subscriptions").update(patch).eq("id", subscription.id);
-    }
-  }
-
-  if (sent > 0) {
-    await service.from("jobs").update({ notification_sent_at: now }).eq("id", job.id);
-  }
-  return sent;
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -313,10 +256,10 @@ Deno.serve(async (req: Request) => {
 
     let pushSent = 0;
     try {
-      pushSent = await sendNewSubmissionPush(supabase, job, clientName, phone, petName, uploadedPhotos.length);
+      pushSent = await notifyNewIntake(supabase, webpush, job, uploadedPhotos.length);
     } catch (pushError) {
       // Notification failure must never turn a successfully stored customer request into a failed intake.
-      console.error("D&U new-submission push failed", pushError);
+      console.error("D&U new-submission notification state unavailable");
     }
 
     return json({

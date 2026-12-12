@@ -49,6 +49,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -60,6 +62,21 @@ jobs:
 
       - name: Run domain tests
         run: npm test
+
+      - name: D&U notification SQL fixture (changed paths only)
+        if: github.event_name == 'pull_request'
+        run: |
+          changed="$(git diff --name-only HEAD^1 HEAD)"
+          if ! grep -Eq '^(supabase/functions/(submit-intake/index\.ts|du-notify/index\.ts|_shared/du-intake-push\.mjs)|scripts/du-intake-push-gate-review\.sql|supabase/tests/du_intake_push_review_acceptance\.sql|\.github/workflows/ci\.yml)$' <<< "$changed"; then
+            exit 0
+          fi
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb du_intake_review
+          fixture_dir="$(mktemp -d /tmp/du-intake-review.XXXXXX)"
+          chmod 755 "$fixture_dir"
+          install -D -m 644 supabase/tests/du_intake_push_review_acceptance.sql "$fixture_dir/supabase/tests/du_intake_push_review_acceptance.sql"
+          install -D -m 644 scripts/du-intake-push-gate-review.sql "$fixture_dir/scripts/du-intake-push-gate-review.sql"
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d du_intake_review -f "$fixture_dir/supabase/tests/du_intake_push_review_acceptance.sql"
 
       - name: Install web dependencies
         working-directory: app
