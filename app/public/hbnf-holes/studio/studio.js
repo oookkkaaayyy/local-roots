@@ -3,7 +3,7 @@
   var bldCache0 = null, GEO = null, TI = {}, KEY = 'hbnf-studio-v2', MIN_N = 4, K = 6, PRIOR = { 3: -0.4, 4: 0.3 }, BPRIOR = 25, hist = [], histRel = [];
   var $ = function (id) { return document.getElementById(id); };
   var enc = null, H = {}, pool = [], seq = {}, dates = [];
-  var st = { base: null, slots: [], sel: -1, view: 'route', pf: 'all', pop: null, it: 'swap', swn: 6, bt: 'sug', sort: 'fit', all: false, q: '', goal: 'easier', lock: {}, note: null, busy: null, tgt: null, mk: 'tree', cards: 0, prev: null, pgoal: null, hover: null, draft: [], bp: { pad: '', bsk: '', par: 3 }, cr: null, di: -1, bi: 0 };
+  var st = { base: null, slots: [], sel: -1, view: 'route', pf: 'all', pop: null, it: 'swap', swn: 6, bt: 'sug', sort: 'fit', all: false, q: '', goal: 'easier', lock: {}, note: null, busy: null, tgt: null, mk: 'tree', cards: 0, prev: null, pgoal: null, hover: null, draft: [], bp: { pad: '', bsk: '', par: 3 }, cr: null, di: -1, bi: 0, qr: null, qview: 'play', qplace: null, qdraft: null, qwhich: null, qnn: '', qq: '', qbrowse: null, qdet: null };
   var baseGrade = null, PN = {}, CKEY = 'hbnf-studio-custom';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function f(v, d) { return v === null || v === undefined || isNaN(v) ? '-' : Number(v).toFixed(d); }
@@ -313,7 +313,7 @@
     return beam[0].s;
   }
   var RP = null, PST = {}, POS = null, RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
-  var map = null, L = window.L, layers = { all: null, route: null, ghost: null, hov: null, pins: null, marks: null, me: null, tgt: null, xs: null }, MAPOK = false;
+  var map = null, L = window.L, layers = { all: null, route: null, ghost: null, hov: null, pins: null, marks: null, me: null, tgt: null, xs: null, qref: null }, MAPOK = false;
   function short(id) { return composed(H[id]) ? pairName(H[id]) : nf(H[id].label.replace(/\s*\(.*\)\s*$/, '')); }
   function ftOf(p) { return p.geo ? (p.geo.pf === 'a' || p.geo.bf === 'a' ? 'approx ' : '') + Math.round(p.geo.d * 3.28084 / 5) * 5 : '-'; }
   function rank(rel) { var r = 1, i; for (i = 0; i < histRel.length; i++) { if (histRel[i] < rel) { r++; } } return r; }
@@ -401,12 +401,18 @@
   function initMap() {
     if (!L || !GEO) { return; }
     map = window.HoleMap.base('map', { zoomControl: true, attributionControl: true }); attachMapX();
-    layers.all = L.layerGroup().addTo(map); layers.route = L.layerGroup().addTo(map); layers.ghost = L.layerGroup().addTo(map); layers.hov = L.layerGroup().addTo(map); layers.xs = L.layerGroup().addTo(map); layers.pins = L.layerGroup().addTo(map); layers.marks = L.layerGroup().addTo(map); layers.tgt = L.layerGroup().addTo(map); layers.me = L.layerGroup().addTo(map);
+    layers.all = L.layerGroup().addTo(map); layers.route = L.layerGroup().addTo(map); layers.ghost = L.layerGroup().addTo(map); layers.hov = L.layerGroup().addTo(map); layers.xs = L.layerGroup().addTo(map); layers.pins = L.layerGroup().addTo(map); layers.marks = L.layerGroup().addTo(map); layers.tgt = L.layerGroup().addTo(map); layers.me = L.layerGroup().addTo(map); layers.qref = L.layerGroup().addTo(map);
     var k, kp = []; for (k in GEO.nodes) { if (GEO.nodes.hasOwnProperty(k)) { kp.push(ll2(k)); } }
     map.fitBounds(L.latLngBounds(kp), { padding: [20, 20], animate: false });
     var p = GEO.park && GEO.nodes[GEO.park] ? ll2(GEO.park) : null;
     if (p) { L.marker(p, { icon: L.divIcon({ className: 'pin park', html: '<span>P</span>', iconSize: [28, 28], iconAnchor: [14, 14] }), interactive: false, keyboard: false }).addTo(map); }
-    map.on('click', function (e) { if (st.view !== 'pins' || st.tgt) { return; } if (st.pf === 'marks') { placeAt(e.latlng.lat, e.latlng.lng); } else if (st.pf === 'new') { if (!st.nn) { return; } placeAt(e.latlng.lat, e.latlng.lng); } });
+    map.on('click', function (e) {
+      if (st.view === 'quick') { if (st.qplace === 'map' && st.qdraft != null) { qPlaceAt(e.latlng.lat, e.latlng.lng, st.qwhich); } return; }
+      if (st.view !== 'pins' || st.tgt) { return; } if (st.pf === 'marks') { placeAt(e.latlng.lat, e.latlng.lng); } else if (st.pf === 'new') { if (!st.nn) { return; } placeAt(e.latlng.lat, e.latlng.lng); }
+    });
+    map.on('contextmenu', function (e) {
+      if (st.view === 'quick' && st.qdraft != null && st.qr && st.qr.holes[st.qdraft] && (!st.qr.holes[st.qdraft].tee || !st.qr.holes[st.qdraft].bsk)) { qPlaceAt(e.latlng.lat, e.latlng.lng, st.qwhich); }
+    });
     MAPOK = true; st.fit = true;
   }
   function dist2(u, v) { return Math.sqrt(Math.pow(u[0] - v[0], 2) + Math.pow(u[1] - v[1], 2)); }
@@ -598,8 +604,9 @@
     }
     $('lgsw').hidden = !(st.hover && ((st.view === 'route' && st.sel >= 0) || st.view === 'build'));
     $('tchip').hidden = !st.te; $('tdel').disabled = !st.tsel; $('lgpast').hidden = !(st.view === 'hist' && st.hd); legendFit();
-    document.body.setAttribute('data-place', (st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr) ? '1' : '0'); document.body.setAttribute('data-view', st.view);
-    $('ret').hidden = !((st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr));
+    document.body.setAttribute('data-place', (st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr) || (st.view === 'quick' && st.qplace === 'map') ? '1' : '0'); document.body.setAttribute('data-view', st.view);
+    $('ret').hidden = !((st.view === 'pins' && (st.tgt || st.pf === 'marks' || st.pf === 'new')) || (st.view === 'build' && st.cr) || (st.view === 'quick' && st.qplace === 'map'));
+    if (st.view === 'quick') { quickDrawRefs(); } else if (layers.qref) { layers.qref.clearLayers(); }
   }
   function tgtObj(id) { var a = targets(), i; for (i = 0; i < a.length; i++) { if (a[i].id === id) { return a[i]; } } return null; }
   function placeAt(lat, lon) {
@@ -642,6 +649,7 @@
     if (st.pf === 'dup' && !st.tgt) { return dupHtml(); }
         var h = st.tgt ? sheetHead(tname(st.tgt), true, 'List') : courseHead(), i, a, t, pos, d, label;
     if (st.pf === 'sugg' && !st.tgt) { return suggHtml(h); }
+    if (st.pf === 'qpend' && !st.tgt) { return qpendHtml(); }
     if (st.tgt) {
       t = tgtObj(st.tgt); pos = t ? tpos(t) : null;
       h += '<div class="facts"><strong>' + (st.tgt.indexOf('bsk:') === 0 ? 'Basket' : 'Pad') + '</strong><span>' + (ppos(st.tgt) ? 'Moved by you' : t && t.need === 2 ? 'No location' : t && t.need === 1 ? 'Approximate' : 'Mapped') + '</span>' + (pos ? '<span>' + pos[0].toFixed(6) + ', ' + pos[1].toFixed(6) + '</span>' : '') + (st.sync ? '<span>' + st.sync + '</span>' : '') + '</div>';
@@ -828,8 +836,8 @@
   function dupQueue() { return reviewPairs('pad:', false).concat(reviewPairs('bsk:', false)); }
   function setPf(v) { st.pf = v; st.tgt = null; st.pair = null; if (v === 'sugg') { sgLoad(); } renderAll(); }
   function courseHead() {
-    var tg = targets(), n = { all: tg.filter(function (x) { return !x.ret; }).length, need: tg.filter(function (x) { return !x.ret && x.need > 0; }).length, ret: tg.filter(function (x) { return x.ret; }).length, dup: reviewPairs().length, sugg: SG.filter(function (q) { return q.status === 'new'; }).length };
-    var o = [['all', 'Pads and baskets'], ['need', 'Needs location'], ['new', 'Add a spot'], ['marks', 'Trees and OB'], ['dup', 'Duplicates'], ['sugg', 'Suggestions'], ['ret', 'Retired']];
+    var tg = targets(), n = { all: tg.filter(function (x) { return !x.ret; }).length, need: tg.filter(function (x) { return !x.ret && x.need > 0; }).length, ret: tg.filter(function (x) { return x.ret; }).length, dup: reviewPairs().length, sugg: SG.filter(function (q) { return q.status === 'new'; }).length, qpend: QPEND ? QPEND.length : 0 };
+    var o = [['all', 'Pads and baskets'], ['need', 'Needs location'], ['new', 'Add a spot'], ['marks', 'Trees and OB'], ['dup', 'Duplicates'], ['sugg', 'Suggestions'], ['qpend', 'Quick spots'], ['ret', 'Retired']];
     return '<select id="pfs" class="pfs" aria-label="Course section">' + o.map(function (x) { return '<option value="' + x[0] + '"' + (st.pf === x[0] ? ' selected' : '') + '>' + x[1] + (n[x[0]] ? ' (' + n[x[0]] + ')' : '') + '</option>'; }).join('') + '</select>';
   }
   function dupHtml() {
@@ -1438,13 +1446,13 @@
     return h + '<button type="button" data-a="order"><b>Reorder</b><small>Same 18 holes, shortest walk</small></button></div>';
   }
   function renderSheet() {
-    var h = st.view === 'build' ? buildHtml() : st.view === 'pins' ? pinsHtml() : st.view === 'hist' ? histHtml() : routeHtml();
+    var h = st.view === 'build' ? buildHtml() : st.view === 'pins' ? pinsHtml() : st.view === 'hist' ? histHtml() : st.view === 'quick' ? quickHtml() : routeHtml();
     renderPop();
     var vk = st.view + '|' + st.tgt + '|' + st.pf + '|' + st.tk + '|' + cnt() + '|' + st.bi + '|' + (st.cr ? st.cr.k : '') + '|' + st.bt;
     $('sheet').innerHTML = h;
     document.body.setAttribute('data-mode', st.view === 'route' && st.sel >= 0 ? 'hole' : 'layout');
     if (vk !== st.vk) { st.vk = vk; $('sheet').scrollTop = 0; }
-    $('layoutTab').setAttribute('aria-pressed', st.view !== 'pins' && st.view !== 'hist'); $('pinsBtn').setAttribute('aria-pressed', st.view === 'pins'); $('histBtn').setAttribute('aria-pressed', st.view === 'hist');
+    $('layoutTab').setAttribute('aria-pressed', st.view !== 'pins' && st.view !== 'hist' && st.view !== 'quick'); $('pinsBtn').setAttribute('aria-pressed', st.view === 'pins'); $('histBtn').setAttribute('aria-pressed', st.view === 'hist'); $('quickBtn').setAttribute('aria-pressed', st.view === 'quick');
     if (st.flash !== undefined && st.flash !== null) { var fr = $('sheet').querySelector('[data-i="' + st.flash + '"]'); st.flash = null; if (fr) { fr.className += ' flash'; var sh0 = $('sheet'); sh0.scrollTop += fr.getBoundingClientRect().top - sh0.getBoundingClientRect().top - 90; } }
     if (st.focusL) { var lq = $('lq'); if (lq) { lq.focus(); lq.setSelectionRange(lq.value.length, lq.value.length); } st.focusL = false; }
     if (st.focusQ) { var q = $('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } st.focusQ = false; }
@@ -1682,6 +1690,183 @@
     if (window.ResizeObserver) { var lw = document.querySelector('.mapwrap'); if (lw) { new ResizeObserver(function () { legendFit(); }).observe(lw); } }
     window.addEventListener('resize', function () { if (map) { setTimeout(function () { map.invalidateSize(); legendFit(); }, 60); } });
   }
+  /* ---- Quick Round: ad hoc glow holes, stats-excluded, always saved, owner reviews any new spot ---- */
+  var QRK_LS = 'hbnf_quickround_v1', QR_BASE = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/', QREF = null, qT = null;
+  function qApi(path, cb) {
+    var x = new XMLHttpRequest(); x.open('GET', QR_BASE + path, true); x.setRequestHeader('apikey', SK);
+    x.onload = function () { cb(x.status < 300 && x.responseText ? JSON.parse(x.responseText) : null); };
+    x.onerror = function () { cb(null); }; x.send();
+  }
+  function qRpc(fn, body, cb) {
+    var x = new XMLHttpRequest(); x.open('POST', QR_BASE + 'rpc/' + fn, true);
+    x.setRequestHeader('apikey', SK); x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () { cb(x.status < 300 ? (x.responseText ? JSON.parse(x.responseText) : true) : null); };
+    x.onerror = function () { cb(null); }; x.send(JSON.stringify(body || {}));
+  }
+  function qLoadRefs(cb) { if (QREF) { cb(QREF); return; } qApi('hbnf_course_reference_points?select=id,hole_n,kind,label,lat,lon&active=eq.true&order=hole_n.asc', function (d) { QREF = d || []; cb(QREF); }); }
+  function qDist(a, b) { return a && b ? mdist([a.lat, a.lon], [b.lat, b.lon]) : null; }
+  function qPlayersTitle(p) { return (p || []).join(' & ') || 'No players yet'; }
+  function qTodayLA() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function qPersist() { try { localStorage.setItem(QRK_LS, JSON.stringify(st.qr)); } catch (e) { /* storage unavailable */ } }
+  function qLoadLocal() { try { var d = JSON.parse(localStorage.getItem(QRK_LS) || 'null'); if (d && d.status === 'live') { return d; } } catch (e) { /* ignore */ } return null; }
+  function qSaveSoon() { qPersist(); clearTimeout(qT); qT = setTimeout(qPush, 900); }
+  function qPush(cb) {
+    if (!st.qr) { return; }
+    qRpc('hbnf_quick_round_upsert', { p_id: st.qr.id, p_players: st.qr.players, p_holes: st.qr.holes, p_scores: st.qr.scores || {}, p_status: st.qr.status || 'live' }, function (id) {
+      if (id) { st.qr.id = id; qPersist(); } if (cb) { cb(id); }
+    });
+  }
+  function qNewRound() { st.qr = { id: null, round_date: qTodayLA(), players: [], holes: [], scores: {}, status: 'live' }; st.qview = 'play'; qPersist(); }
+  function qResume() { var d = qLoadLocal(); if (d) { st.qr = d; } else { qNewRound(); } }
+  function qAddPlayer(name) {
+    name = String(name || '').replace(/^\s+|\s+$/g, ''); if (!name || !st.qr) { return; }
+    if (st.qr.players.indexOf(name) < 0) { st.qr.players.push(name); }
+    st.qnn = ''; qSaveSoon(); renderAll();
+  }
+  function qRmPlayer(name) { if (!st.qr) { return; } var i = st.qr.players.indexOf(name); if (i >= 0) { st.qr.players.splice(i, 1); qSaveSoon(); renderAll(); } }
+  function qAddHole() { if (!st.qr) { return; } st.qr.holes.push({ tee: null, bsk: null, par: 3, feet: null }); st.qdraft = st.qr.holes.length - 1; st.qwhich = 'tee'; st.qplace = null; qSaveSoon(); renderAll(); }
+  function qRmHole(i) {
+    if (!st.qr || !st.qr.holes[i]) { return; }
+    st.qr.holes.splice(i, 1); var ns = {};
+    for (var k in st.qr.scores) { var ki = parseInt(k, 10); if (ki < i) { ns[k] = st.qr.scores[k]; } else if (ki > i) { ns[ki - 1] = st.qr.scores[k]; } }
+    st.qr.scores = ns; if (st.qdraft === i) { st.qdraft = null; } qSaveSoon(); renderAll();
+  }
+  function qSetPar(i, par) { if (st.qr && st.qr.holes[i]) { st.qr.holes[i].par = par; qSaveSoon(); renderAll(); } }
+  function qRefit(i) { var h = st.qr.holes[i]; h.feet = (h && h.tee && h.bsk) ? Math.round(qDist(h.tee, h.bsk) * 3.28084) : null; }
+  function qKindOf(which) { return which === 'tee' ? 'tee' : 'basket'; }
+  function qPickRef(ref) {
+    var i = st.qdraft, h = st.qr && st.qr.holes[i]; if (!h) { return; }
+    var pt = { kind: 'ref', id: ref.id, label: ref.label || ('Hole ' + ref.hole_n), lat: ref.lat, lon: ref.lon };
+    if (st.qwhich === 'tee') { h.tee = pt; } else { h.bsk = pt; }
+    qRefit(i); st.qplace = null; if (h.tee && !h.bsk) { st.qwhich = 'basket'; } qSaveSoon(); renderAll();
+  }
+  function qPlaceAt(lat, lon, which) {
+    var i = st.qdraft, h = st.qr && st.qr.holes[i]; if (!h) { return; }
+    qRpc('hbnf_pending_location_create', { p_kind: qKindOf(which), p_lat: lat, p_lon: lon, p_source_quick_round_id: st.qr.id }, function (id) {
+      var pt = { kind: 'pending', id: id, label: '(staged for review)', lat: lat, lon: lon };
+      if (which === 'tee') { h.tee = pt; } else { h.bsk = pt; }
+      qRefit(i); st.qplace = null; if (h.tee && !h.bsk) { st.qwhich = 'basket'; } qSaveSoon(); renderAll();
+    });
+  }
+  function qLocMe(which) { if (!me) { return; } qPlaceAt(me.lat, me.lon, which); }
+  function qFinish() {
+    if (!st.qr) { return; } st.qr.status = 'finalized';
+    qPush(function () { st.qr = null; try { localStorage.removeItem(QRK_LS); } catch (e) { /* ignore */ } st.qview = 'play'; renderAll(); });
+  }
+  function qBrowseLoad(cb) { qApi('hbnf_quick_rounds?select=id,round_date,started_at,players,hole_count,total_feet,total_par,status&order=round_date.desc,started_at.desc&limit=40', function (d) { st.qbrowse = d || []; if (cb) { cb(); } }); }
+  function qOpenPast(id) {
+    qApi('hbnf_quick_rounds?id=eq.' + encodeURIComponent(id) + '&select=*', function (d) {
+      var r = d && d[0]; if (!r) { return; }
+      if (r.status === 'live') { st.qr = { id: r.id, round_date: r.round_date, players: r.players || [], holes: r.holes || [], scores: r.scores || {}, status: 'live' }; qPersist(); st.qview = 'play'; }
+      else { st.qdet = r; st.qview = 'detail'; }
+      renderAll();
+    });
+  }
+  var QPEND = null;
+  function qpendLoad(cb) { qApi('hbnf_pending_locations?select=*&status=eq.pending&order=created_at.desc&limit=100', function (d) { QPEND = d || []; if (cb) { cb(); } }); }
+  function qpendDecide(id, approve, name) {
+    qRpc('hbnf_pending_location_decide', { p_id: id, p_approve: approve, p_name: name || null }, function () { QPEND = null; pullPins(function () { qpendLoad(renderAll); }); });
+  }
+  function qpendHtml() {
+    var h = courseHead();
+    if (!QPEND) { qpendLoad(renderAll); return h + '<div class="empty">Loading…</div>'; }
+    if (!QPEND.length) { return h + '<div class="empty">No spots waiting for review</div>'; }
+    h += '<div class="list">'; QPEND.forEach(function (r) {
+      h += '<div class="row"><span class="l">' + (r.kind === 'tee' ? 'Tee' : 'Basket') + ' · hole ' + (r.nearest_hole || '?') + ' · ' + (r.nearest_dist_ft != null ? Math.round(r.nearest_dist_ft) + ' ft from nearest' : '') + '</span></div>';
+      h += '<div class="tools-bar"><input type="text" data-qpn="' + esc(r.id) + '" value="' + esc(r.suggested_name) + '" aria-label="Name"><button type="button" class="pri" data-qpa="' + esc(r.id) + '">Approve</button><button type="button" data-qpr="' + esc(r.id) + '">Reject</button></div>';
+    }); return h + '</div>';
+  }
+  function qRefList(which, q) {
+    var c = map ? map.getCenter() : null, here = c ? { lat: c.lat, lon: c.lng } : me, k = qKindOf(which);
+    var list = (QREF || []).filter(function (r) { return r.kind === k && (!q || (r.label + ' ' + r.hole_n).toLowerCase().indexOf(q) >= 0); });
+    list.forEach(function (r) { r.d = here ? qDist(here, r) : null; });
+    list.sort(function (a, b) { return (a.d === null || a.d === undefined ? 1e9 : a.d) - (b.d === null || b.d === undefined ? 1e9 : b.d); });
+    return list.slice(0, 12);
+  }
+  function qScoreGet(i, p) { return st.qr && st.qr.scores[i] && st.qr.scores[i][p] != null ? st.qr.scores[i][p] : ''; }
+  function qScoreSet(i, p, v) {
+    if (!st.qr) { return; }
+    var n = parseInt(v, 10);
+    st.qr.scores[i] = st.qr.scores[i] || {};
+    if (isNaN(n) || v === '') { delete st.qr.scores[i][p]; } else { st.qr.scores[i][p] = Math.max(1, Math.min(20, n)); }
+    qSaveSoon();
+  }
+  function qPlaceBanner() {
+    return '<div class="tools-bar"><button type="button" class="pri" data-qa="placehere">Place ' + (st.qwhich === 'tee' ? 'tee' : 'basket') + ' at crosshair</button><button type="button" data-qa="placeme"' + (me ? '' : ' disabled') + '>My location</button><button type="button" data-qa="placex">Cancel</button></div>';
+  }
+  function qRefRow(r) {
+    return '<button type="button" class="hr" data-qref="' + esc(r.id) + '"><span class="hri nobdg"><span class="mid"><b>' + esc(r.label || ('Hole ' + r.hole_n)) + '</b><small>Hole ' + r.hole_n + (r.d != null ? ' · ' + Math.round(r.d * 3.28084) + ' ft away' : '') + '</small></span><span class="chev" aria-hidden="true">&rsaquo;</span></span></button>';
+  }
+  function qPickHtml() {
+    var which = st.qwhich, list = qRefList(which, (st.qq || '').toLowerCase()), h = '<div class="ttl"><b>Pick a ' + (which === 'tee' ? 'tee' : 'basket') + '</b></div>';
+    h += '<div class="tools-bar"><input id="qq" type="search" placeholder="Search" aria-label="Search spots" value="' + esc(st.qq || '') + '" autocomplete="off"></div>';
+    h += '<div class="tools-bar"><button type="button" class="pri" data-qa="tapmap">Tap the map</button><button type="button" data-qa="placeme"' + (me ? '' : ' disabled') + '>My location</button><button type="button" data-qa="placex">Cancel</button></div>';
+    h += '<div class="list">'; list.forEach(function (r) { h += qRefRow(r); }); if (!list.length) { h += '<div class="empty">No nearby spots — try the map or your location</div>'; } return h + '</div>';
+  }
+  function qHoleRow(h, i) {
+    var tn = h.tee ? esc(h.tee.label) : '<span class="pos">Pick tee</span>', bn = h.bsk ? esc(h.bsk.label) : '<span class="pos">Pick basket</span>';
+    var sub = (h.feet ? h.feet + ' ft · ' : '') + 'Par ' + h.par;
+    var h2 = '<div class="row"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button><span> to </span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button></div>';
+    h2 += '<div class="chips">'; [3, 4, 5].forEach(function (p) { h2 += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); h2 += '<button type="button" data-qrm="' + i + '">Remove</button></div>';
+    return '<div class="hrow"><div class="hri nobdg"><span class="mid"><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></span></div>' + h2 + '</div>';
+  }
+  function qScoreHtml() {
+    if (!st.qr || !st.qr.holes.length || !st.qr.players.length) { return ''; }
+    var h = '<div class="sub">Scores</div><table class="qsc"><tr><th></th>'; st.qr.players.forEach(function (p) { h += '<th>' + esc(p) + '</th>'; }); h += '</tr>';
+    st.qr.holes.forEach(function (ho, i) { h += '<tr><td>' + (i + 1) + '</td>'; st.qr.players.forEach(function (p) { h += '<td><input type="number" min="1" max="20" inputmode="numeric" data-qsc="' + i + '|' + esc(p) + '" value="' + esc(String(qScoreGet(i, p))) + '"></td>'; }); h += '</tr>'; });
+    return h + '</table>';
+  }
+  function qPlayHtml() {
+    if (!st.qr) { qResume(); }
+    var h = '<div class="ttl"><b>Quick Round</b><span>' + esc(fmtD(st.qr.round_date)) + ' · ' + esc(qPlayersTitle(st.qr.players)) + '</span></div>';
+    h += '<div class="chips">'; st.qr.players.forEach(function (p) { h += '<button type="button" data-qrmp="' + esc(p) + '">' + esc(p) + ' ✕</button>'; }); h += '</div>';
+    h += '<div class="tools-bar"><input id="qnn" type="text" placeholder="Player name" aria-label="Player name" value="' + esc(st.qnn || '') + '" autocomplete="off"><button type="button" data-qa="addp">Add</button></div>';
+    if (st.qdraft != null && st.qr.holes[st.qdraft] && (!st.qr.holes[st.qdraft].tee || !st.qr.holes[st.qdraft].bsk)) { h += st.qplace ? qPlaceBanner() : qPickHtml(); }
+    h += '<div class="sub">Holes</div><div class="list">'; st.qr.holes.forEach(function (ho, i) { h += qHoleRow(ho, i); }); h += '</div>';
+    h += '<div class="tools-bar"><button type="button" class="pri" data-qa="addhole">+ Add Hole</button>' + (st.qr.holes.length ? '<button type="button" data-qa="finish">Finish round</button>' : '') + '</div>';
+    h += qScoreHtml();
+    return h;
+  }
+  function qBrowseHtml() {
+    if (!st.qbrowse) { qBrowseLoad(renderAll); return '<div class="empty">Loading…</div>'; }
+    var h = '<div class="list">'; st.qbrowse.forEach(function (r) {
+      var sub = fmtD(r.round_date) + ' · ' + (r.hole_count || 0) + ' holes' + (r.total_feet ? ' · ' + Math.round(r.total_feet) + ' ft' : '') + (r.total_par ? ' · Par ' + r.total_par : '') + (r.status === 'live' ? ' · In progress' : '');
+      h += navRow('data-qopen="' + esc(r.id) + '"', esc(qPlayersTitle(r.players)), sub);
+    }); if (!st.qbrowse.length) { h += '<div class="empty">No quick rounds yet</div>'; } return h + '</div>';
+  }
+  function qHoleRowRO(h, i, players, scores) {
+    var tn = h.tee ? esc(h.tee.label) : '-', bn = h.bsk ? esc(h.bsk.label) : '-', sc = (scores && scores[i]) || {};
+    var sh = players.map(function (p) { return sc[p] != null ? esc(p) + ' ' + sc[p] : ''; }).filter(Boolean).join(' · ');
+    return '<div class="row"><span class="l">Hole ' + (i + 1) + ': ' + tn + ' to ' + bn + '</span><span class="v">Par ' + h.par + (h.feet ? ' · ' + h.feet + ' ft' : '') + '</span></div>' + (sh ? '<div class="row"><span class="l">' + sh + '</span></div>' : '');
+  }
+  function qDetailHtml() {
+    var r = st.qdet; if (!r) { return ''; }
+    var h = '<div class="ttl"><b>' + esc(fmtD(r.round_date)) + '</b><span>' + esc(qPlayersTitle(r.players)) + '</span></div><div class="list">';
+    (r.holes || []).forEach(function (ho, i) { h += qHoleRowRO(ho, i, r.players || [], r.scores || {}); }); return h + '</div>';
+  }
+  function quickHtml() {
+    var h = '<div class="seg tb">' + segBtn('data-qv="play"', st.qview !== 'browse' && st.qview !== 'detail', 'Play') + segBtn('data-qv="browse"', st.qview === 'browse' || st.qview === 'detail', 'Past rounds') + '</div>';
+    if (st.qview === 'browse') { return h + qBrowseHtml(); }
+    if (st.qview === 'detail') { return h + '<button type="button" class="bk" data-qv="browse">&lsaquo; Past rounds</button>' + qDetailHtml(); }
+    return h + qPlayHtml();
+  }
+  function quickDrawRefs() {
+    if (!map || st.view !== 'quick') { return; }
+    qLoadRefs(function (list) {
+      if (st.view !== 'quick' || !layers.qref) { return; }
+      layers.qref.clearLayers();
+      list.forEach(function (r) {
+        var mk = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'pin mk ' + (r.kind === 'tee' ? 'qtee' : 'qbsk'), html: '<span>' + (r.kind === 'tee' ? 'T' : 'B') + '</span>', iconSize: [20, 20], iconAnchor: [10, 10] }), keyboard: false });
+        mk.on('click', function (e) { if (e && e.originalEvent) { L.DomEvent.stopPropagation(e); } if (st.qdraft != null && st.qr && st.qr.holes[st.qdraft] && qKindOf(st.qwhich) === r.kind) { qPickRef(r); } });
+        mk.addTo(layers.qref);
+      });
+      quickDrawHoles();
+    });
+  }
+  function quickDrawHoles() {
+    if (!map || !st.qr || !layers.qref) { return; }
+    st.qr.holes.forEach(function (h) { if (h.tee && h.bsk) { L.polyline([[h.tee.lat, h.tee.lon], [h.bsk.lat, h.bsk.lon]], { color: '#c9b4f0', weight: 4, opacity: 0.9, dashArray: '6 6', interactive: false }).addTo(layers.qref); } });
+  }
   function init() {
     $('undo').addEventListener('click', undo);
     $('reset').addEventListener('click', function () { useBase(st.base && seq[st.base] ? st.base : dates[0]); });
@@ -1690,6 +1875,7 @@
     $('layoutTab').addEventListener('click', function () { st.pop = null; st.view = 'route'; st.sel = -1; st.prev = null; st.hd = null; st.tgt = null; st.hover = null; setCollapsed(false); st.fit = true; renderAll(); });
     $('pinsBtn').addEventListener('click', function () { st.view = 'pins'; st.pf = 'all'; st.pair = null; st.sel = -1; st.prev = null; st.tgt = null; setCollapsed(false); renderAll(); });
     $('histBtn').addEventListener('click', function () { st.view = 'hist'; st.hd = null; st.sel = -1; st.prev = null; st.tgt = null; setCollapsed(false); renderAll(); });
+    $('quickBtn').addEventListener('click', function () { st.pop = null; st.view = 'quick'; st.sel = -1; st.prev = null; st.tgt = null; st.hover = null; if (!st.qr) { qResume(); } setCollapsed(false); renderAll(); });
     $('loc').addEventListener('click', function () { locate(true); });
     loadLayers(); $('fit').addEventListener('click', function () { st.fit = true; drawMap(); });
     initShell();
@@ -1710,7 +1896,11 @@
       else if (t === 'add') { var c = map.getCenter(), mm = { id: 'mark:tree:' + Date.now(), kind: 'tree', lat: c.lat, lon: c.lng }; marks.push(mm); pushPin(mm.id, mm.kind, mm.lat, mm.lon); savePinsLocal(); st.tsel = mm.id; renderAll(); }
       else if (t === 'del' && st.tsel) { var d = st.tsel; st.tsel = null; delMark(d); }
     });
-    $('sheet').addEventListener('input', function (e) { if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
+    $('sheet').addEventListener('input', function (e) {
+      var qscv = e.target.getAttribute && e.target.getAttribute('data-qsc'); if (qscv) { var qp3 = qscv.split('|'); qScoreSet(parseInt(qp3[0], 10), qp3[1], e.target.value); return; }
+      if (e.target.id === 'qnn') { st.qnn = e.target.value; return; }
+      if (e.target.id === 'qq') { st.qq = e.target.value; renderSheet(); return; }
+      if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
       if (e.target.id === 'nn') { st.nn = e.target.value; st.nnA = false; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
       if (e.target.id === 'ptt') { st.pt = e.target.value; e.target.removeAttribute('aria-invalid'); save2Local(); return; }
@@ -1732,6 +1922,23 @@
     var onTap = function (e) {
       var t = e.target; while (t && t !== this && t.tagName !== 'BUTTON') { t = t.parentNode; }
       if (!t || t.tagName !== 'BUTTON' || t.disabled) { return; }
+      var qvv = t.getAttribute('data-qv'); if (qvv) { st.qview = qvv; if (qvv === 'browse') { st.qbrowse = null; } renderAll(); return; }
+      var qav = t.getAttribute('data-qa');
+      if (qav === 'addp') { qAddPlayer($('qnn') ? $('qnn').value : st.qnn); return; }
+      if (qav === 'addhole') { qAddHole(); return; }
+      if (qav === 'finish') { qFinish(); return; }
+      if (qav === 'tapmap') { st.qplace = 'map'; renderAll(); return; }
+      if (qav === 'placeme') { qLocMe(st.qwhich); return; }
+      if (qav === 'placehere') { if (map) { var qcc = map.getCenter(); qPlaceAt(qcc.lat, qcc.lng, st.qwhich); } return; }
+      if (qav === 'placex') { st.qplace = null; renderAll(); return; }
+      var qrmp = t.getAttribute('data-qrmp'); if (qrmp) { qRmPlayer(qrmp); return; }
+      var qhv = t.getAttribute('data-qh'); if (qhv !== null) { st.qdraft = parseInt(qhv, 10); st.qwhich = t.getAttribute('data-qw') === 'bsk' ? 'basket' : 'tee'; st.qplace = null; renderAll(); return; }
+      var qparv = t.getAttribute('data-qpar'); if (qparv) { var qp = qparv.split('|'); qSetPar(parseInt(qp[0], 10), parseInt(qp[1], 10)); return; }
+      var qrmv = t.getAttribute('data-qrm'); if (qrmv !== null) { qRmHole(parseInt(qrmv, 10)); return; }
+      var qrefv = t.getAttribute('data-qref'); if (qrefv) { var rf = (QREF || []).filter(function (x) { return x.id === qrefv; })[0]; if (rf) { qPickRef(rf); } return; }
+      var qopenv = t.getAttribute('data-qopen'); if (qopenv) { qOpenPast(qopenv); return; }
+      var qpav = t.getAttribute('data-qpa'); if (qpav) { var qpni = $('sheet').querySelector('[data-qpn="' + qpav + '"]'); qpendDecide(qpav, true, qpni ? qpni.value : null); return; }
+      var qprv = t.getAttribute('data-qpr'); if (qprv) { qpendDecide(qprv, false); return; }
       var hv = t.getAttribute('data-h'); if (hv) { if (st.hd === hv) { back(); return; } st.hd = hv; st.prev = seq[hv].map(function (q, qi) { return { id: q.id, par: q.par, bk: rpKey(hv, qi) }; }); st.fit = true; renderAll(); var hr = $('sheet').querySelector('[data-h="' + hv + '"]'); if (hr) { $('sheet').scrollTop += hr.getBoundingClientRect().top - $('sheet').getBoundingClientRect().top - 6; } return; }
       var tg = t.getAttribute('data-t'), mkv = t.getAttribute('data-mk'), mdv = t.getAttribute('data-md'), snv = t.getAttribute('data-sn');
       if (tg) { st.rn = undefined; st.mw = st.kn = st.ks = null; }
