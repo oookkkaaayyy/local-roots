@@ -1736,9 +1736,16 @@
   function qSetPar(i, par) { if (st.qr && st.qr.holes[i]) { st.qr.holes[i].par = par; qSaveSoon(); renderAll(); } }
   function qRefit(i) { var h = st.qr.holes[i]; h.feet = (h && h.tee && h.bsk) ? Math.round(qDist(h.tee, h.bsk) * 3.28084) : null; }
   function qKindOf(which) { return which === 'tee' ? 'tee' : 'basket'; }
+  function qPointLabel(pt, which) {
+    var label = String(pt && pt.label || '');
+    if (!pt || pt.kind === 'here' || pt.kind === 'pending') { return label; }
+    if (which === 'tee' && /^main$/i.test(label)) { return 'Main ' + pt.hole_n; }
+    if (which === 'basket' && !/^basket\b/i.test(label)) { return 'Basket ' + label; }
+    return label;
+  }
   function qPickRef(ref) {
     var i = st.qdraft, h = st.qr && st.qr.holes[i]; if (!h) { return; }
-    var pt = { kind: 'ref', id: ref.id, label: ref.label || ('Hole ' + ref.hole_n), lat: ref.lat, lon: ref.lon };
+    var pt = { kind: 'ref', id: ref.id, hole_n: ref.hole_n, label: ref.label || ('Hole ' + ref.hole_n), lat: ref.lat, lon: ref.lon };
     if (st.qwhich === 'tee') { h.tee = pt; } else { h.bsk = pt; }
     /* Once both slots end up filled - whether this filled the hole's one remaining empty slot, or swapped a slot
        that was already filled - close the picker back to the hole list instead of leaving it open; it would
@@ -1758,7 +1765,7 @@
     return main || c[0];
   }
   function qDefPar(ft) { return ft > 350 ? 4 : 3; } /* same distance threshold used elsewhere for a par default when no official par is known */
-  function qToPt(r) { return { kind: 'ref', id: r.id, label: r.label || ('Hole ' + r.hole_n), lat: r.lat, lon: r.lon }; }
+  function qToPt(r) { return { kind: 'ref', id: r.id, hole_n: r.hole_n, label: r.label || ('Hole ' + r.hole_n), lat: r.lat, lon: r.lon }; }
   function qQuickAdd(ref) {
     if (!st.qr) { return; }
     var tee = null, bsk = null;
@@ -1808,8 +1815,12 @@
   function qRefList(which, q) {
     var c = map ? map.getCenter() : null, here = c ? { lat: c.lat, lon: c.lng } : me, k = qKindOf(which);
     var list = (QREF || []).filter(function (r) { return r.kind === k && (!q || (r.label + ' ' + r.hole_n).toLowerCase().indexOf(q) >= 0); });
+    var h = st.qdraft != null && st.qr && st.qr.holes[st.qdraft], preferred = which === 'basket' && h && h.tee && h.tee.hole_n;
     list.forEach(function (r) { r.d = here ? qDist(here, r) : null; });
-    list.sort(function (a, b) { return (a.d === null || a.d === undefined ? 1e9 : a.d) - (b.d === null || b.d === undefined ? 1e9 : b.d); });
+    list.sort(function (a, b) {
+      var ap = preferred && a.hole_n === preferred ? 0 : 1, bp = preferred && b.hole_n === preferred ? 0 : 1;
+      return ap - bp || (a.d === null || a.d === undefined ? 1e9 : a.d) - (b.d === null || b.d === undefined ? 1e9 : b.d);
+    });
     return list.slice(0, 12);
   }
   function qScoreGet(i, p) { return st.qr && st.qr.scores[i] && st.qr.scores[i][p] != null ? st.qr.scores[i][p] : ''; }
@@ -1824,18 +1835,18 @@
     return '<div class="tools-bar"><button type="button" class="pri" data-qa="placehere">Place ' + (st.qwhich === 'tee' ? 'tee' : 'basket') + ' at crosshair</button><button type="button" data-qa="placeme"' + (me ? '' : ' disabled') + '>My location</button><button type="button" data-qa="placex">Cancel</button></div>';
   }
   function qRefRow(r) {
-    return '<button type="button" class="hr" data-qref="' + esc(r.id) + '"><span class="hri nobdg"><span class="mid"><b>' + esc(r.label || ('Hole ' + r.hole_n)) + '</b><small>Hole ' + r.hole_n + (r.d != null ? ' · ' + Math.round(r.d * 3.28084) + ' ft away' : '') + '</small></span><span class="chev" aria-hidden="true">&rsaquo;</span></span></button>';
+    return '<button type="button" class="hr" data-qref="' + esc(r.id) + '"><span class="hri nobdg"><span class="mid"><b>' + esc(qPointLabel(r, qKindOf(st.qwhich))) + '</b><small>Hole ' + r.hole_n + (r.d != null ? ' · ' + Math.round(r.d * 3.28084) + ' ft away' : '') + '</small></span><span class="chev" aria-hidden="true">&rsaquo;</span></span></button>';
   }
   function qPickHtml() {
     var which = st.qwhich, list = qRefList(which, (st.qq || '').toLowerCase()), h = '<div class="ttl"><b>Pick a ' + (which === 'tee' ? 'tee' : 'basket') + '</b></div>';
     h += '<div class="tools-bar"><input id="qq" type="search" placeholder="Search" aria-label="Search spots" value="' + esc(st.qq || '') + '" autocomplete="off"></div>';
-    h += '<div class="tools-bar"><button type="button" class="pri" data-qa="tapmap">Tap the map</button><button type="button" data-qa="placeme"' + (me ? '' : ' disabled') + '>My location</button><button type="button" data-qa="placex">Cancel</button></div>';
+    h += '<div class="tools-bar"><button type="button" class="pri" data-qa="tapmap">Tap the map</button><button type="button" data-qa="placeme"' + (me ? '' : ' disabled') + '>My location</button><button type="button" data-qa="qcancel">Cancel</button></div>';
     h += '<div class="list">'; list.forEach(function (r) { h += qRefRow(r); }); if (!list.length) { h += '<div class="empty">No nearby spots — try the map or your location</div>'; } return h + '</div>';
   }
   function qHoleRow(h, i) {
-    var tn = h.tee ? esc(h.tee.label) : '<span class="pos">Pick tee</span>', bn = h.bsk ? esc(h.bsk.label) : '<span class="pos">Pick basket</span>';
+    var tn = h.tee ? esc(qPointLabel(h.tee, 'tee')) : '<span class="pos">Pick tee</span>', bn = h.bsk ? esc(qPointLabel(h.bsk, 'basket')) : '<span class="pos">Pick basket</span>';
     var sub = (h.feet ? h.feet + ' ft · ' : '') + 'Par ' + h.par;
-    var pick = '<div class="qhole-pick"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button><span class="to">to</span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button></div>';
+    var pick = '<div class="qhole-pick"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button>' + (h.tee ? '<button type="button" class="qclear" data-qclear="' + i + '|tee">Clear</button>' : '') + '<span class="to">to</span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button>' + (h.bsk ? '<button type="button" class="qclear" data-qclear="' + i + '|basket">Clear</button>' : '') + '</div>';
     var par = '<div class="qhole-par chips">'; [3, 4, 5].forEach(function (p) { par += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); par += '<button type="button" class="rm" data-qrm="' + i + '">Remove</button></div>';
     return '<div class="qhole"><div class="qhole-top"><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></div>' + pick + par + '</div>';
   }
@@ -1968,8 +1979,10 @@
       if (qav === 'placeme') { qLocMe(st.qwhich); return; }
       if (qav === 'placehere') { if (map) { var qcc = map.getCenter(); qPlaceAt(qcc.lat, qcc.lng, st.qwhich); } return; }
       if (qav === 'placex') { st.qplace = null; renderAll(); return; }
+      if (qav === 'qcancel') { st.qdraft = null; st.qwhich = null; st.qplace = null; st.qq = ''; renderAll(); return; }
       var qrmp = t.getAttribute('data-qrmp'); if (qrmp) { qRmPlayer(qrmp); return; }
       var qhv = t.getAttribute('data-qh'); if (qhv !== null) { st.qdraft = parseInt(qhv, 10); st.qwhich = t.getAttribute('data-qw') === 'bsk' ? 'basket' : 'tee'; st.qplace = null; renderAll(); return; }
+      var qclearv = t.getAttribute('data-qclear'); if (qclearv) { var qcp = qclearv.split('|'), qci = parseInt(qcp[0], 10), qch = st.qr && st.qr.holes[qci]; if (qch) { qch[qcp[1] === 'tee' ? 'tee' : 'bsk'] = null; qRefit(qci); } st.qdraft = null; st.qwhich = null; st.qplace = null; qSaveSoon(); renderAll(); return; }
       var qparv = t.getAttribute('data-qpar'); if (qparv) { var qp = qparv.split('|'); qSetPar(parseInt(qp[0], 10), parseInt(qp[1], 10)); return; }
       var qrmv = t.getAttribute('data-qrm'); if (qrmv !== null) { qRmHole(parseInt(qrmv, 10)); return; }
       var qrefv = t.getAttribute('data-qref'); if (qrefv) { var rf = (QREF || []).filter(function (x) { return x.id === qrefv; })[0]; if (rf) { qPickRef(rf); } return; }
