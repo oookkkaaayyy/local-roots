@@ -1740,7 +1740,10 @@
     var i = st.qdraft, h = st.qr && st.qr.holes[i]; if (!h) { return; }
     var pt = { kind: 'ref', id: ref.id, label: ref.label || ('Hole ' + ref.hole_n), lat: ref.lat, lon: ref.lon };
     if (st.qwhich === 'tee') { h.tee = pt; } else { h.bsk = pt; }
-    qRefit(i); st.qplace = null; if (h.tee && !h.bsk) { st.qwhich = 'basket'; } qSaveSoon(); renderAll();
+    /* Once both slots end up filled - whether this filled the hole's one remaining empty slot, or swapped a slot
+       that was already filled - close the picker back to the hole list instead of leaving it open; it would
+       otherwise stay open indefinitely now that qPlayHtml's render gate no longer requires an empty slot. */
+    qRefit(i); st.qplace = null; if (h.tee && !h.bsk) { st.qwhich = 'basket'; } else if (h.tee && h.bsk) { st.qdraft = null; } qSaveSoon(); renderAll();
   }
   /* Zero-friction hole creation: tapping a tee or basket marker on the Quick Round map with no slot already open for
      editing starts a brand-new hole right there, instead of requiring "+ Add Hole" first. Picking a tee defaults its
@@ -1847,7 +1850,11 @@
     var h = '<div class="ttl"><b>Quick Round</b><span>' + esc(fmtD(st.qr.round_date)) + ' · ' + esc(qPlayersTitle(st.qr.players)) + '</span></div>';
     h += '<div class="chips">'; st.qr.players.forEach(function (p) { h += '<button type="button" data-qrmp="' + esc(p) + '">' + esc(p) + ' ✕</button>'; }); h += '</div>';
     h += '<div class="tools-bar"><input id="qnn" type="text" placeholder="Player name" aria-label="Player name" value="' + esc(st.qnn || '') + '" autocomplete="off"><button type="button" data-qa="addp">Add</button></div>';
-    if (st.qdraft != null && st.qr.holes[st.qdraft] && (!st.qr.holes[st.qdraft].tee || !st.qr.holes[st.qdraft].bsk)) { h += st.qplace ? qPlaceBanner() : qPickHtml(); }
+    /* Show the picker whenever a slot is explicitly open (st.qdraft set), not only when that slot is still empty.
+       A hole with both tee and basket already filled must still be swappable by tapping its tee/basket name
+       (data-qh click below sets st.qdraft/st.qwhich) - gating this on "slot still empty" silently did nothing
+       for an already-complete hole, which was the one swap path the redesign actually depends on. */
+    if (st.qdraft != null && st.qr.holes[st.qdraft]) { h += st.qplace ? qPlaceBanner() : qPickHtml(); }
     h += '<div class="sub">Holes</div><div class="list">'; st.qr.holes.forEach(function (ho, i) { h += qHoleRow(ho, i); }); h += '</div>';
     h += '<div class="tools-bar"><button type="button" class="pri" data-qa="addhole">+ Add Hole</button>' + (st.qr.holes.length ? '<button type="button" data-qa="finish">Finish round</button>' : '') + '</div>';
     h += qScoreHtml();
