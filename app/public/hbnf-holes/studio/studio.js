@@ -1742,6 +1742,30 @@
     if (st.qwhich === 'tee') { h.tee = pt; } else { h.bsk = pt; }
     qRefit(i); st.qplace = null; if (h.tee && !h.bsk) { st.qwhich = 'basket'; } qSaveSoon(); renderAll();
   }
+  /* Zero-friction hole creation: tapping a tee or basket marker on the Quick Round map with no slot already open for
+     editing starts a brand-new hole right there, instead of requiring "+ Add Hole" first. Picking a tee defaults its
+     basket to that hole's standard matching basket (same hole_n) immediately - no second tap for the common case.
+     Picking a basket with no tee open defaults the tee to your current location (a "throw from right here" hole).
+     Either default can still be swapped afterward through the existing tee/basket picker (tap that hole's tee or
+     basket name to reopen just that slot, same distance-sorted suggestion list qRefList already builds). */
+  function qMatchBasket(holeN) {
+    var c = (QREF || []).filter(function (r) { return r.kind === 'basket' && r.hole_n === holeN; });
+    if (!c.length) { return null; }
+    var main = c.filter(function (r) { return (r.label || '').toLowerCase() === 'main'; })[0];
+    return main || c[0];
+  }
+  function qDefPar(ft) { return ft > 350 ? 4 : 3; } /* same distance threshold used elsewhere for a par default when no official par is known */
+  function qToPt(r) { return { kind: 'ref', id: r.id, label: r.label || ('Hole ' + r.hole_n), lat: r.lat, lon: r.lon }; }
+  function qQuickAdd(ref) {
+    if (!st.qr) { return; }
+    var tee = null, bsk = null;
+    if (ref.kind === 'tee') { tee = qToPt(ref); var mb = qMatchBasket(ref.hole_n); if (mb) { bsk = qToPt(mb); } }
+    else { bsk = qToPt(ref); if (me) { tee = { kind: 'here', id: null, label: 'Here', lat: me.lat, lon: me.lon }; } }
+    var ft = (tee && bsk) ? Math.round(qDist(tee, bsk) * 3.28084) : null;
+    st.qr.holes.push({ tee: tee, bsk: bsk, par: ft != null ? qDefPar(ft) : 3, feet: ft });
+    st.qdraft = (tee && bsk) ? null : (st.qr.holes.length - 1); st.qwhich = tee ? 'basket' : 'tee'; st.qplace = null;
+    qSaveSoon(); renderAll();
+  }
   function qPlaceAt(lat, lon, which) {
     var i = st.qdraft, h = st.qr && st.qr.holes[i]; if (!h) { return; }
     qRpc('hbnf_pending_location_create', { p_kind: qKindOf(which), p_lat: lat, p_lon: lon, p_source_quick_round_id: st.qr.id }, function (id) {
@@ -1859,7 +1883,11 @@
       layers.qref.clearLayers();
       list.forEach(function (r) {
         var mk = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'pin mk ' + (r.kind === 'tee' ? 'qtee' : 'qbsk'), html: '<span>' + (r.kind === 'tee' ? 'T' : esc(String(r.hole_n))) + '</span>', iconSize: [20, 20], iconAnchor: [10, 10] }), keyboard: false });
-        mk.on('click', function (e) { if (e && e.originalEvent) { L.DomEvent.stopPropagation(e); } if (st.qdraft != null && st.qr && st.qr.holes[st.qdraft] && qKindOf(st.qwhich) === r.kind) { qPickRef(r); } });
+        mk.on('click', function (e) {
+          if (e && e.originalEvent) { L.DomEvent.stopPropagation(e); }
+          if (st.qdraft != null && st.qr && st.qr.holes[st.qdraft] && qKindOf(st.qwhich) === r.kind) { qPickRef(r); return; }
+          if (st.view === 'quick' && st.qr) { qQuickAdd(r); }
+        });
         mk.addTo(layers.qref);
       });
       quickDrawHoles();
