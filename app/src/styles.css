@@ -180,7 +180,7 @@
   .public-brand-shell .lr-head-in{position:relative}
   .public-brand-shell .lr-nav-toggle{display:grid;place-items:center;margin-left:auto}
   .public-brand-shell .lr-nav{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:190px;padding:8px;border:1px solid rgba(91,58,36,.25);border-radius:14px;background:#fffaf2;box-shadow:0 12px 30px rgba(58,38,24,.18)}
-  .public-brand-shell .lr-nav.is-open{display:grid;gap:3px}
+  .public-brand-shell .lr-nav[data-open="true"]{display:grid;gap:3px}
   .public-brand-shell .lr-nav a{display:block;padding:12px;border:0;border-radius:9px;line-height:1.2}
   .public-brand-shell .lr-nav a:hover,.public-brand-shell .lr-nav a:focus-visible,.public-brand-shell .lr-nav a[aria-current=page]{background:#efe2d1}
 }
