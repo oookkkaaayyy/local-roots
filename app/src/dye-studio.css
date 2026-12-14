@@ -5,6 +5,8 @@
 .ds button:active{background:var(--p3)}
 .ds button.on{background:var(--acd);border-color:var(--acd);color:#fbf5ea}
 .ds button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.ds a.ds-download{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:1;min-height:46px;min-width:46px;padding:0 16px;border:1px solid var(--ac);border-radius:12px;background:var(--ac);color:#fff;font:700 15px/1 var(--ui);touch-action:manipulation;text-align:center;white-space:nowrap;cursor:pointer}
+.ds a.ds-download:active{background:var(--acd);border-color:var(--acd)}
 .ds button.dg{color:var(--dg)}
 .ds button[disabled],.ds button.dis{opacity:.38;pointer-events:none}
 .ds button.ic{padding:0;width:44px;background:transparent;border-color:transparent}
