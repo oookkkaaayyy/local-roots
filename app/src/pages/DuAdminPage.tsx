@@ -7,6 +7,7 @@ import { ImageDropField } from '../components/ImageDropField';
 import { DuGenerationWorkflow } from '../components/DuGenerationWorkflow';
 import { DyeDesignsPanel } from '../components/DyeDesignsPanel';
 import { DuSpendPanel } from '../components/DuSpendPanel';
+import { DecisionDialog } from '../components/DecisionDialog';
 
 type WorkflowStatus = 'draft'|'intake_complete'|'handoff_preparing'|'chatgpt_ready'|'notification_sent'|'stage_a_started'|'awaiting_art_approval'|'art_approved'|'production_ready'|'complete'|'handoff_failed';
 type JobSummary = {
@@ -166,6 +167,7 @@ type GalleryRoleKey=(typeof galleryRoles)[number]['key'];
 
 function GalleryItemEditor({item,index,total,credential,refresh}:{item:GalleryAdminItem;index:number;total:number;credential:AdminCredential;refresh:()=>Promise<void>}){
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [pending,setPending]=useState<{kind:'image'|'item';role?:GalleryRoleKey;label?:string}|null>(null);
   const [leftRole,setLeftRole]=useState<GalleryRoleKey|''>('');
   const [rightRole,setRightRole]=useState<GalleryRoleKey|''>('');
   const legacyPaths=[item.source_photo_path,item.stencil_path,item.finished_disc_path]
@@ -200,7 +202,6 @@ function GalleryItemEditor({item,index,total,credential,refresh}:{item:GalleryAd
     finally{setBusy(false);}
   }
   async function removeImage(role:(typeof galleryRoles)[number]){
-    if(!window.confirm(`Remove the ${role.label.toLowerCase()} from this gallery item?`))return;
     setBusy(true);setMessage('');
     try{
       await callFunction('du-admin',{action:'gallery_remove_image',item_id:item.id,role:role.key},functionAuth(credential));
@@ -223,14 +224,14 @@ function GalleryItemEditor({item,index,total,credential,refresh}:{item:GalleryAd
     finally{setBusy(false);}
   }
   async function removeItem(){
-    if(!window.confirm('Delete this gallery item and its stored images? This cannot be undone.'))return;
     setBusy(true);setMessage('');
     try{await callFunction('du-admin',{action:'gallery_delete',item_id:item.id},functionAuth(credential));await refresh();}
     catch(reason){setMessage(reason instanceof Error?reason.message:'Could not delete gallery item.');setBusy(false);}
   }
 
+  const decision=<DecisionDialog open={Boolean(pending)} title={pending?.kind==='item'?'Delete gallery item?':'Remove gallery image?'} body={pending?.kind==='item'?'Delete this gallery item and its stored images? This cannot be undone.':`Remove the ${pending?.label?.toLowerCase()} from this gallery item?`} confirmLabel={pending?.kind==='item'?'Delete':'Remove'} danger onCancel={()=>setPending(null)} onConfirm={()=>{const next=pending;setPending(null);if(next?.kind==='item')void removeItem();else if(next?.role)void removeImage(galleryRoles.find(role=>role.key===next.role)!);}} />;
   if(needsLegacyRoles){
-    return <section className="du-gallery-manage-item">
+    return <>{decision}<section className="du-gallery-manage-item">
       <div className="du-gallery-manage-head">
         <div><strong>{item.caption||`Gallery item ${index+1}`}</strong><span>{item.is_published?'Published':'Draft'} · position {index+1}</span></div>
         <span className="health health-warning">Needs roles</span>
@@ -250,13 +251,13 @@ function GalleryItemEditor({item,index,total,credential,refresh}:{item:GalleryAd
         <button className="button ghost" type="button" disabled={busy} onClick={()=>void setPublished(!item.is_published)}>{item.is_published?'Hide':'Publish'}</button>
         <button className="button ghost" type="button" disabled={busy||index===0} onClick={()=>void move('earlier')}>Move earlier</button>
         <button className="button ghost" type="button" disabled={busy||index===total-1} onClick={()=>void move('later')}>Move later</button>
-        <button className="button danger" type="button" disabled={busy} onClick={()=>void removeItem()}>Delete item</button>
+        <button className="button danger" type="button" disabled={busy} onClick={()=>setPending({kind:'item'})}>Delete item</button>
       </div>
       {message?<div className="notice">{message}</div>:null}
-    </section>;
+    </section></>;
   }
 
-  return <form className="du-gallery-manage-item" onSubmit={save}>
+  return <>{decision}<form className="du-gallery-manage-item" onSubmit={save}>
     <div className="du-gallery-manage-head">
       <div><strong>{item.caption||`Gallery item ${index+1}`}</strong><span>{item.is_published?'Published':'Draft'} · position {index+1}</span></div>
       <div className="pill-row"><span className={item.is_published?'health health-healthy':'health health-warning'}>{item.is_published?'Live':'Draft'}</span></div>
@@ -268,7 +269,7 @@ function GalleryItemEditor({item,index,total,credential,refresh}:{item:GalleryAd
           <div className="du-gallery-role-preview"><GalleryAdminPreview path={path} label={role.label}/></div>
           <ImageDropField name={role.key} label={role.label} hint={path?'drop to replace':'drop here'} accept="image/*" />
           {path&&!parseLegacyGalleryPath(path)?<a className="button ghost" href={supabase.storage.from('du-gallery').getPublicUrl(path).data.publicUrl} download>Download {role.label.toLowerCase()}</a>:null}
-          {path?<button className="button ghost du-gallery-remove" type="button" disabled={busy} onClick={()=>void removeImage(role)}>Remove {role.label.toLowerCase()}</button>:null}
+          {path?<button className="button ghost du-gallery-remove" type="button" disabled={busy} onClick={()=>setPending({kind:'image',role:role.key,label:role.label})}>Remove {role.label.toLowerCase()}</button>:null}
         </section>;
       })}
     </div>
@@ -278,10 +279,10 @@ function GalleryItemEditor({item,index,total,credential,refresh}:{item:GalleryAd
       <button className="button ghost" type="button" disabled={busy} onClick={()=>void setPublished(!item.is_published)}>{item.is_published?'Hide':'Publish'}</button>
       <button className="button ghost" type="button" disabled={busy||index===0} onClick={()=>void move('earlier')}>Move earlier</button>
       <button className="button ghost" type="button" disabled={busy||index===total-1} onClick={()=>void move('later')}>Move later</button>
-      <button className="button danger" type="button" disabled={busy} onClick={()=>void removeItem()}>Delete item</button>
+      <button className="button danger" type="button" disabled={busy} onClick={()=>setPending({kind:'item'})}>Delete item</button>
     </div>
     {message?<div className="notice">{message}</div>:null}
-  </form>;
+  </form></>;
 }
 
 function GalleryPanel({credential}:{credential:AdminCredential}){
