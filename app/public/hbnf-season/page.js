@@ -28,9 +28,9 @@
   $('mRound').textContent=l.wk.scoresLocked?'Final':rows.length?(done?'Complete':'Live'):'Waiting';
   $('mRound').className=rows.length&&!l.wk.scoresLocked?'ok':'';
   $('mTeams').textContent=String(l.teams);
-  var age=Math.max(0,Math.round((Date.now()-Date.parse(updated))/1000));
-  $('mAge').textContent=Math.floor(age/60)+':'+String(age%60).padStart(2,'0');
-  $('mAge').className=age>300?'warn':'ok';
+  var stamp=Date.parse(updated),age=rows.length&&isFinite(stamp)?Math.max(0,Math.round((Date.now()-stamp)/1000)):null;
+  $('mAge').textContent=age===null?'—':Math.floor(age/60)+':'+String(age%60).padStart(2,'0');
+  $('mAge').className=age===null?'':age>300?'warn':'ok';
   $('liveBody').innerHTML=rows.map(function(r){return'<tr><td class="pos">'+(r.tie?'T':'')+r.pos+'</td><td>'+esc(r.p.name)+'</td><td class="n">'+r.h+'/18</td><td class="n">'+r.s+'</td><td class="n">'+S.fmt(r.rel)+'</td></tr>'}).join('')||'<tr><td colspan="5">-</td></tr>';
  }
  function renderTrophy(b){
