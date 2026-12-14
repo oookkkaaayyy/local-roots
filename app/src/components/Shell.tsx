@@ -62,7 +62,7 @@ export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boo
     <header className="lr-head"><div className="lr-wrap lr-head-in">
       <a className="lr-brand" href="/" aria-label="Local Roots home"><img src="/brand/local-roots-lr.svg" alt="" aria-hidden="true" width="34" height="37" /><span>Local Roots</span></a>
       <button type="button" className="lr-nav-toggle" aria-expanded={navOpen} aria-controls="primary-navigation" onClick={()=>setNavOpen((open)=>!open)}><span className="sr-only">{navOpen?'Close':'Open'} navigation</span><span aria-hidden="true">☰</span></button>
-      <div className="lr-nav-wrap" data-nav-open={navOpen?'true':undefined}><nav id="primary-navigation" className="lr-nav" aria-label="Primary" onClick={(event)=>{if((event.target as HTMLElement).closest('a'))setNavOpen(false)}}>
+      <div className="lr-nav-wrap" data-nav-open={navOpen?'true':undefined} onClick={(event)=>{if((event.target as HTMLElement).closest('a'))setNavOpen(false)}}><nav id="primary-navigation" className="lr-nav" aria-label="Primary">
         {nav('nav-events','/events',eventsCurrent,'Events','Events')}
         {nav('nav-weather','/weather',current('/weather'),'Weather','Weather')}
         {nav('nav-hbnf','/hb-night-flyers',current('/hb-night-flyers'),'HB Night Flyers','HBNF')}
