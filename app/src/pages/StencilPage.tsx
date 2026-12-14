@@ -5,6 +5,47 @@ import { loadStudio } from './studioLoader';
 
 export function StencilPage() {
   useEffect(() => { loadStudio('stencil'); }, []);
+  useEffect(() => {
+    const root = document.getElementById('studio');
+    if (!root) return;
+    const lastFocus = new WeakMap<HTMLElement, Element | null>();
+    const syncSheets = () => {
+      root.querySelectorAll<HTMLElement>('.sheet').forEach(sheet => {
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        if (!sheet.getAttribute('aria-label')) sheet.setAttribute('aria-label', 'Stencil Studio dialog');
+        const open = sheet.classList.contains('open');
+        if (open && !lastFocus.has(sheet)) {
+          lastFocus.set(sheet, document.activeElement);
+          window.setTimeout(() => sheet.querySelector<HTMLElement>('button:not([disabled]),input:not([disabled]),a')?.focus(), 0);
+        } else if (!open && lastFocus.has(sheet)) {
+          const previous = lastFocus.get(sheet);
+          lastFocus.delete(sheet);
+          if (previous instanceof HTMLElement) previous.focus();
+        }
+      });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const open = root.querySelector<HTMLElement>('.sheet.open');
+      if (!open) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        open.querySelector<HTMLElement>('#svx,#clrx,#fx,#px,#mx')?.click();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const fields = Array.from(open.querySelectorAll<HTMLElement>('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(node => !node.hasAttribute('disabled') && node.offsetParent !== null);
+      if (!fields.length) return;
+      const first = fields[0], last = fields[fields.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    const observer = new MutationObserver(syncSheets);
+    observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', onKey);
+    syncSheets();
+    return () => { observer.disconnect(); document.removeEventListener('keydown', onKey); };
+  }, []);
   return <Shell><main id="studio" className="ds-page"><div className="ds stp">
     <div className="tbar"><DuSwitch active="stencil"/></div>
     <input type="file" id="pfile" accept="image/*" hidden />
