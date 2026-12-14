@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Shell, Mast } from '../components/Shell';
 import { useFilterSheet } from '../lib/useFilterSheet';
 import coursesData from '../data/weather-courses.json';
@@ -101,12 +101,30 @@ export function WeatherPage() {
   const [locationNotice,setLocationNotice]=useState('');
   const [expanded,setExpanded]=useState<string|null>(()=>{try{return new URLSearchParams(window.location.search).get('course');}catch{return null;}});
   const [cardState,setCardState]=useState<{id:string;date:string}|null>(null);
+  const cardDialogRef=useRef<HTMLDivElement>(null);
+  const cardLastFocus=useRef<Element|null>(null);
   const [cardUrl,setCardUrl]=useState<string|null>(null);
   const [cardBlob,setCardBlob]=useState<Blob|null>(null);
   const [shareMessage,setShareMessage]=useState('');
   const [refreshKey,setRefreshKey]=useState(0);
   const {filtersOpen,filtersDialog,openFilters,closeFilters}=useFilterSheet();
   const [search,setSearch]=useState('');
+  useEffect(()=>{
+    if(!cardState)return;
+    cardLastFocus.current=document.activeElement;
+    const onKey=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){event.preventDefault();closeCard();return;}
+      if(event.key!=='Tab'||!cardDialogRef.current)return;
+      const fields=Array.from(cardDialogRef.current.querySelectorAll<HTMLElement>('button,a,[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hasAttribute('disabled'));
+      if(!fields.length)return;
+      const first=fields[0],last=fields[fields.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    };
+    document.addEventListener('keydown',onKey);
+    window.setTimeout(()=>cardDialogRef.current?.querySelector<HTMLElement>('button:not([disabled]),a')?.focus(),0);
+    return()=>{document.removeEventListener('keydown',onKey);if(cardLastFocus.current instanceof HTMLElement)cardLastFocus.current.focus();cardLastFocus.current=null;};
+  },[cardState]);
 
   useEffect(()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(preferences));}catch{/* optional */}},[preferences]);
   useEffect(()=>{
@@ -377,7 +395,7 @@ export function WeatherPage() {
     </div>
       </div>
     </section>
-    {cardState?<div className="weather-card-modal" role="dialog" aria-modal="true" aria-label="Forecast card"><div className="weather-card-sheet">
+    {cardState?<div ref={cardDialogRef} className="weather-card-modal" role="dialog" aria-modal="true" aria-labelledby="weather-card-title"><div className="weather-card-sheet"><h2 id="weather-card-title" className="sr-only">Forecast card</h2>
       {cardUrl?<img src={cardUrl} alt="Forecast card preview" />:<p className="weather-muted">Preparing card…</p>}
       <div className="weather-card-actions"><button type="button" className="is-primary" disabled={!cardBlob} onClick={()=>void sendCard()}>Share</button>{cardUrl?<a href={cardUrl} download="local-roots-weather.png">Save image</a>:null}<button type="button" onClick={closeCard}>Close</button></div>
     </div></div>:null}
