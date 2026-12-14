@@ -37,7 +37,15 @@ export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boo
   useEffect(()=>{
     if(!navOpen)return;
     const close=()=>{setNavOpen(false);navButtonRef.current?.focus();};
-    const key=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();close();}};
+    const key=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){event.preventDefault();close();return;}
+      if(event.key!=='Tab'||!navWrapRef.current)return;
+      const fields=Array.from(navWrapRef.current.querySelectorAll<HTMLElement>('a,button,[tabindex]:not([tabindex="-1"])')).filter((node)=>!node.hasAttribute('disabled')&&node.offsetParent!==null);
+      if(!fields.length)return;
+      const first=fields[0],last=fields[fields.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    };
     const outside=(event:MouseEvent)=>{if(navWrapRef.current&&!navWrapRef.current.contains(event.target as Node))close();};
     document.addEventListener('keydown',key);document.addEventListener('mousedown',outside);
     navWrapRef.current?.querySelector<HTMLElement>('a')?.focus();
