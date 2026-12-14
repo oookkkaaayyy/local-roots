@@ -27,10 +27,19 @@ export function DyeStudioPage() {
       });
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
       const open = root.querySelector<HTMLElement>('.sheet.open');
       if (!open) return;
-      open.querySelector<HTMLElement>('#svx,#clrx,#fx,#px,#mx')?.click();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        open.querySelector<HTMLElement>('#svx,#clrx,#fx,#px,#mx')?.click();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const fields = Array.from(open.querySelectorAll<HTMLElement>('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(node => !node.hasAttribute('disabled') && node.offsetParent !== null);
+      if (!fields.length) return;
+      const first = fields[0], last = fields[fields.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     const observer = new MutationObserver(syncSheets);
     observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['class'] });
