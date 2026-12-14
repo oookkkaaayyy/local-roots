@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { callFunction } from '../lib/supabase';
 
 type Auth = Parameters<typeof callFunction>[2];
@@ -31,6 +31,24 @@ export function DyeDesignsPanel({auth}:{auth:Auth}){
   const [error,setError]=useState('');
   const [open,setOpen]=useState<Detail|null>(null);
   const [busy,setBusy]=useState(false);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  const lastFocus=useRef<Element|null>(null);
+  useEffect(()=>{
+    if(!open)return;
+    lastFocus.current=document.activeElement;
+    const close=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){event.preventDefault();setOpen(null);return;}
+      if(event.key!=='Tab'||!dialogRef.current)return;
+      const fields=Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button,a,input,[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hasAttribute('disabled'));
+      if(!fields.length)return;
+      const first=fields[0],last=fields[fields.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    };
+    document.addEventListener('keydown',close);
+    window.setTimeout(()=>dialogRef.current?.querySelector<HTMLElement>('button:not([disabled]),a,input')?.focus(),0);
+    return()=>{document.removeEventListener('keydown',close);if(lastFocus.current instanceof HTMLElement)lastFocus.current.focus();lastFocus.current=null;};
+  },[open]);
   const load=useCallback(async()=>{
     try{const r=await callFunction<{items:Item[]}>('du-dye-admin',{action:'list',status},auth);setItems(r.items);setError('');}
     catch(e){setError(e instanceof Error?e.message:'Failed');}
@@ -59,8 +77,8 @@ export function DyeDesignsPanel({auth}:{auth:Auth}){
         <div className="dd-img">{it.preview_url?<img src={it.preview_url} alt="" loading="lazy"/>:<span style={{background:it.base_hex}}/>}{it.has_stencil?<i>Stencil</i>:null}</div>
         <div className="dd-meta"><b>{when(it.created_at)}</b><span>{it.plastic}</span><div className="dd-chips"><em style={{background:it.base_hex}}/>{it.layers.map((l,i)=><u key={i}>{l.type==='full'?'Base':l.type}</u>)}</div></div>
       </button>)}</div>}
-    {open?<div className="dd-modal" role="dialog" aria-modal="true" onClick={e=>{if(e.target===e.currentTarget)setOpen(null);}}><div className="dd-sheet">
-      <div className="dd-head"><b>{when(open.item.created_at)} · {open.item.plastic}</b><button type="button" onClick={()=>setOpen(null)}>Close</button></div>
+    {open?<div ref={dialogRef} className="dd-modal" role="dialog" aria-modal="true" aria-labelledby="dd-detail-title" onClick={e=>{if(e.target===e.currentTarget)setOpen(null);}}><div className="dd-sheet">
+      <div className="dd-head"><b id="dd-detail-title">{when(open.item.created_at)} · {open.item.plastic}</b><button type="button" onClick={()=>setOpen(null)}>Close</button></div>
       <div className="dd-body">
         <div className="dd-imgs">{open.view.preview?<img src={open.view.preview} alt=""/>:null}{open.view.stencil_png?<img className="st" src={open.view.stencil_png} alt=""/>:null}</div>
         <div className="dd-side">
