@@ -7,6 +7,36 @@ export function DyeStudioPage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('tool') === 'stencil') { window.location.replace('/dyed-and-unattached/stencil'); return; }
     loadStudio('dye');
+    const root = document.getElementById('studio');
+    if (!root) return;
+    const lastFocus = new WeakMap<HTMLElement, Element | null>();
+    const syncSheets = () => {
+      root.querySelectorAll<HTMLElement>('.sheet').forEach(sheet => {
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        if (!sheet.getAttribute('aria-label')) sheet.setAttribute('aria-label', 'Dye Studio dialog');
+        const open = sheet.classList.contains('open');
+        if (open && !lastFocus.has(sheet)) {
+          lastFocus.set(sheet, document.activeElement);
+          window.setTimeout(() => sheet.querySelector<HTMLElement>('button:not([disabled]),input:not([disabled]),a')?.focus(), 0);
+        } else if (!open && lastFocus.has(sheet)) {
+          const previous = lastFocus.get(sheet);
+          lastFocus.delete(sheet);
+          if (previous instanceof HTMLElement) previous.focus();
+        }
+      });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const open = root.querySelector<HTMLElement>('.sheet.open');
+      if (!open) return;
+      open.querySelector<HTMLElement>('#svx,#clrx,#fx,#px,#mx')?.click();
+    };
+    const observer = new MutationObserver(syncSheets);
+    observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', onKey);
+    syncSheets();
+    return () => { observer.disconnect(); document.removeEventListener('keydown', onKey); };
   }, []);
   return <Shell><main id="studio" className="ds-page"><div className="ds dye">
     <div className="bar"><DuSwitch active="dye"/><button id="undo" className="dis">Undo</button><button id="redo" className="dis">Redo</button><button id="copy" hidden>Copy recipe</button><button id="png" className="pri">Save</button></div>
