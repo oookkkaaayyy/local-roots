@@ -13,7 +13,8 @@ export function StencilPage() {
       root.querySelectorAll<HTMLElement>('.sheet').forEach(sheet => {
         sheet.setAttribute('role', 'dialog');
         sheet.setAttribute('aria-modal', 'true');
-        if (!sheet.getAttribute('aria-label')) sheet.setAttribute('aria-label', 'Stencil Studio dialog');
+        const labels: Record<string, string> = { save: 'Save stencil image', sheet: 'Choose stencil source', match: 'Use a previous recipe' };
+        sheet.setAttribute('aria-label', labels[sheet.id] || 'Stencil Studio dialog');
         const open = sheet.classList.contains('open');
         if (open && !lastFocus.has(sheet)) {
           lastFocus.set(sheet, document.activeElement);
