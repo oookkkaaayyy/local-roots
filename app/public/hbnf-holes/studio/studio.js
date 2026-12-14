@@ -1340,7 +1340,7 @@
     }
     h += '<div class="rbar">' + printBar() + '</div>';
     if (st.note) { h += '<div class="note"><span>' + esc(st.note.t) + '</span><strong class="' + cl(st.note.d) + '">' + sg(st.note.d, 1) + ' to par</strong><button type="button" data-a="undo">Undo</button></div>'; }
-    h += scoreHtml(g) + '<div class="list" role="list">';
+    h += scoreHtml(g) + '<p class="sub reorder-help">Drag the dots on the left to reorder holes.</p><div class="list" role="list">';
     for (i = 0; i < 18; i++) {
       s = st.slots[i];
       h += holeRow(s.id, s.par, { n: i + 1, drag: i, attr: 'data-i="' + i + '" aria-expanded="' + (st.sel === i) + '"', extra: dupTag(i) + (cg.hit[i] ? '<span class="ox"><i>X</i>Overlaps ' + cg.hit[i].join(', ') + '</span>' : '') + (st.lock[i] ? (cg.hit[i] ? ' \u00b7 ' : '') + 'Locked' : '') + (isRet(H[s.id]) ? ' \u00b7 <span class="pos">Retired location</span>' : '') });
@@ -1389,7 +1389,7 @@
     if (st.it === 'edit') {
       h += '<div class="sub">Par</div><div class="seg" role="group" aria-label="Par">';
       for (i = 3; i <= 5; i++) { h += segBtn('data-par="' + i + '"', cur.par === i, 'Par ' + i); }
-      h += '</div><div class="sub">Order</div><div class="seg"><button type="button" data-a="up"' + (st.sel === 0 ? ' disabled' : '') + '>Move earlier</button><button type="button" data-a="down"' + (st.sel === 17 ? ' disabled' : '') + '>Move later</button></div><div class="sub">Auto build</div><div class="seg">' + segBtn('data-a="lock"', st.lock[st.sel], st.lock[st.sel] ? 'Locked in place' : 'Lock this hole') + '</div>';
+      h += '</div><div class="sub">Auto build</div><div class="seg">' + segBtn('data-a="lock"', st.lock[st.sel], st.lock[st.sel] ? 'Locked in place' : 'Lock this hole') + '</div>';
     } else {
       h += '<div class="chips scr">' + segBtn('data-s="fit"', st.sort === 'fit', 'Best fit') + segBtn('data-s="easy"', st.sort === 'easy', 'Easier') + segBtn('data-s="hard"', st.sort === 'hard', 'Harder') + segBtn('data-s="bird"', st.sort === 'bird', 'Birdies') + segBtn('data-a="all"', st.all, 'Untested') + '</div><input id="q" type="search" placeholder="Search holes" aria-label="Search holes" value="' + esc(st.q) + '" autocomplete="off">';
       var list = swapList(), FT = list.FT, p, n = Math.min(list.length, st.swn);
@@ -1740,7 +1740,7 @@
     var label = String(pt && pt.label || '');
     if (!pt || pt.kind === 'here' || pt.kind === 'pending') { return label; }
     if (which === 'tee' && /^main$/i.test(label)) { return 'Main ' + pt.hole_n; }
-    if (which === 'basket' && !/^basket\b/i.test(label)) { return 'Basket ' + label + (pt.hole_n ? ' · Hole ' + pt.hole_n : ''); }
+    if (which === 'basket') { return 'Basket ' + (pt.hole_n || label); }
     return label;
   }
   function qPickRef(ref) {
