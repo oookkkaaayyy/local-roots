@@ -1,11 +1,21 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /* Admin header: one Menu button at the top right opens the section links. */
 function AdminMenu({links}:{links:[string,string,string,'page'|undefined][]}){
   const [open,setOpen]=useState(false);
+  const buttonRef=useRef<HTMLButtonElement>(null);
+  const panelRef=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);buttonRef.current?.focus();}};
+    const outside=(event:MouseEvent)=>{if(panelRef.current&&!panelRef.current.contains(event.target as Node)&&buttonRef.current&&!buttonRef.current.contains(event.target as Node))setOpen(false);};
+    document.addEventListener('keydown',close);document.addEventListener('mousedown',outside);
+    panelRef.current?.querySelector<HTMLElement>('a')?.focus();
+    return()=>{document.removeEventListener('keydown',close);document.removeEventListener('mousedown',outside);};
+  },[open]);
   return <div className="admin-menu">
-    <button type="button" className="admin-menu-btn" aria-expanded={open} aria-controls="admin-menu-panel" onClick={()=>setOpen((o)=>!o)}>Menu</button>
-    {open?<nav id="admin-menu-panel" className="admin-menu-panel" aria-label="Admin sections" data-lg-ignore="intentional popover over page content" onClick={()=>setOpen(false)}>
+    <button ref={buttonRef} type="button" className="admin-menu-btn" aria-expanded={open} aria-controls="admin-menu-panel" onClick={()=>setOpen((o)=>!o)}>Menu</button>
+    {open?<nav ref={panelRef} id="admin-menu-panel" className="admin-menu-panel" aria-label="Admin sections" data-lg-ignore="intentional popover over page content" onClick={(e)=>{if((e.target as HTMLElement).closest('a'))setOpen(false)}}>
       {links.map(([cls,href,label,cur])=><a key={href} className={cls} href={href} aria-current={cur}>{label}</a>)}
     </nav>:null}
   </div>;
