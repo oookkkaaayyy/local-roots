@@ -82,8 +82,11 @@
 .ds .sheet .card{width:min(640px,100%);max-height:84dvh;display:flex;flex-direction:column;background:var(--p);border:1px solid var(--ln);border-radius:20px 20px 0 0;padding:12px 12px calc(12px + var(--sab))}
 @media(min-height:700px) and (min-width:700px){.ds .sheet{align-items:center}
 .ds .sheet .card{border-radius:20px}}
-.ds .sheet .top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.ds .sheet .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .ds .sheet .top input{flex:1;min-width:0;height:46px;border:1px solid var(--ln);border-radius:12px;background:#fff9f0;color:var(--tx);padding:0 12px}
+.ds .sheet .top button{flex:0 0 auto;min-width:72px;margin-left:2px}
+.ds .sheet .row{gap:10px}
+.ds #save .row{justify-content:flex-end}
 .ds .dg2{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-bottom:6px}
 .ds .dc{flex-direction:column;align-items:stretch;gap:8px;padding:8px;min-height:84px;justify-content:flex-start;text-align:left}
 .ds .dc i{display:block;height:44px;border-radius:9px;border:1px solid #0004}
