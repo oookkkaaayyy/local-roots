@@ -3,7 +3,7 @@
   var bldCache0 = null, GEO = null, TI = {}, KEY = 'hbnf-studio-v2', MIN_N = 4, K = 6, PRIOR = { 3: -0.4, 4: 0.3 }, BPRIOR = 25, hist = [], histRel = [];
   var $ = function (id) { return document.getElementById(id); };
   var enc = null, H = {}, pool = [], seq = {}, dates = [];
-  var st = { base: null, slots: [], sel: -1, view: 'route', pf: 'all', pop: null, it: 'swap', swn: 6, bt: 'sug', sort: 'fit', all: false, q: '', goal: 'easier', lock: {}, note: null, busy: null, tgt: null, mk: 'tree', cards: 0, prev: null, pgoal: null, hover: null, draft: [], bp: { pad: '', bsk: '', par: 3 }, cr: null, di: -1, bi: 0, qr: null, qview: 'play', qmode: 'build', qplace: null, qdraft: null, qwhich: null, qnn: '', qq: '', qbrowse: null, qdet: null };
+  var st = { base: null, slots: [], sel: -1, view: 'route', pf: 'all', pop: null, it: 'swap', swn: 6, bt: 'sug', sort: 'fit', all: false, q: '', goal: 'easier', lock: {}, note: null, busy: null, tgt: null, mk: 'tree', cards: 0, prev: null, pgoal: null, hover: null, draft: [], bp: { pad: '', bsk: '', par: 3 }, cr: null, di: -1, bi: 0, qr: null, qview: 'play', qmode: 'build', qplace: null, qdraft: null, qwhich: null, qnn: '', qq: '', qbrowse: null, qdet: null, qTouchFrom: null };
   var baseGrade = null, PN = {}, CKEY = 'hbnf-studio-custom';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function f(v, d) { return v === null || v === undefined || isNaN(v) ? '-' : Number(v).toFixed(d); }
@@ -1967,6 +1967,9 @@
     $('sheet').addEventListener('dragend', function (e) { var t = e.target.closest ? e.target.closest('[data-qdrag]') : null; if (t) { t.classList.remove('dragging'); } });
     $('sheet').addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('[data-qdrag]')) { e.preventDefault(); } });
     $('sheet').addEventListener('drop', function (e) { var t = e.target.closest ? e.target.closest('[data-qdrag]') : null; if (!t) { return; } e.preventDefault(); var from = parseInt(e.dataTransfer.getData('text/plain'), 10), to = parseInt(t.getAttribute('data-qdrag'), 10); if (!isNaN(from) && !isNaN(to)) { qMoveHole(from, to); } });
+    $('sheet').addEventListener('touchstart', function (e) { var t = e.target.closest ? e.target.closest('[data-qdrag-handle]') : null; if (t && st.view === 'quick' && st.qmode !== 'score') { st.qTouchFrom = parseInt(t.getAttribute('data-qdrag-handle'), 10); e.preventDefault(); } }, { passive: false });
+    $('sheet').addEventListener('touchmove', function (e) { if (st.qTouchFrom === null || !e.touches[0]) { return; } e.preventDefault(); var el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY); var row = el && el.closest ? el.closest('[data-qdrag]') : null; if (row) { var to = parseInt(row.getAttribute('data-qdrag'), 10); if (!isNaN(to) && to !== st.qTouchFrom) { qMoveHole(st.qTouchFrom, to); st.qTouchFrom = to; } } }, { passive: false });
+    $('sheet').addEventListener('touchend', function () { st.qTouchFrom = null; });
     $('sheet').addEventListener('change', function (e) {
       var t = e.target, h0;
       if (t.id === 'ipad' || t.id === 'ibsk') { st.ep[t.id === 'ipad' ? 'pad' : 'bsk'] = t.value; h0 = preview(); st.hover = h0 ? h0.id : null; renderAll(); return; }
