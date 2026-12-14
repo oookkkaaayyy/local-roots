@@ -1740,7 +1740,7 @@
     var label = String(pt && pt.label || '');
     if (!pt || pt.kind === 'here' || pt.kind === 'pending') { return label; }
     if (which === 'tee' && /^main$/i.test(label)) { return 'Main ' + pt.hole_n; }
-    if (which === 'basket' && !/^basket\b/i.test(label)) { return 'Basket ' + label; }
+    if (which === 'basket' && !/^basket\b/i.test(label)) { return 'Basket ' + label + (pt.hole_n ? ' · Hole ' + pt.hole_n : ''); }
     return label;
   }
   function qPickRef(ref) {
