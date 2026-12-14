@@ -132,8 +132,6 @@ export async function getWeatherResponse(request, context, courses) {
       precipitation: props.probabilityOfPrecipitation?.values || [],
       precipitationUnit: props.probabilityOfPrecipitation?.uom || '',
       gustUnit: props.windGust?.uom || '',
-      precipitation: props.probabilityOfPrecipitation?.values || [],
-      precipitationUnit: props.probabilityOfPrecipitation?.uom || '',
       alerts: apiAlerts,
       alertsAvailable: Boolean(alert),
       lastUpdatedAt,
