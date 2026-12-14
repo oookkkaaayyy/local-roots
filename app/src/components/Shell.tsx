@@ -7,7 +7,7 @@ function AdminMenu({links}:{links:[string,string,string,'page'|undefined][]}){
   const panelRef=useRef<HTMLElement>(null);
   useEffect(()=>{
     if(!open)return;
-    const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);buttonRef.current?.focus();}};
+    const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);buttonRef.current?.focus();return;}if(event.key!=='Tab'||!panelRef.current)return;const fields=Array.from(panelRef.current.querySelectorAll<HTMLElement>('a,button,[tabindex]:not([tabindex="-1"])')).filter((node)=>!node.hasAttribute('disabled'));if(!fields.length)return;const first=fields[0],last=fields[fields.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
     const outside=(event:MouseEvent)=>{if(panelRef.current&&!panelRef.current.contains(event.target as Node)&&buttonRef.current&&!buttonRef.current.contains(event.target as Node))setOpen(false);};
     document.addEventListener('keydown',close);document.addEventListener('mousedown',outside);
     panelRef.current?.querySelector<HTMLElement>('a')?.focus();
