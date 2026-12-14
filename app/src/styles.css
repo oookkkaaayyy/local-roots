@@ -74,6 +74,7 @@
   color:var(--lr-soil);
 }
 .public-brand-shell .site-header nav a[aria-current="page"]{color:var(--lr-earth);border-bottom-color:var(--lr-clay)}
+.public-brand-shell .lr-nav-toggle{display:none;min-width:44px;min-height:44px;padding:8px 11px;border:1px solid rgba(91,58,36,.28);border-radius:10px;background:#efe3d2;color:var(--lr-soil);font-size:1.15rem;cursor:pointer}
 .public-brand-shell button,
 .public-brand-shell input,
 .public-brand-shell select,
@@ -176,6 +177,12 @@
   .public-brand-shell .brand strong{font-size:1.1rem}
   .public-brand-shell .site-header nav a{font-size:.84rem}
   .public-brand-shell .branch-actions .button{font-size:.9rem}
+  .public-brand-shell .lr-head-in{position:relative}
+  .public-brand-shell .lr-nav-toggle{display:grid;place-items:center;margin-left:auto}
+  .public-brand-shell .lr-nav{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:190px;padding:8px;border:1px solid rgba(91,58,36,.25);border-radius:14px;background:#fffaf2;box-shadow:0 12px 30px rgba(58,38,24,.18)}
+  .public-brand-shell .lr-nav-wrap[data-nav-open="true"] .lr-nav{display:grid;gap:3px}
+  .public-brand-shell .lr-nav a{display:block;padding:12px;border:0;border-radius:9px;line-height:1.2}
+  .public-brand-shell .lr-nav a:hover,.public-brand-shell .lr-nav a:focus-visible,.public-brand-shell .lr-nav a[aria-current=page]{background:#efe2d1}
 }
 
 dialog:not([open]){display:none}
