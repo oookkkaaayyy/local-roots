@@ -3,7 +3,7 @@
   var bldCache0 = null, GEO = null, TI = {}, KEY = 'hbnf-studio-v2', MIN_N = 4, K = 6, PRIOR = { 3: -0.4, 4: 0.3 }, BPRIOR = 25, hist = [], histRel = [];
   var $ = function (id) { return document.getElementById(id); };
   var enc = null, H = {}, pool = [], seq = {}, dates = [];
-  var st = { base: null, slots: [], sel: -1, view: 'route', pf: 'all', pop: null, it: 'swap', swn: 6, bt: 'sug', sort: 'fit', all: false, q: '', goal: 'easier', lock: {}, note: null, busy: null, tgt: null, mk: 'tree', cards: 0, prev: null, pgoal: null, hover: null, draft: [], bp: { pad: '', bsk: '', par: 3 }, cr: null, di: -1, bi: 0, qr: null, qview: 'play', qplace: null, qdraft: null, qwhich: null, qnn: '', qq: '', qbrowse: null, qdet: null };
+  var st = { base: null, slots: [], sel: -1, view: 'route', pf: 'all', pop: null, it: 'swap', swn: 6, bt: 'sug', sort: 'fit', all: false, q: '', goal: 'easier', lock: {}, note: null, busy: null, tgt: null, mk: 'tree', cards: 0, prev: null, pgoal: null, hover: null, draft: [], bp: { pad: '', bsk: '', par: 3 }, cr: null, di: -1, bi: 0, qr: null, qview: 'play', qmode: 'build', qplace: null, qdraft: null, qwhich: null, qnn: '', qq: '', qbrowse: null, qdet: null };
   var baseGrade = null, PN = {}, CKEY = 'hbnf-studio-custom';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function f(v, d) { return v === null || v === undefined || isNaN(v) ? '-' : Number(v).toFixed(d); }
@@ -1718,7 +1718,7 @@
       if (id) { st.qr.id = id; qPersist(); } if (cb) { cb(id); }
     });
   }
-  function qNewRound() { st.qr = { id: null, round_date: qTodayLA(), players: [], holes: [], scores: {}, status: 'live' }; st.qview = 'play'; qPersist(); }
+  function qNewRound() { st.qr = { id: null, round_date: qTodayLA(), players: [], holes: [], scores: {}, status: 'live' }; st.qview = 'play'; st.qmode = 'build'; qPersist(); }
   function qResume() { var d = qLoadLocal(); if (d) { st.qr = d; } else { qNewRound(); } }
   function qAddPlayer(name) {
     name = String(name || '').replace(/^\s+|\s+$/g, ''); if (!name || !st.qr) { return; }
@@ -1732,6 +1732,15 @@
     st.qr.holes.splice(i, 1); var ns = {};
     for (var k in st.qr.scores) { var ki = parseInt(k, 10); if (ki < i) { ns[k] = st.qr.scores[k]; } else if (ki > i) { ns[ki - 1] = st.qr.scores[k]; } }
     st.qr.scores = ns; if (st.qdraft === i) { st.qdraft = null; } qSaveSoon(); renderAll();
+  }
+  function qMoveHole(from, to) {
+    if (!st.qr || from === to || !st.qr.holes[from] || to < 0 || to >= st.qr.holes.length) { return; }
+    var moved = st.qr.holes.splice(from, 1)[0], scores = st.qr.scores || {}, next = {}, order = [];
+    for (var i = 0; i < st.qr.holes.length + 1; i++) { order.push(i); }
+    order.splice(from, 1); order.splice(to, 0, from);
+    st.qr.holes.splice(to, 0, moved);
+    order.forEach(function (old, ni) { if (scores[old]) { next[ni] = scores[old]; } });
+    st.qr.scores = next; qSaveSoon(); renderAll();
   }
   function qSetPar(i, par) { if (st.qr && st.qr.holes[i]) { st.qr.holes[i].par = par; qSaveSoon(); renderAll(); } }
   function qRefit(i) { var h = st.qr.holes[i]; h.feet = (h && h.tee && h.bsk) ? Math.round(qDist(h.tee, h.bsk) * 3.28084) : null; }
@@ -1848,7 +1857,7 @@
     var sub = (h.feet ? h.feet + ' ft · ' : '') + 'Par ' + h.par;
     var pick = '<div class="qhole-pick"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button>' + (h.tee ? '<button type="button" class="qclear" data-qclear="' + i + '|tee">Clear</button>' : '') + '<span class="to">to</span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button>' + (h.bsk ? '<button type="button" class="qclear" data-qclear="' + i + '|basket">Clear</button>' : '') + '</div>';
     var par = '<div class="qhole-par chips">'; [3, 4, 5].forEach(function (p) { par += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); par += '<button type="button" class="rm" data-qrm="' + i + '">Remove</button></div>';
-    return '<div class="qhole"><div class="qhole-top"><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></div>' + pick + par + '</div>';
+    return '<div class="qhole" draggable="true" data-qdrag="' + i + '"><div class="qhole-top"><button type="button" class="qdrag" data-qdrag-handle="' + i + '" aria-label="Reorder hole ' + (i + 1) + '" title="Drag to reorder">⋮⋮</button><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></div>' + pick + par + '</div>';
   }
   function qScoreHtml() {
     if (!st.qr || !st.qr.holes.length || !st.qr.players.length) { return ''; }
@@ -1866,9 +1875,8 @@
        (data-qh click below sets st.qdraft/st.qwhich) - gating this on "slot still empty" silently did nothing
        for an already-complete hole, which was the one swap path the redesign actually depends on. */
     if (st.qdraft != null && st.qr.holes[st.qdraft]) { h += st.qplace ? qPlaceBanner() : qPickHtml(); }
-    h += '<div class="sub">Holes</div><div class="list">'; st.qr.holes.forEach(function (ho, i) { h += qHoleRow(ho, i); }); h += '</div>';
-    h += '<div class="tools-bar"><button type="button" class="pri" data-qa="addhole">+ Add Hole</button>' + (st.qr.holes.length ? '<button type="button" data-qa="finish">Finish round</button>' : '') + '</div>';
-    h += qScoreHtml();
+    h += '<div class="sub">Holes</div><div class="seg tb qmode">' + segBtn('data-qmode="build"', st.qmode !== 'score', 'Build holes') + segBtn('data-qmode="score"', st.qmode === 'score', 'Enter scores') + '</div>';
+    if (st.qmode === 'score') { h += qScoreHtml(); } else { h += '<div class="list">'; st.qr.holes.forEach(function (ho, i) { h += qHoleRow(ho, i); }); h += '</div><div class="tools-bar"><button type="button" class="pri" data-qa="addhole">+ Add Hole</button>' + (st.qr.holes.length ? '<button type="button" data-qa="finish">Finish round</button>' : '') + '</div>'; }
     return h;
   }
   function qBrowseHtml() {
@@ -1955,6 +1963,10 @@
       if (e.target.id === 'lq') { st.lq = e.target.value; st.focusL = true; renderSheet(); return; }
       if (e.target.id === 'q') { st.q = e.target.value; st.focusQ = true; renderSheet(); } });
     $('sheet').addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('button')) { e.preventDefault(); } });
+    $('sheet').addEventListener('dragstart', function (e) { var t = e.target.closest ? e.target.closest('[data-qdrag]') : null; if (t && st.view === 'quick') { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.getAttribute('data-qdrag')); t.classList.add('dragging'); } });
+    $('sheet').addEventListener('dragend', function (e) { var t = e.target.closest ? e.target.closest('[data-qdrag]') : null; if (t) { t.classList.remove('dragging'); } });
+    $('sheet').addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('[data-qdrag]')) { e.preventDefault(); } });
+    $('sheet').addEventListener('drop', function (e) { var t = e.target.closest ? e.target.closest('[data-qdrag]') : null; if (!t) { return; } e.preventDefault(); var from = parseInt(e.dataTransfer.getData('text/plain'), 10), to = parseInt(t.getAttribute('data-qdrag'), 10); if (!isNaN(from) && !isNaN(to)) { qMoveHole(from, to); } });
     $('sheet').addEventListener('change', function (e) {
       var t = e.target, h0;
       if (t.id === 'ipad' || t.id === 'ibsk') { st.ep[t.id === 'ipad' ? 'pad' : 'bsk'] = t.value; h0 = preview(); st.hover = h0 ? h0.id : null; renderAll(); return; }
@@ -1971,6 +1983,7 @@
       var t = e.target; while (t && t !== this && t.tagName !== 'BUTTON') { t = t.parentNode; }
       if (!t || t.tagName !== 'BUTTON' || t.disabled) { return; }
       var qvv = t.getAttribute('data-qv'); if (qvv) { st.qview = qvv; if (qvv === 'browse') { st.qbrowse = null; } renderAll(); return; }
+      var qmv = t.getAttribute('data-qmode'); if (qmv) { st.qmode = qmv; renderAll(); return; }
       var qav = t.getAttribute('data-qa');
       if (qav === 'addp') { qAddPlayer($('qnn') ? $('qnn').value : st.qnn); return; }
       if (qav === 'addhole') { qAddHole(); return; }
