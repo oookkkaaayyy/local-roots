@@ -80,8 +80,8 @@ export function StencilPage() {
       <div className="bar"><button id="undo">Undo</button><button id="redo">Redo</button><button id="copy">Copy</button><button id="png">Save</button></div>
       <div className="vw"><div className="sq"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div><div id="rd"></div><div id="body"></div>
     </div>
-    <div id="save"><img id="svimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs="/><a id="svdl"></a><button id="svx">Close</button></div>
-    <div id="sheet"><input id="pq"/><button id="px">Close</button><div id="pch"></div><div id="pgr"></div></div>
-    <div id="match"><button id="mx">Close</button><div id="mbody"></div></div>
+    <div className="sheet" id="save"><div className="card"><img id="svimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs="/><div className="row"><a id="svdl"></a><button id="svx">Close</button></div></div></div>
+    <div className="sheet" id="sheet"><div className="card"><div className="top"><input id="pq"/><button id="px">Close</button></div><div id="pch"></div><div id="pgr"></div></div></div>
+    <div className="sheet" id="match"><div className="card"><div className="top" style={{justifyContent:'flex-end'}}><button id="mx">Close</button></div><div id="mbody"></div></div></div>
   </div></main></Shell>;
 }
