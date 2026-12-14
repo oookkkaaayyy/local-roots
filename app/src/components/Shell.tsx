@@ -31,6 +31,7 @@ export function Mast({title,meta,aside,titleClass}:MastProps){
 }
 
 export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boolean;mast?:ReactNode}) {
+  const [navOpen,setNavOpen]=useState(false);
   const raw=window.location.pathname.replace(/\/+$/,'')||'/';
   const path=raw==='/hbnf'?'/hb-night-flyers':raw==='/du'?'/dyed-and-unattached':raw;
   const current=(href:string)=>path===href||path.startsWith(`${href}/`)?'page' as const:undefined;
@@ -60,7 +61,8 @@ export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boo
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="lr-head"><div className="lr-wrap lr-head-in">
       <a className="lr-brand" href="/" aria-label="Local Roots home"><img src="/brand/local-roots-lr.svg" alt="" aria-hidden="true" width="34" height="37" /><span>Local Roots</span></a>
-      <nav id="primary-navigation" className="lr-nav" aria-label="Primary">
+      <button type="button" className="lr-nav-toggle" aria-expanded={navOpen} aria-controls="primary-navigation" onClick={()=>setNavOpen((open)=>!open)}><span className="sr-only">{navOpen?'Close':'Open'} navigation</span><span aria-hidden="true">☰</span></button>
+      <nav id="primary-navigation" className={`lr-nav${navOpen?' is-open':''}`} aria-label="Primary" onClick={(event)=>{if((event.target as HTMLElement).closest('a'))setNavOpen(false)}}>
         {nav('nav-events','/events',eventsCurrent,'Events','Events')}
         {nav('nav-weather','/weather',current('/weather'),'Weather','Weather')}
         {nav('nav-hbnf','/hb-night-flyers',current('/hb-night-flyers'),'HB Night Flyers','HBNF')}
