@@ -11,6 +11,12 @@ export function useFilterSheet() {
   const [compactViewport, setCompactViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersDialog = useRef<HTMLDialogElement>(null);
+  const lastFocus = useRef<Element|null>(null);
+  useEffect(() => {
+    if (filtersOpen || !lastFocus.current) return;
+    if (lastFocus.current instanceof HTMLElement) lastFocus.current.focus();
+    lastFocus.current = null;
+  }, [filtersOpen]);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 700px)');
     const update = () => { setCompactViewport(media.matches); const open = filtersDialog.current; if (!media.matches && open && isOpen(open)) { closeDialog(open); setFiltersOpen(false); } };
@@ -35,6 +41,7 @@ export function useFilterSheet() {
   function openFilters() {
     const dialog = filtersDialog.current;
     if (!compactViewport || !dialog) return;
+    lastFocus.current = document.activeElement;
     setFiltersOpen(true);
     if (!isOpen(dialog)) showModalDialog(dialog);
     dialog.querySelector<HTMLElement>('[data-filter-close]')?.focus();
