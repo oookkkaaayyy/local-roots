@@ -12,21 +12,20 @@ html .lr .weather-expand-indicator{font-size:.9rem;line-height:22px}
 @media(max-width:700px){
   html .lr .lr-head-in{min-height:52px}
 }
-/* Keep the shared public menu usable on iPad mini widths. The base skin's
-   desktop nav rule appears later in the cascade than the compact menu rule,
-   so this higher-specificity contract is intentionally kept in the final
-   audit layer. The open menu remains in header flow and cannot cover mast
-   actions or escape the header panel. */
+/* There is one menu control in the header, the shared cross-site icon (me.js's .hbms-b).
+   Local Roots' own section nav (Events/Weather/HBNF/D&U) has no toggle of its own: it is
+   always on screen, as its own compact row under the brand/icon row, using short labels
+   (.nav-short) at these widths so it stays one row. The cross-site icon still opens the
+   Sites panel, which lists these same sections alongside HBNF's; this row is for people
+   who just want to jump sections without leaving the page. */
 @media(max-width:860px){
   html .public-brand-shell .lr-head-in{display:flex;flex-wrap:wrap}
-  html .public-brand-shell .lr-nav-wrap{display:block;flex:0 0 100%;order:5}
-  html .public-brand-shell .lr-nav{display:none;position:static;width:min(100%,360px);min-width:0;margin:8px 0 0 auto}
-  html .public-brand-shell .lr-nav-wrap[data-nav-open="true"] .lr-nav{display:grid;gap:3px}
-  /* The cross-site menu script (me.js) appends its own button as the last child of
-     .lr-head-in, after .lr-nav-wrap. Since .lr-nav-wrap takes a full flex row even while
-     its own nav is closed/hidden, that button landed on a third row below it instead of
-     next to the native toggle. Giving .lr-nav-wrap a later flex order keeps it on its own
-     row at the bottom, so the two header controls sit together on the first row. */
+  html .public-brand-shell .lr-nav-wrap{display:block;flex:0 0 100%;order:5;margin-top:6px}
+  html .public-brand-shell .lr-nav{width:100%;justify-content:space-between}
+  /* me.js appends its button as the last child of .lr-head-in, after .lr-nav-wrap. Since
+     .lr-nav-wrap takes a full flex row, that button would otherwise land on a third row
+     below it instead of beside the brand. Giving .lr-nav-wrap a later flex order keeps it
+     on its own row at the bottom, so the brand and the one menu icon share the first row. */
   html .public-brand-shell .lr-head-in>.hbms-b{order:0;flex:0 0 auto;margin-left:8px}
 }
 @media(max-width:620px){
