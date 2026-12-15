@@ -69,11 +69,11 @@ body.hbnf-studio{box-sizing:border-box;position:fixed;top:0;left:0;right:0;botto
 .hbnf-studio div.hr{background:transparent}
 .hbnf-studio .hrow{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
 .hbnf-studio .hrow .hr{margin-bottom:0;flex:1 1 auto;min-width:0}
-.hbnf-studio .grip{flex:0 0 auto;align-self:center;width:40px;height:40px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:2px;place-items:center;align-content:center;justify-content:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-.hbnf-studio .grip i{width:3px;height:3px;border-radius:50%;background:var(--muted,#8f8468)}
+.hbnf-studio .grip{flex:0 0 auto;align-self:center;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.hbnf-studio .grip i{display:block;width:16px;height:2px;border-radius:1px;background:var(--muted,#8f8468);box-shadow:0 5px 0 var(--muted,#8f8468),0 -5px 0 var(--muted,#8f8468)}
 .hbnf-studio .grip:active{cursor:grabbing}
 .hbnf-studio .hrow.dragging{opacity:.55}
-.hbnf-studio .hrow.dragging .grip i{background:var(--muted,#d9cebb)}
+.hbnf-studio .hrow.dragging .grip i{background:var(--muted,#d9cebb);box-shadow:0 5px 0 var(--muted,#d9cebb),0 -5px 0 var(--muted,#d9cebb)}
 .hbnf-studio .hrow.drag-over .hr{outline:2px dashed var(--accent,#b4c58f);outline-offset:-2px}
 .hbnf-studio .ox{display:inline-flex;align-items:center;gap:4px}.hbnf-studio .ox i{display:inline-block;width:14px;height:14px;border-radius:3px;background:#f4e9d6;color:#1d1812;font:700 11px/14px Cabin,Arial,sans-serif;text-align:center;font-style:normal}
 .hbnf-studio .bdg{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #1d1812;color:#1d1812;font:700 .85rem Cabin,Arial,sans-serif}
