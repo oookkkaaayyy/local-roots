@@ -31,26 +31,6 @@ export function Mast({title,meta,aside,titleClass}:MastProps){
 }
 
 export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boolean;mast?:ReactNode}) {
-  const [navOpen,setNavOpen]=useState(false);
-  const navButtonRef=useRef<HTMLButtonElement>(null);
-  const navWrapRef=useRef<HTMLDivElement>(null);
-  useEffect(()=>{
-    if(!navOpen)return;
-    const close=()=>{setNavOpen(false);navButtonRef.current?.focus();};
-    const key=(event:KeyboardEvent)=>{
-      if(event.key==='Escape'){event.preventDefault();close();return;}
-      if(event.key!=='Tab'||!navWrapRef.current)return;
-      const fields=Array.from(navWrapRef.current.querySelectorAll<HTMLElement>('a,button,[tabindex]:not([tabindex="-1"])')).filter((node)=>!node.hasAttribute('disabled')&&node.offsetParent!==null);
-      if(!fields.length)return;
-      const first=fields[0],last=fields[fields.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-    };
-    const outside=(event:MouseEvent)=>{if(navWrapRef.current&&!navWrapRef.current.contains(event.target as Node))close();};
-    document.addEventListener('keydown',key);document.addEventListener('mousedown',outside);
-    navWrapRef.current?.querySelector<HTMLElement>('a')?.focus();
-    return()=>{document.removeEventListener('keydown',key);document.removeEventListener('mousedown',outside);};
-  },[navOpen]);
   const raw=window.location.pathname.replace(/\/+$/,'')||'/';
   const path=raw==='/hbnf'?'/hb-night-flyers':raw==='/du'?'/dyed-and-unattached':raw;
   const current=(href:string)=>path===href||path.startsWith(`${href}/`)?'page' as const:undefined;
@@ -80,8 +60,7 @@ export function Shell({children,admin=false,mast}:{children:ReactNode;admin?:boo
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="lr-head"><div className="lr-wrap lr-head-in">
       <a className="lr-brand" href="/" aria-label="Local Roots home"><img src="/brand/local-roots-lr.svg" alt="" aria-hidden="true" width="34" height="37" /><span>Local Roots</span></a>
-      <button ref={navButtonRef} type="button" className="lr-nav-toggle" aria-expanded={navOpen} aria-haspopup="true" aria-controls="primary-navigation" onClick={()=>setNavOpen((open)=>!open)}><span className="sr-only">{navOpen?'Close':'Open'} navigation</span><span aria-hidden="true">☰</span></button>
-      <div ref={navWrapRef} className="lr-nav-wrap" data-nav-open={navOpen?'true':undefined} onClick={(event)=>{if((event.target as HTMLElement).closest('a')){setNavOpen(false);navButtonRef.current?.focus();}}}><nav id="primary-navigation" className="lr-nav" aria-label="Primary">
+      <div className="lr-nav-wrap"><nav id="primary-navigation" className="lr-nav" aria-label="Primary">
         {nav('nav-events','/events',eventsCurrent,'Events','Events')}
         {nav('nav-weather','/weather',current('/weather'),'Weather','Weather')}
         {nav('nav-hbnf','/hb-night-flyers',current('/hb-night-flyers'),'HB Night Flyers','HBNF')}
