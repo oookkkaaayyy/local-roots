@@ -1067,7 +1067,7 @@
       '<span class="mid"><b>' + (badge ? '' : '<i class="dot" style="background:' + col + '"></i>') + esc(short(id)) + '</b><small class="met">Par ' + par + ' \u00b7 ' + len + '</small>' + (o.use ? '<small>' + useLbl(id) + '</small>' : '') + (ex ? '<small>' + ex + '</small>' : '') + '</span>' + score + (o.attr ? '<span class="chev" aria-hidden="true">&rsaquo;</span>' : '') + '</span></' + tag + '>';
     if (o.drag === undefined) { return row; }
     /* drag handle to the left: hold and drag to move this hole to a different position in the layout order */
-    return '<div class="hrow" data-dragi="' + o.drag + '"><span class="grip" aria-label="Drag to reorder hole ' + o.n + '" role="button" tabindex="0"><i></i><i></i><i></i><i></i><i></i><i></i></span>' + row + '</div>';
+    return '<div class="hrow" data-dragi="' + o.drag + '"><span class="grip" aria-label="Drag to reorder hole ' + o.n + '" role="button" tabindex="0"><i></i></span>' + row + '</div>';
   }
   function navRow(attr, title, sub, right, dot) {
     return '<button type="button" class="hr" ' + attr + '><span class="hri nobdg"><span class="mid"><b>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (right || '<span></span>') + '<span class="chev" aria-hidden="true">&rsaquo;</span></span></button>';
