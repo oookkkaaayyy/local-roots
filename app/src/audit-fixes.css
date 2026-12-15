@@ -19,9 +19,15 @@ html .lr .weather-expand-indicator{font-size:.9rem;line-height:22px}
    actions or escape the header panel. */
 @media(max-width:860px){
   html .public-brand-shell .lr-head-in{display:flex;flex-wrap:wrap}
-  html .public-brand-shell .lr-nav-wrap{display:block;flex:0 0 100%}
+  html .public-brand-shell .lr-nav-wrap{display:block;flex:0 0 100%;order:5}
   html .public-brand-shell .lr-nav{display:none;position:static;width:min(100%,360px);min-width:0;margin:8px 0 0 auto}
   html .public-brand-shell .lr-nav-wrap[data-nav-open="true"] .lr-nav{display:grid;gap:3px}
+  /* The cross-site menu script (me.js) appends its own button as the last child of
+     .lr-head-in, after .lr-nav-wrap. Since .lr-nav-wrap takes a full flex row even while
+     its own nav is closed/hidden, that button landed on a third row below it instead of
+     next to the native toggle. Giving .lr-nav-wrap a later flex order keeps it on its own
+     row at the bottom, so the two header controls sit together on the first row. */
+  html .public-brand-shell .lr-head-in>.hbms-b{order:0;flex:0 0 auto;margin-left:8px}
 }
 @media(max-width:620px){
   html .public-brand-shell .lr-nav{width:100%}
