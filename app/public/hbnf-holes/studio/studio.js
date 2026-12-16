@@ -1227,7 +1227,7 @@
   var PCSS = '@page{size:letter;margin:.35in}*{box-sizing:border-box}body{margin:0;font:11pt/1.25 -apple-system,Helvetica,Arial,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     'h1{font-size:13pt;margin:0 0 4pt}' +
     '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:4.6in 4.6in;width:7.3in;height:9.2in;overflow:hidden;break-inside:avoid}' +
-    '.card{border:1px dashed #888;padding:.08in .12in;overflow:hidden}.card h1{display:flex;justify-content:space-between;align-items:baseline;gap:8pt;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:3pt}' +
+    '.card{border:1px dashed #888;padding:.08in .12in;overflow:hidden;background:#fff}.card h1{display:flex;justify-content:space-between;align-items:baseline;gap:8pt;border-bottom:2px solid #000;padding-bottom:3pt;margin-bottom:3pt}' +
     '.card table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:9.5pt;line-height:1.05}.card th{font-size:7.5pt;text-align:left;color:#444;text-transform:uppercase;letter-spacing:.04em;padding:1pt 3pt}' +
     '.card td{padding:1.1pt 3pt;border-top:1px solid #bbb;overflow-wrap:anywhere}.card .c1{width:8%}.card .c4{width:14%}.card .c5{width:11%}.card td.n{font-weight:800;font-size:10.5pt}.card td.p,.card th.p{text-align:center;font-weight:800}.card td.ln,.card th.ln{text-align:right;padding-right:7pt}.card td.ln{color:#444;font-size:8pt;white-space:nowrap;padding-left:0}' +
     '.pc{display:inline-block;min-width:.2in;text-align:center;border:1.5px solid #000;border-radius:50%;padding:0 1pt;font-weight:800}.md{font-size:7pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:1px solid #000;border-radius:3pt;padding:0 2pt;white-space:nowrap}' +
@@ -1236,7 +1236,7 @@
     'table.g{width:100%;border-collapse:collapse;font-size:11.5pt;line-height:1.15}table.g tr{break-inside:avoid}table.g td{padding:5.5pt 3pt;border-bottom:1px solid #aaa;vertical-align:middle}' +
     'table.g td.n{width:.34in;padding-left:7pt;font-size:9.5pt;color:#444;font-weight:700}table.g td.bx{width:.26in;font-size:14pt}table.g td.hs{width:1in;text-align:right;padding-right:8pt}' +
     'tr.pad td{background:#ececec;border-bottom-color:#777}tr.pad td.n{border-left:6pt solid #000;padding-left:5pt;color:#000}tr.pad .nm{font-weight:800}tr.bsk td.n{border-left:6pt solid transparent;padding-left:5pt}tr.bsk .nm{padding-left:14pt;font-weight:500}' +
-    '.nm{display:block}.tg{display:inline-block;width:.5in;font-size:7pt;font-weight:800;letter-spacing:.05em;margin-right:4pt;vertical-align:1pt}.tg.pad{color:#000}.tg.bsk{color:#555}' +
+    '.nm{display:block}.tg{display:inline-block;width:.5in;font-size:7pt;font-weight:800;letter-spacing:.05em;margin-right:4pt;vertical-align:1pt;background:none}.tg.pad{color:#000}.tg.bsk{color:#555}' +
     '.hn{display:inline-block;min-width:.25in;text-align:center;font-weight:800;font-size:10pt;border:1.6px solid #000;border-radius:50%;padding:0 2pt;margin:1pt 0 1pt 3pt;background:#fff}' +
     '.pg>h1{width:7.3in;padding:0 7pt}.pair{break-inside:avoid;overflow:hidden}.pair.half{height:4.55in}.pair+.pair{border-top:1px dashed #888;padding-top:.08in}.half h1{font-size:11pt;margin:0 0 2pt}.half .hd2{font-size:9.5pt}.half .hd2 span{font-size:8pt}.half table.g{font-size:9pt;line-height:1.05}.half table.g td{padding-top:1pt;padding-bottom:1pt}.half table.g td.n{font-size:8pt;width:.28in}.half table.g td.bx{font-size:9pt;line-height:1;width:.2in}.half table.g td.hs{width:.8in}.half .hn{font-size:7.5pt;margin-top:0;margin-bottom:0;min-width:.18in;border-width:1.2px}.half .tg{width:.42in;font-size:6pt}table.t1 td{padding-top:3.2pt;padding-bottom:3.2pt}table.t1 td.bx{font-size:11pt;line-height:1}table.t2{font-size:10pt}table.t2 td{padding-top:1pt;padding-bottom:1pt}table.t2 td.bx{font-size:10pt;line-height:1}table.t2 .hn{font-size:8.5pt;margin-top:0;margin-bottom:0}';
   var SCSS = '@media screen{html{-webkit-text-size-adjust:100%}body{padding:0 12px 28px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}' +
@@ -1248,7 +1248,33 @@
     '@media print{.tb{display:none}}';
   /* The document is laid over this page and printed with it: iOS treats print() from a frame as automatic printing and blocks it. */
   function closeDoc() { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); document.documentElement.classList.remove('docopen'); } }
-  /* A shadow root keeps the builder's styles off the sheet and the sheet's styles off the builder. html/body rules apply to its wrapper. */
+  /* #docfr is plain light DOM (see printDoc below), appended inside body.hbnf-studio, so the
+     builder's own ".card"/".tg" rules (scoped ".hbnf-studio .card" etc.) outrank the sheet's bare
+     ".card"/".tg" by specificity and bleed a dark card background and chip styling into the
+     printed player sheet and light guide. Prefixing every sheet selector with "#docfr" (an ID
+     selector always outranks ".hbnf-studio X") restores the isolation a shadow root used to give,
+     without reintroducing the shadow-root/iOS print() bug this replaced. */
+  function scopeCSS(css, prefix) {
+    var out = '', i = 0, n = css.length;
+    function readSelector() { var s = i; while (i < n && css[i] !== '{') { i++; } return css.slice(s, i); }
+    function readBlockBody() { var s = i; i++; while (i < n && css[i] !== '}') { i++; } i++; return css.slice(s, i); }
+    while (i < n) {
+      while (i < n && /\s/.test(css[i])) { out += css[i]; i++; }
+      if (i >= n) { break; }
+      if (css[i] === '@') {
+        var s = i; while (i < n && css[i] !== '{') { i++; }
+        out += css.slice(s, i) + '{'; i++;
+        var depth = 1, innerStart = i;
+        while (i < n && depth > 0) { if (css[i] === '{') { depth++; } else if (css[i] === '}') { depth--; if (!depth) { break; } } i++; }
+        out += scopeCSS(css.slice(innerStart, i), prefix) + '}'; i++;
+      } else {
+        var sel = readSelector();
+        out += sel.split(',').map(function (p) { p = p.replace(/^\s+|\s+$/g, ''); return p ? prefix + ' ' + p : p; }).join(',');
+        out += readBlockBody();
+      }
+    }
+    return out;
+  }
   var HCSS = '.doc{min-height:100%;background:#fff;color:#000;text-align:left}';
   var OCSS = '#docfr{position:fixed;left:0;top:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;z-index:2147483100;background:#fff}html.docopen,html.docopen body{overflow:hidden}' +
     '@media print{html.docopen,html.docopen body{overflow:visible!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}html.docopen body>*:not(#docfr){display:none!important}#docfr{position:static!important;overflow:visible!important}}';
@@ -1260,7 +1286,8 @@
        a blank or unstyled page there. Everything but #docfr is still hidden at print time by OCSS. */
     var page = (PCSS.match(/^@page\{[^}]*\}/) || [''])[0];
     var css = (PCSS.slice(page.length) + SCSS).replace(/html\{-webkit-text-size-adjust:100%\}/, '').replace(/(^|[{}])body\{/g, '$1.doc{');
-    d.innerHTML = '<style>' + HCSS + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
+    css = scopeCSS(HCSS + css, '#docfr');
+    d.innerHTML = '<style>' + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
     var st0 = document.createElement('style'); st0.id = 'docfr-css'; st0.textContent = page + OCSS;
     var old = document.getElementById('docfr-css'); if (old) { old.parentNode.removeChild(old); }
     document.head.appendChild(st0);
