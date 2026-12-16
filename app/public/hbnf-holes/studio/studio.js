@@ -1248,7 +1248,33 @@
     '@media print{.tb{display:none}}';
   /* The document is laid over this page and printed with it: iOS treats print() from a frame as automatic printing and blocks it. */
   function closeDoc() { var f = document.getElementById('docfr'); if (f) { f.parentNode.removeChild(f); document.documentElement.classList.remove('docopen'); } }
-  /* A shadow root keeps the builder's styles off the sheet and the sheet's styles off the builder. html/body rules apply to its wrapper. */
+  /* #docfr is plain light DOM (see printDoc below), appended inside body.hbnf-studio, so the
+     builder's own ".card"/".tg" rules (scoped ".hbnf-studio .card" etc.) outrank the sheet's bare
+     ".card"/".tg" by specificity and bleed a dark card background and chip styling into the
+     printed player sheet and light guide. Prefixing every sheet selector with "#docfr" (an ID
+     selector always outranks ".hbnf-studio X") restores the isolation a shadow root used to give,
+     without reintroducing the shadow-root/iOS print() bug this replaced. */
+  function scopeCSS(css, prefix) {
+    var out = '', i = 0, n = css.length;
+    function readSelector() { var s = i; while (i < n && css[i] !== '{') { i++; } return css.slice(s, i); }
+    function readBlockBody() { var s = i; i++; while (i < n && css[i] !== '}') { i++; } i++; return css.slice(s, i); }
+    while (i < n) {
+      while (i < n && /\s/.test(css[i])) { out += css[i]; i++; }
+      if (i >= n) { break; }
+      if (css[i] === '@') {
+        var s = i; while (i < n && css[i] !== '{') { i++; }
+        out += css.slice(s, i) + '{'; i++;
+        var depth = 1, innerStart = i;
+        while (i < n && depth > 0) { if (css[i] === '{') { depth++; } else if (css[i] === '}') { depth--; if (!depth) { break; } } i++; }
+        out += scopeCSS(css.slice(innerStart, i), prefix) + '}'; i++;
+      } else {
+        var sel = readSelector();
+        out += sel.split(',').map(function (p) { p = p.replace(/^\s+|\s+$/g, ''); return p ? prefix + ' ' + p : p; }).join(',');
+        out += readBlockBody();
+      }
+    }
+    return out;
+  }
   var HCSS = '.doc{min-height:100%;background:#fff;color:#000;text-align:left}';
   var OCSS = '#docfr{position:fixed;left:0;top:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;z-index:2147483100;background:#fff}html.docopen,html.docopen body{overflow:hidden}' +
     '@media print{html.docopen,html.docopen body{overflow:visible!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}html.docopen body>*:not(#docfr){display:none!important}#docfr{position:static!important;overflow:visible!important}}';
@@ -1260,7 +1286,8 @@
        a blank or unstyled page there. Everything but #docfr is still hidden at print time by OCSS. */
     var page = (PCSS.match(/^@page\{[^}]*\}/) || [''])[0];
     var css = (PCSS.slice(page.length) + SCSS).replace(/html\{-webkit-text-size-adjust:100%\}/, '').replace(/(^|[{}])body\{/g, '$1.doc{');
-    d.innerHTML = '<style>' + HCSS + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
+    css = scopeCSS(HCSS + css, '#docfr');
+    d.innerHTML = '<style>' + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
     var st0 = document.createElement('style'); st0.id = 'docfr-css'; st0.textContent = page + OCSS;
     var old = document.getElementById('docfr-css'); if (old) { old.parentNode.removeChild(old); }
     document.head.appendChild(st0);
