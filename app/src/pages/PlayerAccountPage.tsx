@@ -53,8 +53,8 @@ export function PlayerAccountPage() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not submit the request.'); }
     finally { setBusy(false); }
   };
-  return <Shell mast={<Mast title="Player profile" meta="One account for Local Roots and HB Night Flyers" />}><main className="content narrow">
-    {!session ? <section className="panel"><h2>Sign in once</h2><p>Use your shared player account to connect your existing player record.</p><button disabled={busy} onClick={() => void signIn()}>{busy ? 'Opening sign in…' : 'Sign in with player account'}</button></section> : <section className="panel"><h2>Edit profile</h2>
+  return <Shell mast={<Mast title="Player profile" />}><main className="content narrow">
+    {!session ? <section className="panel"><h2>Sign in</h2><button disabled={busy} onClick={() => void signIn()}>{busy ? 'Opening sign in…' : 'Sign in'}</button></section> : <section className="panel"><h2>Edit profile</h2>
       {profile && profile.status !== 'unclaimed' ? <p role="status">{profile.status === 'approved' ? `Linked to ${profile.player_name || 'your player record'}.` : profile.status === 'pending' ? 'Your player link is waiting for review.' : 'Your player link needs review again.'}</p> : <form onSubmit={submit}><label htmlFor="player-name">Choose your current player name</label><select id="player-name" value={name} onChange={e => setName(e.target.value)} required><option value="">Choose your name</option>{players.map(player => <option key={player.player_id} value={player.player_id}>{player.display_name}</option>)}</select><p>We’ll ask an administrator to confirm the historical player record before linking it.</p><button disabled={busy}>{busy ? 'Submitting…' : 'Request player link'}</button></form>}
       <button type="button" className="secondary" onClick={() => void supabase.auth.signOut()}>Sign out</button>
     </section>}
