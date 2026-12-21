@@ -14,6 +14,7 @@ const routeMetadata: Record<string, RouteMetadata> = {
   '/dyed-and-unattached/stencil': {title:'Stencil · Dyed & Unattached · Local Roots',description:'Turn a pet photo into a Cricut-ready vinyl disc stencil with Dyed & Unattached.',canonical:'/dyed-and-unattached/stencil'},
   '/submit-event': {title:'Submit an event · Local Roots',description:'Submit a Southern California disc golf event for review.',canonical:'/submit-event'},
   '/weather': {title:'Disc Golf Weather · Local Roots',description:'Compare verified Southern California disc golf course forecasts by playing hours.',canonical:'/weather'},
+  '/account': {title:'Player profile · Local Roots',description:'Manage your player account and connect your existing HB Night Flyers player record.',noindex:true},
   '/admin': {title:'Local Roots Admin',description:'Local Roots administrative workspace.',canonical:'/admin',noindex:true},
   '/admin/events': {title:'Local Roots Event Admin',description:'Local Roots event administration.',canonical:'/admin/events',noindex:true},
   '/admin/readiness': {title:'Local Roots Launch Status',description:'Local Roots protected launch-readiness workspace.',canonical:'/admin/readiness',noindex:true},
