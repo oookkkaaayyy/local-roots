@@ -9,7 +9,6 @@ import { DuAdminPage } from './pages/DuAdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AdminPage } from './pages/AdminPage';
 import { ReadinessPage } from './pages/ReadinessPage';
-import { PlayerAccountPage } from './pages/PlayerAccountPage';
 const StencilPage = lazy(() => import('./pages/StencilPage').then(module => ({ default: module.StencilPage })));
 const DyeStudioPage = lazy(() => import('./pages/DyeStudioPage').then(module => ({ default: module.DyeStudioPage })));
 
@@ -20,7 +19,6 @@ export default function LegacyRoutes(){
   const path=window.location.pathname.replace(/\/+$/,'')||'/';
   const detailSlug=eventDetailSlug(path);
   if(!configReady)return <ConfigMissing/>;
-  if(path==='/account')return <PlayerAccountPage/>;
   if(path==='/admin/dyed-and-unattached')return <DuAdminPage/>;
   if(path==='/admin/readiness')return <ReadinessPage/>;
   if(path==='/admin/events'||path==='/admin')return <AdminPage/>;
