@@ -1083,12 +1083,71 @@
     return h + '</div>';
   }
   function useBase(d) { var h0 = st.slots && st.slots[17] ? JSON.stringify(st.slots) : null; loadBase(d); if (h0) { hist = [h0]; } st.hd = null; st.prev = null; st.fit = true; renderAll(); }
+  /* Weeks from the live table hbnf_week_layouts (filled by the hbnf-week-layouts worker from UDisc). Fills any week the static files lack. */
+  var SBW = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_week_layouts?select=week_date,layout_name,holes&order=week_date.asc', SBN = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_hole_names?select=position_id,hole_number&kind=eq.basket', WK = {};
+  function sbGet(url, cb) {
+    var x = new XMLHttpRequest();
+    try {
+      x.open('GET', url, true); x.setRequestHeader('apikey', SK); x.setRequestHeader('Authorization', 'Bearer ' + SK);
+      x.onload = function () { var j = null; try { if (x.status === 200) { j = JSON.parse(x.responseText); } } catch (e) { j = null; } cb(j); };
+      x.onerror = function () { cb(null); }; x.send();
+    } catch (e) { cb(null); }
+  }
+  function mergeWeeks(done) {
+    var fin = false, to;
+    function go() { if (!fin) { fin = true; clearTimeout(to); done(); } }
+    to = setTimeout(go, 5000);
+    sbGet(SBW, function (rows) {
+      if (fin || !rows) { go(); return; }
+      sbGet(SBN, function (nm) {
+        if (fin) { return; }
+        var bn = {}, i;
+        for (i = 0; nm && i < nm.length; i++) { if (nm[i].hole_number) { bn[nm[i].position_id] = nm[i].hole_number; } }
+        try { addWeeks(rows, bn); } catch (e) { if (window.console) { console.error('weeks', e); } }
+        go();
+      });
+    });
+  }
+  function addWeeks(rows, bn) {
+    var idx = {}, cand = [], k, g, r, i, c, d, hs, by, t, id, a, b, lbl, add = 0;
+    if (!GEO) { return; }
+    for (k in H) { if (H.hasOwnProperty(k) && H[k].geo && GEO.nodes[H[k].geo.p] && GEO.nodes[H[k].geo.b]) { g = H[k].geo; idx[g.p.split('|')[1] + '>' + g.b.split('|')[1]] = k; cand.push([k, g]); } }
+    for (r = 0; r < rows.length; r++) {
+      d = rows[r].week_date; hs = rows[r].holes;
+      if (!d || !hs || seq[d] && dates.indexOf(d) >= 0) { continue; }
+      by = []; for (i = 0; i < hs.length; i++) { if (hs[i] && hs[i].n >= 1 && hs[i].n <= 18) { by[hs[i].n - 1] = hs[i]; } }
+      for (i = 0, k = true; i < 18; i++) { if (!by[i]) { k = false; } }
+      if (!k) { continue; }
+      seq[d] = []; WK[d] = by;
+      for (i = 0; i < 18; i++) {
+        t = by[i]; id = idx[t.tee_id + '>' + t.target_id];
+        if (!id && t.tee && t.basket) {
+          for (c = 0; c < cand.length && !id; c++) {
+            a = GEO.nodes[cand[c][1].p]; b = GEO.nodes[cand[c][1].b];
+            if (cand[c][1].par === t.par && mdist(t.tee, [a[0], a[1]]) < 12 && mdist(t.basket, [b[0], b[1]]) < 12) { id = cand[c][0]; }
+          }
+        }
+        if (!id) {
+          id = 'W:' + t.tee_id + '>' + t.target_id;
+          if (!H[id]) {
+            lbl = t.page_label && t.page_label !== 'Standard' ? t.page_label : (t.tee_label || 'Tee') + ' to ' + (bn && bn[t.target_id] ? 'Basket ' + bn[t.target_id] : (t.basket_label || 'basket'));
+            H[id] = { id: id, label: lbl, par: t.par || 3, pad: 'W:pad:' + t.tee_id, bsk: 'W:bsk:' + t.target_id, n: 0, avg: undefined, rel: undefined, bird: undefined, bog: 0, occ: [] };
+          }
+        }
+        seq[d][i] = { id: id, par: t.par || 3 };
+      }
+      dates.push(d); add++;
+      enc.layouts = enc.layouts || {};
+      if (!enc.layouts[d]) { enc.layouts[d] = { name: rows[r].layout_name || '' }; }
+    }
+    if (add) { dates.sort().reverse(); }
+  }
   function histDetail(d) {
     var lay = enc.layouts || {}, sl = seq[d], g = grade(sl), rr = RD[d], i, h = '<div class="inl">';
     if ((lay[d] || {}).name) { h += '<div class="sub">' + esc(lay[d].name) + '</div>'; }
     h += '<button type="button" class="pri wide" data-a="loadh">Use this layout</button>';
     h += '<div class="sline"><span class="slt">' + (rr ? 'Team avg ' + sg(rr.avg_rel, 1) + ' \u00b7 Best ' + sg(rr.best_rel, 0) + ' \u00b7 ' + rr.teams + ' teams' : '<span class="pos">Not scored</span>') + ' \u00b7 Expected ' + sg(g.rel, 1) + '</span></div><div class="list">';
-    for (i = 0; i < 18; i++) { var rc = rpRec(d, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, use: true, ft: rc && rc.ft, extra: rc && rc.letter ? 'Target ' + esc(rc.letter) : '' }); }
+    for (i = 0; i < 18; i++) { var rc = rpRec(d, i); h += holeRow(sl[i].id, sl[i].par, { n: i + 1, use: true, ft: (rc && rc.ft) || (WK[d] && WK[d][i] && WK[d][i].distance_ft), extra: rc && rc.letter ? 'Target ' + esc(rc.letter) : '' }); }
     return h + '</div></div>';
   }
   function histHtml() {
@@ -2128,9 +2187,9 @@
       get('/hbnf-holes/studio/rounds.json', function (rj) { if (rj) { RD = rj.rounds || {}; } });
       get('/hbnf-holes/studio/geo.json', function (gj) {
         if (gj) { GEO = gj; var q; for (q = 0; q < gj.tkeys.length; q++) { TI[gj.tkeys[q]] = q; } for (q in gj.holes) { if (gj.holes.hasOwnProperty(q) && H[q]) { H[q].geo = gj.holes[q]; } } }
-        get('/hbnf-holes/studio/positions.json', function (pj) { POS = pj;
+        mergeWeeks(function () { get('/hbnf-holes/studio/positions.json', function (pj) { POS = pj;
           get('/hbnf-holes/studio/round_positions.json', function (rj2) { RP = rj2; get('/hbnf-holes/studio/position_stats.json', function (ps) { PST = ps || {}; applyAdj(); liveAct(start); }); });
-        });
+        }); });
       });
     });
   }
