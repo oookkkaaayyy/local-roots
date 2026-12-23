@@ -31,7 +31,7 @@
   }
   function cloudStatus(v) { st.cloud = v; var el = $('cloud'); if (el) { el.textContent = v === 'saved' ? 'Saved to cloud' : 'Offline, saved on this device'; } }
   function cloudWrite() {
-    sb2('POST', '?on_conflict=id', { id: 'layout-builder', data: { base: st.base, slots: st.slots, lock: st.lock, draft: st.draft, customs: customs(), mg: MG, ts: st.ts || Date.now() }, updated_at: new Date(st.ts || Date.now()).toISOString() }, function (r) { cloudStatus(r ? 'saved' : 'offline'); });
+    sb2('POST', '?on_conflict=id', { id: 'layout-builder', data: { base: st.base, slots: st.slots, lock: st.lock, draft: st.draft, customs: customs(), mg: MG, name: st.pt || '', ts: st.ts || Date.now() }, updated_at: new Date(st.ts || Date.now()).toISOString() }, function (r) { cloudStatus(r ? 'saved' : 'offline'); });
   }
   function cloudSoon() { if (cloudT) { clearTimeout(cloudT); } st.cloud = 'saving'; var el = $('cloud'); if (el) { el.textContent = 'Saving'; } cloudT = setTimeout(cloudPush, 1500); }
   function cloudPull() { if (!cloudT) { cloudSync(false); } }
@@ -54,7 +54,7 @@
         if (d.slots && d.slots.length === 18) { for (i = 0; i < 18; i++) { if (!H[d.slots[i].id]) { ok = false; } } } else { ok = false; }
         if (ok) { st.slots = d.slots; st.base = d.base; st.lock = d.lock || {}; baseGrade = grade(st.slots); hist = []; }
         st.draft = (d.draft || []).map(function (x) { return x && H[x.id] ? x : null; });
-        st.ts = d.ts; save2Local();
+        st.ts = d.ts; st.pt = d.name || ''; save2Local();
       }
       if ((d.ts || 0) < (st.ts || 0) || differs) { cloudWrite(); } else { st.cloud = 'saved'; }
       if (newer || mgc) { renderAll(); } else if (!writing) { renderSheet(); }
@@ -2047,7 +2047,7 @@
       if (e.target.id === 'cn') { st.cr.name = e.target.value; var cb0 = $('sheet').querySelector('[data-a=crok]'), cm0 = $('sheet').querySelector('[data-a=crme]'); if (cb0) { cb0.disabled = !st.cr.name; } if (cm0) { cm0.disabled = !(me && st.cr.name); } return; }
       if (e.target.id === 'nn') { st.nn = e.target.value; st.nnA = false; var pb = $('sheet').querySelector('[data-a=place]'), hb = $('sheet').querySelector('[data-a=here]'); if (pb) { pb.disabled = !st.nn; } if (hb) { hb.disabled = !(me && st.nn); } return; }
       if (e.target.id === 'rn') { st.rn = e.target.value; return; }
-      if (e.target.id === 'ptt') { st.pt = e.target.value; e.target.removeAttribute('aria-invalid'); save2Local(); return; }
+      if (e.target.id === 'ptt') { st.pt = e.target.value; e.target.removeAttribute('aria-invalid'); st.ts = Date.now(); save2Local(); cloudSoon(); return; }
       if (e.target.id === 'lq') { st.lq = e.target.value; st.focusL = true; renderSheet(); return; }
       if (e.target.id === 'q') { st.q = e.target.value; st.focusQ = true; renderSheet(); } });
     $('sheet').addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('button')) { e.preventDefault(); } });
