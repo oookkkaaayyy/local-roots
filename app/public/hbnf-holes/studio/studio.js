@@ -312,7 +312,7 @@
     }
     return beam[0].s;
   }
-  var RP = null, PST = {}, POS = null, RD = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
+  var RP = null, PST = {}, POS = null, RD = {}, SUM = {}, USE = {}, pins = {}, marks = [], me = null, watchId = null, SB = 'https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/hbnf_studio_pins', SK = 'sb_publishable_jc_iBS62kG9OeUNVJalpZQ_-BR9ikSC', PKEY = 'hbnf-pins-v1';
   var map = null, L = window.L, layers = { all: null, route: null, ghost: null, hov: null, pins: null, marks: null, me: null, tgt: null, xs: null, qref: null }, MAPOK = false;
   function short(id) { return composed(H[id]) ? pairName(H[id]) : nf(H[id].label.replace(/\s*\(.*\)\s*$/, '')); }
   function ftOf(p) { return p.geo ? (p.geo.pf === 'a' || p.geo.bf === 'a' ? 'approx ' : '') + Math.round(p.geo.d * 3.28084 / 5) * 5 : '-'; }
@@ -1074,7 +1074,7 @@
     return '<button type="button" class="hr" ' + attr + '><span class="hri nobdg"><span class="mid"><b>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (right || '<span></span>') + '<span class="chev" aria-hidden="true">&rsaquo;</span></span></button>';
   }
   function roundRow(d, attr) {
-    var r = RD[d];
+    var r = RD[d] || SUM[d];
     return navRow(attr, esc(fmtD(d)), 'Par ' + g18(seq[d]) + ' \u00b7 ' + (r ? r.teams + ' teams \u00b7 best ' + sg(r.best_rel, 0) : 'Not scored'), r ? '<span class="rt"><b class="' + cl(r.avg_rel) + '">' + sg(r.avg_rel, 1) + '</b><small>team avg</small></span>' : '', r ? relColor(r.avg_rel / 18, true) : '#9a9a9a');
   }
   function newHtml() {
@@ -1096,6 +1096,7 @@
   }
   function mergeWeeks(done) {
     var fin = false, to;
+    sbGet('https://phcpbvuqibyarpfrftgx.supabase.co/rest/v1/rpc/hbnf_week_summaries', function (j) { if (j) { SUM = j; if (st.sheet || $('sheet')) { try { renderSheet(); } catch (e) { /* not ready */ } } } });
     function go() { if (!fin) { fin = true; clearTimeout(to); done(); } }
     to = setTimeout(go, 5000);
     sbGet(SBW, function (rows) {
@@ -1144,7 +1145,7 @@
     if (add) { dates.sort().reverse(); }
   }
   function histDetail(d) {
-    var lay = enc.layouts || {}, sl = seq[d], g = grade(sl), rr = RD[d], i, h = '<div class="inl">';
+    var lay = enc.layouts || {}, sl = seq[d], g = grade(sl), rr = RD[d] || SUM[d], i, h = '<div class="inl">';
     if ((lay[d] || {}).name) { h += '<div class="sub">' + esc(lay[d].name) + '</div>'; }
     h += '<button type="button" class="pri wide" data-a="loadh">Use this layout</button>';
     h += '<div class="sline"><span class="slt">' + (rr ? 'Team avg ' + sg(rr.avg_rel, 1) + ' \u00b7 Best ' + sg(rr.best_rel, 0) + ' \u00b7 ' + rr.teams + ' teams' : '<span class="pos">Not scored</span>') + ' \u00b7 Expected ' + sg(g.rel, 1) + '</span></div><div class="list">';
