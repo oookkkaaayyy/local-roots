@@ -1346,14 +1346,15 @@
     var page = (PCSS.match(/^@page\{[^}]*\}/) || [''])[0];
     var css = (PCSS.slice(page.length) + SCSS).replace(/html\{-webkit-text-size-adjust:100%\}/, '').replace(/(^|[{}])body\{/g, '$1.doc{');
     css = scopeCSS(HCSS + css, '#docfr');
-    d.innerHTML = '<style>' + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
+    d.innerHTML = '<style>' + css + '</style><div class="doc"><div class="tb"><button type="button" id="bk">Back</button><span class="sp"></span><button type="button" id="op">Open page</button><button type="button" class="pri" id="pr">Print</button></div>' + body + '</div>';
     var st0 = document.createElement('style'); st0.id = 'docfr-css'; st0.textContent = page + OCSS;
     var old = document.getElementById('docfr-css'); if (old) { old.parentNode.removeChild(old); }
     document.head.appendChild(st0);
     document.body.appendChild(d);
     document.documentElement.classList.add('docopen');
     d.querySelector('#bk').onclick = closeDoc;
-    d.querySelector('#pr').onclick = function () { window.print(); };
+    d.querySelector('#pr').onclick = function () { try { window.print(); } catch (e) { if (window.console) { console.error('print', e); } } };
+    d.querySelector('#op').onclick = function () { var h = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>' + PCSS + SCSS + '</style></head><body><div class="doc">' + body + '</div></body></html>', u = URL.createObjectURL(new Blob([h], { type: 'text/html' })), w = window.open(u, '_blank'); if (!w) { location.href = u; } };
   }
   function typedName() { var e = $('ptt'); if (e) { st.pt = e.value; } return String(st.pt || '').replace(/^\s+|\s+$/g, ''); }
   /* An unedited historical round needs no name: documents are titled by its date. */
@@ -1364,7 +1365,7 @@
     for (i = 0; i < q.length; i++) { if (!st.slots[i] || st.slots[i].id !== q[i].id || st.slots[i].par !== q[i].par) { return ''; } }
     return 'Round ' + b;
   }
-  function ptitle() { return typedName() || histTitle(); }
+  function ptitle() { var n = new Date(), z = function (v) { return (v < 10 ? '0' : '') + v; }; return typedName() || histTitle() || 'HB Glow Layout ' + z(n.getMonth() + 1) + '.' + z(n.getDate()) + '.' + String(n.getFullYear()).slice(2); }
   function needName(strict) { if (strict ? typedName() : ptitle()) { return false; } var e = $('ptt'); if (e) { e.setAttribute('aria-invalid', 'true'); e.focus(); } return true; }
   /* Course marks (mando, OB) within 10 m of the hole line, shown as small tags beside the basket. */
   function holeMods(h) {
