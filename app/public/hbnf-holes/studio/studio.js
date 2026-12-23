@@ -1370,19 +1370,14 @@
   function ptitle() { var n = new Date(), z = function (v) { return (v < 10 ? '0' : '') + v; }; return typedName() || histTitle() || 'HB Glow Layout ' + z(n.getMonth() + 1) + '.' + z(n.getDate()) + '.' + String(n.getFullYear()).slice(2); }
   function needName(strict) { if (strict ? typedName() : ptitle()) { return false; } var e = $('ptt'); if (e) { e.setAttribute('aria-invalid', 'true'); e.focus(); } return true; }
   /* Course marks (mando, OB) within 10 m of the hole line, shown as small tags beside the basket. */
-  function holeMods(h) {
-    var g = h.geo, o = [], i, m, a, b, c = { mando: 0, ob: 0 };
-    if (!g) { return o; }
-    a = ll(g.p); b = ll(g.b);
-    for (i = 0; i < marks.length; i++) { m = marks[i]; if (c[m.kind] !== undefined && pd(mxy([m.lat, m.lon]), a, b) < 10) { c[m.kind]++; } }
-    if (c.mando) { o.push(c.mando > 1 ? 'Mando x' + c.mando : 'Mando'); }
-    if (c.ob) { o.push('OB'); }
-    return o;
-  }
+  function fxTags(fx) { var o = []; if (!fx) { return o; } if (fx.m === 'L') { o.push('Mando \u2190'); } else if (fx.m === 'R') { o.push('Mando \u2192'); } else if (fx.m === 'D') { o.push('Double mando'); } if (fx.o === 'H') { o.push('Hazard'); } else if (fx.o === 'B') { o.push('OB'); } return o; }
+  function fxSet(fx, k, v) { var n = { m: fx && fx.m, o: fx && fx.o }; if (k === 'clr') { return undefined; } n[k] = n[k] === v ? undefined : v; if (!n.m && !n.o) { return undefined; } var r = {}; if (n.m) { r.m = n.m; } if (n.o) { r.o = n.o; } return r; }
+  function fxBtns(fx, pre) { return segBtn(pre + 'm|L"', fx && fx.m === 'L', 'Mando \u2190') + segBtn(pre + 'm|R"', fx && fx.m === 'R', 'Mando \u2192') + segBtn(pre + 'm|D"', fx && fx.m === 'D', 'Double mando') + segBtn(pre + 'o|H"', fx && fx.o === 'H', 'Hazard') + segBtn(pre + 'o|B"', fx && fx.o === 'B', 'OB') + segBtn(pre + 'c|x"', false, 'Clear'); }
+  function holeMods(slot) { return fxTags(slot && slot.fx); }
   function playerSheet() {
     var t = ptitle(), g = g18(st.slots), rows = '', i, h, c = '', pr, ln, md;
     for (i = 0; i < 18; i++) {
-      h = H[st.slots[i].id]; pr = st.slots[i].par; ln = h.geo ? ftOf(h).replace('approx ', '~') : ''; md = holeMods(h);
+      h = H[st.slots[i].id]; pr = st.slots[i].par; ln = h.geo ? ftOf(h).replace('approx ', '~') : ''; md = holeMods(st.slots[i]);
       rows += '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tname(canon(h.pad))) + '</td><td>' + esc(bname(canon(h.bsk))) + md.map(function (x) { return ' <span class="md">' + esc(x) + '</span>'; }).join('') + '</td><td class="ln">' + ln + '</td><td class="p">' + (pr === 3 ? '3' : '<span class="pc">' + pr + '</span>') + '</td></tr>';
     }
     c = '<div class="card"><h1><span>' + esc(t) + '</span><span>Par ' + g + '</span></h1><table><colgroup><col class="c1"><col><col><col class="c4"><col class="c5"></colgroup><tr><th></th><th>Tee pad</th><th>Basket</th><th class="ln">Ft</th><th class="p">Par</th></tr>' + rows + '</table></div>';
@@ -1478,7 +1473,7 @@
     if (st.it === 'edit') {
       h += '<div class="sub">Par</div><div class="seg" role="group" aria-label="Par">';
       for (i = 3; i <= 5; i++) { h += segBtn('data-par="' + i + '"', cur.par === i, 'Par ' + i); }
-      h += '</div><div class="sub">Auto build</div><div class="seg">' + segBtn('data-a="lock"', st.lock[st.sel], st.lock[st.sel] ? 'Locked in place' : 'Lock this hole') + '</div>';
+      h += '</div><div class="sub">Auto build</div><div class="seg">' + segBtn('data-a="lock"', st.lock[st.sel], st.lock[st.sel] ? 'Locked in place' : 'Lock this hole') + '</div><div class="sub">Mando and OB, this hole only</div><div class="seg" role="group" aria-label="Mando and OB">' + fxBtns(cur.fx, 'data-fx="') + '</div>';
     } else {
       h += '<div class="chips scr">' + segBtn('data-s="fit"', st.sort === 'fit', 'Best fit') + segBtn('data-s="easy"', st.sort === 'easy', 'Easier') + segBtn('data-s="hard"', st.sort === 'hard', 'Harder') + segBtn('data-s="bird"', st.sort === 'bird', 'Birdies') + segBtn('data-a="all"', st.all, 'Untested') + '</div><input id="q" type="search" placeholder="Search holes" aria-label="Search holes" value="' + esc(st.q) + '" autocomplete="off">';
       var list = swapList(), FT = list.FT, p, n = Math.min(list.length, st.swn);
@@ -1945,7 +1940,7 @@
     var tn = h.tee ? esc(qPointLabel(h.tee, 'tee')) : '<span class="pos">Pick tee</span>', bn = h.bsk ? esc(qPointLabel(h.bsk, 'basket')) : '<span class="pos">Pick basket</span>';
     var sub = (h.feet ? h.feet + ' ft · ' : '') + 'Par ' + h.par;
     var pick = '<div class="qhole-pick"><button type="button" class="l" data-qh="' + i + '" data-qw="tee">' + tn + '</button>' + (h.tee ? '<button type="button" class="qclear" data-qclear="' + i + '|tee">Clear</button>' : '') + '<span class="to">to</span><button type="button" class="l" data-qh="' + i + '" data-qw="bsk">' + bn + '</button>' + (h.bsk ? '<button type="button" class="qclear" data-qclear="' + i + '|basket">Clear</button>' : '') + '</div>';
-    var par = '<div class="qhole-par chips">'; [3, 4, 5].forEach(function (p) { par += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); par += '<button type="button" class="rm" data-qrm="' + i + '">Remove</button></div>';
+    var par = '<div class="qhole-par chips">'; [3, 4, 5].forEach(function (p) { par += '<button type="button" data-qpar="' + i + '|' + p + '" aria-pressed="' + (h.par === p) + '">Par ' + p + '</button>'; }); par += fxBtns(h.fx, 'data-qfx="' + i + '|') + '<button type="button" class="rm" data-qrm="' + i + '">Remove</button></div>';
     return '<div class="qhole" draggable="true" data-qdrag="' + i + '"><div class="qhole-top"><button type="button" class="qdrag" data-qdrag-handle="' + i + '" aria-label="Reorder hole ' + (i + 1) + '" title="Drag to reorder">⋮⋮</button><b>Hole ' + (i + 1) + '</b><small>' + sub + '</small></div>' + pick + par + '</div>';
   }
   function qScoreHtml() {
@@ -2088,6 +2083,7 @@
       var qrmp = t.getAttribute('data-qrmp'); if (qrmp) { qRmPlayer(qrmp); return; }
       var qhv = t.getAttribute('data-qh'); if (qhv !== null) { st.qdraft = parseInt(qhv, 10); st.qwhich = t.getAttribute('data-qw') === 'bsk' ? 'basket' : 'tee'; st.qplace = null; renderAll(); return; }
       var qclearv = t.getAttribute('data-qclear'); if (qclearv) { var qcp = qclearv.split('|'), qci = parseInt(qcp[0], 10), qch = st.qr && st.qr.holes[qci]; if (qch) { qch[qcp[1] === 'tee' ? 'tee' : 'bsk'] = null; qRefit(qci); } st.qdraft = null; st.qwhich = null; st.qplace = null; qSaveSoon(); renderAll(); return; }
+      var qfxv = t.getAttribute('data-qfx'); if (qfxv) { var qf = qfxv.split('|'), qh = st.qr && st.qr.holes[parseInt(qf[0], 10)]; if (qh) { if (qf[1] === 'c') { delete qh.fx; } else { qh.fx = fxSet(qh.fx, qf[1], qf[2]); if (!qh.fx) { delete qh.fx; } } qSaveSoon(); renderAll(); } return; }
       var qparv = t.getAttribute('data-qpar'); if (qparv) { var qp = qparv.split('|'); qSetPar(parseInt(qp[0], 10), parseInt(qp[1], 10)); return; }
       var qrmv = t.getAttribute('data-qrm'); if (qrmv !== null) { qRmHole(parseInt(qrmv, 10)); return; }
       var qrefv = t.getAttribute('data-qref'); if (qrefv) { var rf = (QREF || []).filter(function (x) { return x.id === qrefv; })[0]; if (rf) { qPickRef(rf); } return; }
@@ -2163,7 +2159,8 @@
       else if (t.getAttribute('data-sw')) { swPreview(t.getAttribute('data-sw')); }
       else if (pk) { st.hover = pk; replaceWith(pk); }
       else if (ag) { runAuto(ag); }
-      else if (t.getAttribute('data-par')) { var np = parseInt(t.getAttribute('data-par'), 10); if (st.slots[st.sel].par !== np) { snap(); st.slots[st.sel] = { id: st.slots[st.sel].id, par: np }; save(); renderAll(); } }
+      else if (t.getAttribute('data-par')) { var np = parseInt(t.getAttribute('data-par'), 10); if (st.slots[st.sel].par !== np) { snap(); st.slots[st.sel] = { id: st.slots[st.sel].id, par: np, fx: st.slots[st.sel].fx }; save(); renderAll(); } }
+      else if (t.getAttribute('data-fx')) { var fv = t.getAttribute('data-fx').split('|'); snap(); st.slots[st.sel].fx = fv[0] === 'c' ? undefined : fxSet(st.slots[st.sel].fx, fv[0], fv[1]); if (!st.slots[st.sel].fx) { delete st.slots[st.sel].fx; } save(); renderAll(); }
       else if (a === 'lock') { if (st.lock[st.sel]) { delete st.lock[st.sel]; } else { st.lock[st.sel] = true; } save(); renderSheet(); }
       else if (a === 'undo') { undo(); }
       else if (s) { st.sort = s; st.swn = 6; renderSheet(); }
