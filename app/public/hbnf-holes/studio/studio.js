@@ -808,7 +808,8 @@
     mgSet('m', from, into); applyPins(); saveMG(); return true;
   }
   function unmerge(id) { var u = MG.u[id]; mgSet('m', id, null); if (u && u.at) { mgSet('at', u.into, u.pat); } mgSet('u', id, null); applyPins(); saveMG(); }
-  function canon(id) { var n = 0; while (MG.m[id] && n++ < 8) { id = MG.m[id]; } return id; }
+  var ALIAS = { 'bsk:14-tall': 'bsk:14' }; /* same physical basket, two names */
+  function canon(id) { var n = 0; id = ALIAS[id] || id; while (MG.m[id] && n++ < 8) { id = ALIAS[MG.m[id]] || MG.m[id]; } return id; }
   function hkey(h) { return canon(h.pad) + '>' + canon(h.bsk); }
   function isDup(h) {
     var i, b, k;
