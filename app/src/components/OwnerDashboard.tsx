@@ -26,7 +26,7 @@ export type OwnerData = {
   };
   lr_commit: { on: string; sha: string } | null;
   checks: { name: string; url: string; status: number; ms: number; up: boolean }[];
-  recorded: { date: string; grace_ends?: string; items: { label: string; used: number; limit: number; unit: string }[] } | null;
+  usage?: { label: string; used: number; limit: number; unit: string }[];
 };
 
 const LINK = {
@@ -56,8 +56,6 @@ type Meter = { label: string; used: number | null; limit: number; fmt: (v: numbe
 const level = (m: Meter) => m.used === null ? 'na' : m.used >= m.limit * 0.9 ? 'crit' : m.used >= m.limit * 0.7 ? 'warn' : 'ok';
 const mb = (v: number) => v >= 1024 ** 3 ? `${(v / 1024 ** 3).toFixed(2)} GB` : `${Math.round(v / 1024 ** 2)} MB`;
 
-/* Supabase billing figures are a recorded snapshot the dashboard cannot act on, so they never raise an alert. */
-const isRec = (m: Meter) => !!m.note?.startsWith('read ');
 function meters(d: OwnerData): Meter[] {
   const l = bad(d.local) ? null : d.local, h = bad(d.hbnf) ? null : d.hbnf;
   const w = d.cloudflare && !bad(d.cloudflare.workers) ? d.cloudflare.workers : null;
@@ -71,7 +69,7 @@ function meters(d: OwnerData): Meter[] {
     { label: 'Emails today', used: l?.email.today ?? null, limit: 100, fmt: num, href: LINK.resend, note: 'digest only' },
     { label: 'Emails month', used: l?.email.month ?? null, limit: 3000, fmt: num, href: LINK.resend, note: 'digest only' },
   ];
-  for (const r of d.recorded?.items ?? []) list.push({ label: r.label, used: r.used, limit: r.limit, fmt: (v) => `${v} ${r.unit}`, href: LINK.usage, note: `read ${when(d.recorded!.date)}` });
+  for (const r of d.usage ?? []) list.push({ label: r.label, used: r.used, limit: r.limit, fmt: (v) => `${v} ${r.unit}`, href: LINK.usage });
   return list;
 }
 
@@ -139,7 +137,7 @@ const TERMS: Record<string, string> = {
   visits: 'One visit is one person opening a page, counted by a script in the page. Most bots are not counted. Your own devices are left out from Dec 4. Earlier days include you.',
   activity: 'Arcade plays: games finished in the last 7 days. Arcade devices: different phones or tablets that played. Signups: new Good Work profiles. Events upcoming: events on the Local Roots calendar.',
   pages: 'The pages people opened most, with the number of visits. Your own devices are left out.',
-  limits: 'How much of each free allowance has been used. At 100% the provider can slow, block or charge. Supabase rows are a recorded snapshot, not live.',
+  limits: 'How much of each free allowance has been used. At 100% the provider can slow, block or charge. Log and egress rows cover the last 30 days.',
   referrers: 'Where visitors came from just before landing on the site: another website, a search engine, or Direct (typed address, bookmark, or a link in a text message or app).',
   devices: 'The kind of device used to visit: phone, tablet or computer.',
   up: 'Whether each site answered a test request just now. A number under 500 means the site responded.',
@@ -184,7 +182,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   const alerts: Row[] = [];
   for (const c of d.checks) if (!c.up) alerts.push({ label: `${c.name} down`, value: String(c.status || 'No answer'), href: c.url, tone: 'crit' });
   if (l?.du.jobs_failed) alerts.push({ label: 'D&U jobs failed', value: num(l.du.jobs_failed), href: LINK.du, tone: 'crit' });
-  for (const m of ms) { if (isRec(m)) continue; const lv = level(m); if (lv === 'crit' || lv === 'warn') alerts.push({ label: m.label, value: `${m.fmt(m.used!)} of ${m.fmt(m.limit)}`, href: m.href, tone: lv }); }
+  for (const m of ms) { const lv = level(m); if (lv === 'crit' || lv === 'warn') alerts.push({ label: m.label, value: `${m.fmt(m.used!)} of ${m.fmt(m.limit)}`, href: m.href, tone: lv }); }
   if (cronFailed) alerts.push({ label: 'HBNF scheduled jobs failed 24h', value: num(cronFailed), href: LINK.hbdb, tone: 'warn' });
   if (l?.cron_failed_24h) alerts.push({ label: 'Local Roots scheduled jobs failed 24h', value: num(l.cron_failed_24h), href: LINK.usage, tone: 'warn' });
   if (h?.oneoff_error) alerts.push({ label: 'One-off round sync', value: 'Error', href: LINK.cart, tone: 'warn' });
@@ -203,7 +201,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
   if (l?.gw.paused) todo.push({ label: 'Good Work paused', value: num(l.gw.paused), href: LINK.gw });
 
   const all = byDay(traffic, null, 14);
-  const quiet = ms.filter((m) => isRec(m) || level(m) === 'ok' || level(m) === 'na');
+  const quiet = ms.filter((m) => level(m) === 'ok' || level(m) === 'na');
   const activity: Row[] = [
     { label: 'Arcade plays 7d', value: num(h?.arcade.plays_7d), href: LINK.arcade },
     { label: 'Arcade devices', value: num(h?.arcade.devices_7d), href: LINK.arcade },
@@ -245,7 +243,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
       <Band title={`Top pages since ${when(OWNER_SINCE)}`} help="pages">
         {traffic ? <Top title="" rows={topRows(traffic.pages, () => true, (g) => g.dimensions.requestHost.replace('.com', '').replace('hbnightflyers', 'hb') + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`, 4)} /> : <p className="od-clear">No data</p>}
       </Band>
-      <Band title="Limits" help="limits" right={d.recorded ? <em className="od-note">{d.recorded.grace_ends && d.recorded.grace_ends >= new Date().toISOString().slice(0, 10) ? `Supabase resets ${when(d.recorded.grace_ends)}` : `Supabase figures recorded ${when(d.recorded.date)}, not live`}</em> : undefined}>
+      <Band title="Limits" help="limits">
         <ul className="od-mini">{quiet.map((m) => <li key={m.label}><a href={m.href} {...ext(m.href)}>
           <span>{m.label}</span><strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
           <i><b style={{ width: `${m.used === null ? 0 : Math.min(100, (m.used / m.limit) * 100)}%` }} /></i>
@@ -333,7 +331,6 @@ function Health({ d }: { d: OwnerData }) {
       <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>LR database jobs 24h</span><strong className={l?.cron_failed_24h ? 'is-warn' : ''}>{l ? `${l.cron_failed_24h} failed / ${l.cron_runs_24h}` : '-'}</strong></a></li>
       <li><a href={LINK.cf} target="_blank" rel="noreferrer"><span>Site code updated</span><strong>{newest || '-'}</strong></a></li>
       <li><a href={LINK.pages} target="_blank" rel="noreferrer"><span>Local Roots commit</span><strong>{d.lr_commit ? `${d.lr_commit.sha} · ${when(d.lr_commit.on)}` : '-'}</strong></a></li>
-      {d.recorded?.grace_ends && d.recorded.grace_ends >= new Date().toISOString().slice(0, 10) ? <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>Supabase grace ends</span><strong className="is-warn">{when(d.recorded.grace_ends)}</strong></a></li> : null}
     </ul></section>
   </div>;
 }
