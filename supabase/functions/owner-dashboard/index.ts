@@ -108,17 +108,18 @@ const METERS = [
 ];
 
 async function usage(token: string) {
+  const errors: string[] = [];
   const end = new Date(), start = new Date(end.getTime() - 30 * 86_400_000);
   const rows = await Promise.all(METERS.map(async ({ id, label, limit, variant }) => {
     try {
       const query = new URLSearchParams({ start_at: start.toISOString(), end_at: end.toISOString(), ...(variant ? { variants: variant } : {}) });
       const r = await fetch(`https://api.supabase.com/v2/organizations/xmehsvjpfifrybhomipp/usage/meters/${id}?${query}`, { headers: { Authorization: `Bearer ${token}` }, signal: timeout() });
-      if (!r.ok) return null;
+      if (!r.ok) { errors.push(`${id} ${r.status} ${(await r.text()).slice(0, 160)}`); return null; }
       const bytes = (await r.json()).data?.attributes?.summary?.quantity;
       return typeof bytes === "number" ? { label, used: Math.round(bytes / 1e7) / 100, limit, unit: "GB" } : null;
-    } catch { return null; }
+    } catch (e) { errors.push(`${id} ${String((e as Error).message).slice(0, 160)}`); return null; }
   }));
-  return rows.filter((row) => row !== null);
+  return { rows: rows.filter((row) => row !== null), errors };
 }
 
 async function build(service: ReturnType<typeof createClient>) {
@@ -147,7 +148,7 @@ async function build(service: ReturnType<typeof createClient>) {
   const token = Deno.env.get("CF_ANALYTICS_TOKEN")?.trim();
   const cf = token && typeof note.cf_account === "string" ? cloudflare(token, note.cf_account) : Promise.resolve(null);
   const usageToken = Deno.env.get("USAGE_API_TOKEN")?.trim();
-  const [h, c, cloud, checks, meters] = await Promise.all([hbnf, commit, cf, Promise.all(CHECKS.map(check)), usageToken ? usage(usageToken) : []]);
+  const [h, c, cloud, checks, meters] = await Promise.all([hbnf, commit, cf, Promise.all(CHECKS.map(check)), usageToken ? usage(usageToken) : { rows: [], errors: ["no token"] }]);
 
   return {
     built_at: new Date().toISOString(),
@@ -157,7 +158,8 @@ async function build(service: ReturnType<typeof createClient>) {
     cloudflare: cloud,
     lr_commit: c,
     checks,
-    usage: meters,
+    usage: meters.rows,
+    usage_errors: meters.errors,
   };
 }
 
