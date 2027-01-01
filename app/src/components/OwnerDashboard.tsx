@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type PointerEvent } from 'react';
 import { callFunction, supabase } from '../lib/supabase';
 import './owner-dashboard.css';
+import { OwnerFormAdmin } from './OwnerFormAdmin';
 
 /* Loads only when this tab is shown. No timers, no polling. The server caches for 15 minutes. */
 type Err = { error: string };
@@ -341,7 +342,7 @@ let memo: { at: number; data: OwnerData } | null = null;
 
 export function OwnerDashboard() {
   const [data, setData] = useState<OwnerData | null>(memo?.data ?? null);
-  const [view, setView] = useState<'overview' | 'traffic' | 'health'>('overview');
+  const [view, setView] = useState<'overview' | 'traffic' | 'health' | 'form'>('overview');
   const [site, setSite] = useState(0);
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const load = useCallback(async (refresh: boolean) => {
@@ -358,11 +359,11 @@ export function OwnerDashboard() {
   useEffect(() => { void load(false); }, [load]);
   return <div className="od">
     <div className="od-bar">
-      {(['overview', 'traffic', 'health'] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+      {(['overview', 'traffic', 'health', 'form'] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
       <span>{data ? time(data.built_at) : ''}</span>
       <button type="button" disabled={busy} onClick={() => void load(true)}>{busy ? 'Loading' : 'Refresh'}</button>
     </div>
     {error ? <div className="notice error" role="alert">{error}</div> : null}
-    {data ? view === 'overview' ? <Overview d={data} onDrill={(n) => { setSite(n); setView('traffic'); }} /> : view === 'traffic' ? <Traffic d={data} site={site} setSite={setSite} /> : <Health d={data} /> : busy ? <div className="od-connect"><strong>Loading</strong></div> : null}
+    {view === 'form' ? <OwnerFormAdmin /> : data ? view === 'overview' ? <Overview d={data} onDrill={(n) => { setSite(n); setView('traffic'); }} /> : view === 'traffic' ? <Traffic d={data} site={site} setSite={setSite} /> : <Health d={data} /> : busy ? <div className="od-connect"><strong>Loading</strong></div> : null}
   </div>;
 }
