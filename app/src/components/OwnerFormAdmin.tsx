@@ -12,7 +12,7 @@ const view = (t: Throw) => `https://hbnightflyers.com/?form=${t.id}&t=${t.link_t
 
 export function OwnerFormAdmin() {
   const [d, setD] = useState<Overview | null>(null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [name, setName] = useState(''), [issued, setIssued] = useState<{ name: string; key: string } | null>(null);
+  const [, setBusy] = useState(false), [error, setError] = useState(''), [name, setName] = useState(''), [issued, setIssued] = useState<{ name: string; key: string } | null>(null);
   const act = useCallback(async (body: Record<string, unknown>) => {
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) throw new Error('Signed out');
@@ -32,7 +32,7 @@ export function OwnerFormAdmin() {
   const limit = (p: Person, patch: Record<string, unknown>) => void run({ action: 'limits', id: p.id, ...patch });
   return <div className="od-overview fm">
     {error ? <div className="notice error" role="alert">{error}</div> : null}
-    <section className="od-band"><header><h2>Form store</h2><button type="button" className="od-more" disabled={busy} onClick={() => void load()}>{busy ? 'Loading' : 'Refresh'}</button></header>
+    <section className="od-band"><header><h2>Usage</h2></header>
       <div className="fm-tiles">
         <div className="fm-tile"><span>Storage</span><strong>{mb(d.store_bytes)} <small>of {mb(d.store_cap)}</small></strong></div>
         <div className="fm-tile"><span>Requests today</span><strong>{today ? today.reqs : 0} <small>of {d.day_req_cap}</small></strong></div>
