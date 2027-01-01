@@ -99,6 +99,28 @@ async function cloudflare(token: string, account: string) {
   return { traffic, workers, deploys, zones };
 }
 
+// Org usage from the Management API usage meters (billing counters, not logs). Runs only on a cache rebuild.
+// Needs the SUPABASE_USAGE_TOKEN secret (read-only usage permission). Any failure hides that row.
+const METERS = [
+  { id: "logs_queried", label: "Log query 30d", limit: 100, variant: "" },
+  { id: "logs_ingested", label: "Log ingest 30d", limit: 1, variant: "" },
+  { id: "egress", label: "Egress 30d", limit: 5, variant: "uncached" },
+];
+
+async function usage(token: string) {
+  const end = new Date(), start = new Date(end.getTime() - 30 * 86_400_000);
+  const rows = await Promise.all(METERS.map(async ({ id, label, limit, variant }) => {
+    try {
+      const query = new URLSearchParams({ start_at: start.toISOString(), end_at: end.toISOString(), ...(variant ? { variants: variant } : {}) });
+      const r = await fetch(`https://api.supabase.com/v2/organizations/xmehsvjpfifrybhomipp/usage/meters/${id}?${query}`, { headers: { Authorization: `Bearer ${token}` }, signal: timeout() });
+      if (!r.ok) return null;
+      const bytes = (await r.json()).data?.attributes?.summary?.quantity;
+      return typeof bytes === "number" ? { label, used: Math.round(bytes / 1e7) / 100, limit, unit: "GB" } : null;
+    } catch { return null; }
+  }));
+  return rows.filter((row) => row !== null);
+}
+
 async function build(service: ReturnType<typeof createClient>) {
   const started = Date.now();
   const [local, key, notes] = await Promise.all([
@@ -124,7 +146,8 @@ async function build(service: ReturnType<typeof createClient>) {
   })();
   const token = Deno.env.get("CF_ANALYTICS_TOKEN")?.trim();
   const cf = token && typeof note.cf_account === "string" ? cloudflare(token, note.cf_account) : Promise.resolve(null);
-  const [h, c, cloud, checks] = await Promise.all([hbnf, commit, cf, Promise.all(CHECKS.map(check))]);
+  const usageToken = Deno.env.get("SUPABASE_USAGE_TOKEN")?.trim();
+  const [h, c, cloud, checks, meters] = await Promise.all([hbnf, commit, cf, Promise.all(CHECKS.map(check)), usageToken ? usage(usageToken) : []]);
 
   return {
     built_at: new Date().toISOString(),
@@ -134,7 +157,7 @@ async function build(service: ReturnType<typeof createClient>) {
     cloudflare: cloud,
     lr_commit: c,
     checks,
-    recorded: note.supabase_recorded ?? null,
+    usage: meters,
   };
 }
 
