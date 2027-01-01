@@ -245,7 +245,7 @@ function Overview({ d, onDrill }: { d: OwnerData; onDrill: (site: number) => voi
       <Band title={`Top pages since ${when(OWNER_SINCE)}`} help="pages">
         {traffic ? <Top title="" rows={topRows(traffic.pages, () => true, (g) => g.dimensions.requestHost.replace('.com', '').replace('hbnightflyers', 'hb') + g.dimensions.requestPath, (g) => `https://${g.dimensions.requestHost}${g.dimensions.requestPath}`, 4)} /> : <p className="od-clear">No data</p>}
       </Band>
-      <Band title="Limits" help="limits" right={d.recorded?.grace_ends ? <em className="od-note">Supabase resets {when(d.recorded.grace_ends)}</em> : undefined}>
+      <Band title="Limits" help="limits" right={d.recorded ? <em className="od-note">{d.recorded.grace_ends && d.recorded.grace_ends >= new Date().toISOString().slice(0, 10) ? `Supabase resets ${when(d.recorded.grace_ends)}` : `Supabase figures recorded ${when(d.recorded.date)}, not live`}</em> : undefined}>
         <ul className="od-mini">{quiet.map((m) => <li key={m.label}><a href={m.href} {...ext(m.href)}>
           <span>{m.label}</span><strong>{m.used === null ? '-' : m.fmt(m.used)} <small>/ {m.fmt(m.limit)}</small></strong>
           <i><b style={{ width: `${m.used === null ? 0 : Math.min(100, (m.used / m.limit) * 100)}%` }} /></i>
@@ -333,7 +333,7 @@ function Health({ d }: { d: OwnerData }) {
       <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>LR database jobs 24h</span><strong className={l?.cron_failed_24h ? 'is-warn' : ''}>{l ? `${l.cron_failed_24h} failed / ${l.cron_runs_24h}` : '-'}</strong></a></li>
       <li><a href={LINK.cf} target="_blank" rel="noreferrer"><span>Site code updated</span><strong>{newest || '-'}</strong></a></li>
       <li><a href={LINK.pages} target="_blank" rel="noreferrer"><span>Local Roots commit</span><strong>{d.lr_commit ? `${d.lr_commit.sha} · ${when(d.lr_commit.on)}` : '-'}</strong></a></li>
-      <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>Supabase grace ends</span><strong className={d.recorded?.grace_ends ? 'is-warn' : ''}>{when(d.recorded?.grace_ends)}</strong></a></li>
+      {d.recorded?.grace_ends && d.recorded.grace_ends >= new Date().toISOString().slice(0, 10) ? <li><a href={LINK.usage} target="_blank" rel="noreferrer"><span>Supabase grace ends</span><strong className="is-warn">{when(d.recorded.grace_ends)}</strong></a></li> : null}
     </ul></section>
   </div>;
 }
